@@ -174,6 +174,8 @@
 		A28E59C32DFCFB2F0069E687 /* HoundProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28E59C22DFCFB2B0069E687 /* HoundProgressView.swift */; };
 		A28E59C72E0123A90069E687 /* HoundSizeDebugView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */; };
 		A290F38A25D4B10400429C9D /* ShowBonusInformationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A290F38925D4B10400429C9D /* ShowBonusInformationManager.swift */; };
+		A29156472E8ECB6C000FB2B4 /* LogsFilterSortConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29156462E8ECB69000FB2B4 /* LogsFilterSortConfiguration.swift */; };
+		A29156492E8ECB88000FB2B4 /* LogsFilterSortControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29156482E8ECB84000FB2B4 /* LogsFilterSortControlsView.swift */; };
 		A29390732608480800879C79 /* DogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29390722608480800879C79 /* DogManager.swift */; };
 		A29400AB2652DA2100725F1C /* SettingsPagesTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */; };
 		A29504992E7BC54C00124366 /* ConnectivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */; };
@@ -552,6 +554,8 @@
 		A28E59C22DFCFB2B0069E687 /* HoundProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundProgressView.swift; sourceTree = "<group>"; };
 		A28E59C62E0123A50069E687 /* HoundSizeDebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundSizeDebugView.swift; sourceTree = "<group>"; };
 		A290F38925D4B10400429C9D /* ShowBonusInformationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowBonusInformationManager.swift; sourceTree = "<group>"; };
+		A29156462E8ECB69000FB2B4 /* LogsFilterSortConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterSortConfiguration.swift; sourceTree = "<group>"; };
+		A29156482E8ECB84000FB2B4 /* LogsFilterSortControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterSortControlsView.swift; sourceTree = "<group>"; };
 		A29390722608480800879C79 /* DogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogManager.swift; sourceTree = "<group>"; };
 		A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsPagesTableVC.swift; sourceTree = "<group>"; };
 		A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityManagerTests.swift; sourceTree = "<group>"; };
@@ -1366,6 +1370,8 @@
 		A29614F42E889DD4008F177C /* Filter & Sort */ = {
 			isa = PBXGroup;
 			children = (
+				A29156482E8ECB84000FB2B4 /* LogsFilterSortControlsView.swift */,
+				A29156462E8ECB69000FB2B4 /* LogsFilterSortConfiguration.swift */,
 				A2A284822B0C4D1000ACC5C0 /* LogsFilterVC.swift */,
 				A2E525A02E41923200C3D45C /* LogsSortVC.swift */,
 			);
@@ -2154,6 +2160,7 @@
 				A28E59B52DF37D900069E687 /* SettingsNotifsAlarmsTVC.swift in Sources */,
 				A213FF4F2B68D70600AB43C3 /* SettingsSubscriptionCancelSuggestionsVC.swift in Sources */,
 				A21AAF232DECDAD20077C89D /* GlobalTypes.swift in Sources */,
+				A29156492E8ECB88000FB2B4 /* LogsFilterSortControlsView.swift in Sources */,
 				A29E7D322A77191E00F5D857 /* HoundTVViewPageHeaderFooterView.swift in Sources */,
 				A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */,
 				A2B80F482E792AC8001B72BD /* OfflineModeManagerDogSync.swift in Sources */,
@@ -2164,6 +2171,7 @@
 				A25820C92E74F8E30019D3C8 /* LogsExportVC.swift in Sources */,
 				A2A284872B0C85F300ACC5C0 /* HoundTabBarController.swift in Sources */,
 				A2E5259F2E4185C900C3D45C /* LogsSort.swift in Sources */,
+				A29156472E8ECB6C000FB2B4 /* LogsFilterSortConfiguration.swift in Sources */,
 				A26D4F5028B3F84F00D816AE /* ErrorConstant.swift in Sources */,
 				A2DAC44E2DD572C70053EB09 /* Trigger.swift in Sources */,
 				A2FAB41C2E20ABB200E85392 /* DogsAddDogRemindersView.swift in Sources */,

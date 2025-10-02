@@ -177,6 +177,7 @@ class LogsSortVC: HoundScrollViewController,
 
     private var sort: LogsSort?
     private var initialSort: LogsSort?
+    private var configuration: LogsSortConfiguration = .default
 
     private var didUpdateInitialSort: Bool {
         guard let sort, let initialSort else { return false }
@@ -218,10 +219,18 @@ class LogsSortVC: HoundScrollViewController,
 
     // MARK: - Setup
 
-    func setup(delegate: LogsSortDelegate, sort: LogsSort) {
+    func setup(delegate: LogsSortDelegate, sort: LogsSort, configuration: LogsSortConfiguration) {
         self.delegate = delegate
-        self.sort = (sort.copy() as? LogsSort) ?? self.sort
-        initialSort = (sort.copy() as? LogsSort) ?? initialSort
+        self.configuration = configuration
+
+        let workingSort = configuration.sanitizedCopy(from: sort)
+        let initialSortCopy = configuration.sanitizedCopy(from: sort)
+
+        self.sort = workingSort
+        initialSort = initialSortCopy
+
+        updateSectionVisibility()
+        updateDynamicUIElements()
     }
 
     // MARK: - Functions
@@ -233,6 +242,22 @@ class LogsSortVC: HoundScrollViewController,
         }
     }
 
+    private func updateSectionVisibility() {
+        let shouldShowDateType = configuration.availableDateTypes.count > 1
+        dateTypeStack.isHidden = !shouldShowDateType
+        dateTypeStack.isUserInteractionEnabled = shouldShowDateType
+        if shouldShowDateType == false {
+            dropDownManager.hide(identifier: .dateType, animated: false)
+        }
+
+        let shouldShowSortDirection = configuration.availableDirections.count > 1
+        sortDirectionStack.isHidden = !shouldShowSortDirection
+        sortDirectionStack.isUserInteractionEnabled = shouldShowSortDirection
+        if shouldShowSortDirection == false {
+            dropDownManager.hide(identifier: .sortDirection, animated: false)
+        }
+    }
+
     // MARK: - Drop Down
 
     @objc private func didTapScreen(sender: UITapGestureRecognizer) {
@@ -240,15 +265,21 @@ class LogsSortVC: HoundScrollViewController,
     }
 
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
-        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
 
         let rows: CGFloat = {
             switch type {
-            case .dateType: return CGFloat(sort.availableFields.count)
-            case .sortDirection: return CGFloat(sort.availableDirections.count)
+            case .dateType:
+                return CGFloat(configuration.availableDateTypes.count)
+            case .sortDirection:
+                return CGFloat(configuration.availableDirections.count)
             }
         }()
+
+        guard rows > 0 else {
+            dropDownManager.hide(identifier: type, animated: animated)
+            return
+        }
 
         dropDownManager.show(
             identifier: type,
@@ -260,30 +291,28 @@ class LogsSortVC: HoundScrollViewController,
     // MARK: - Drop Down Data Source
 
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
         switch type {
         case .dateType:
-            let field = sort.availableFields[indexPath.row]
-            cell.setCustomSelected(sort.dateType == field, animated: false)
+            guard indexPath.row < configuration.availableDateTypes.count else { return }
+            let field = configuration.availableDateTypes[indexPath.row]
+            cell.setCustomSelected(sort?.dateType == field, animated: false)
             cell.label.text = field.readableValue
         case .sortDirection:
-            let direction = sort.availableDirections[indexPath.row]
-            cell.setCustomSelected(sort.sortDirection == direction, animated: false)
+            guard indexPath.row < configuration.availableDirections.count else { return }
+            let direction = configuration.availableDirections[indexPath.row]
+            cell.setCustomSelected(sort?.sortDirection == direction, animated: false)
             cell.label.text = direction.readableValue
         }
     }
 
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
-        guard let sort else {
-            return 0
-        }
         guard let type = identifier as? LogsSortDropDownTypes else { return 0 }
         switch type {
         case .dateType:
-            return sort.availableFields.count
+            return configuration.availableDateTypes.count
         case .sortDirection:
-            return sort.availableDirections.count
+            return configuration.availableDirections.count
         }
     }
 
@@ -296,14 +325,15 @@ class LogsSortVC: HoundScrollViewController,
     }
 
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard let sort else { return }
         guard let type = identifier as? LogsSortDropDownTypes else { return }
         guard let dropDown = dropDownManager.dropDown(for: type) else { return }
         guard let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC else { return }
 
         switch type {
         case .dateType:
-            let type = sort.availableFields[indexPath.row]
+            guard let sort else { return }
+            guard indexPath.row < configuration.availableDateTypes.count else { return }
+            let type = configuration.availableDateTypes[indexPath.row]
 
             // prevent deselection. we shuld always have one selected
             guard type != sort.dateType else {
@@ -314,7 +344,9 @@ class LogsSortVC: HoundScrollViewController,
             sort.dateType = type
             dropDown.hideDropDown(animated: true)
         case .sortDirection:
-            let type = sort.availableDirections[indexPath.row]
+            guard let sort else { return }
+            guard indexPath.row < configuration.availableDirections.count else { return }
+            let type = configuration.availableDirections[indexPath.row]
 
             // prevent deselection. we shuld always have one selected
             guard type != sort.sortDirection else {
@@ -333,12 +365,12 @@ class LogsSortVC: HoundScrollViewController,
         guard let type = identifier as? LogsSortDropDownTypes else { return nil }
         switch type {
         case .dateType:
-            if let idx = sort.availableFields
+            if let idx = configuration.availableDateTypes
                 .firstIndex(where: { $0 == sort.dateType }) {
                 return IndexPath(row: idx, section: 0)
             }
         case .sortDirection:
-            if let idx = sort.availableDirections
+            if let idx = configuration.availableDirections
                 .firstIndex(where: { $0 == sort.sortDirection }) {
                 return IndexPath(row: idx, section: 0)
             }

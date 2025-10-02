@@ -400,8 +400,7 @@ class LogsFilterVC: HoundScrollViewController,
 
     private var filter: LogsFilter?
     private var initialFilter: LogsFilter?
-    private var displayMode: LogsDisplayMode = .chronological
-    private var shouldShowTimeRangeOptions: Bool { displayMode == .chronological }
+    private var configuration: LogsFilterConfiguration = .chronological
 
     private var didUpdateInitialFilter: Bool {
         guard let filter, let initialFilter else { return false }
@@ -429,29 +428,37 @@ class LogsFilterVC: HoundScrollViewController,
 
     // MARK: - Setup
 
-    func setup(delegate: LogsFilterDelegate, filter: LogsFilter, displayMode: LogsDisplayMode) {
+    func setup(delegate: LogsFilterDelegate, filter: LogsFilter, configuration: LogsFilterConfiguration) {
         self.delegate = delegate
-        self.displayMode = displayMode
+        self.configuration = configuration
 
-        let workingFilter = (filter.copy() as? LogsFilter) ?? filter
-        let initialFilterCopy = (filter.copy() as? LogsFilter) ?? filter
-
-        if !shouldShowTimeRangeOptions {
-            workingFilter.disableTimeRange()
-            initialFilterCopy.disableTimeRange()
-        }
+        let workingFilter = configuration.sanitizedCopy(from: filter)
+        let initialFilterCopy = configuration.sanitizedCopy(from: filter)
 
         self.filter = workingFilter
         initialFilter = initialFilterCopy
 
-        updateTimeRangeVisibility()
+        updateSectionVisibility()
         updateTimeRangeField(animated: false)
 
-        timeRangeFromDatePicker.setDate(workingFilter.timeRangeFromDate, animated: false)
-        timeRangeToDatePicker.setDate(workingFilter.timeRangeToDate, animated: false)
+        if configuration.isEnabled(.timeRange) {
+            timeRangeFromDatePicker.setDate(workingFilter.timeRangeFromDate, animated: false)
+            timeRangeToDatePicker.setDate(workingFilter.timeRangeToDate, animated: false)
+        }
 
-        searchTextField.text = workingFilter.searchText
-        onlyShowMyLikesSwitch.setOn(workingFilter.onlyShowMyLikes, animated: false)
+        if configuration.isEnabled(.searchText) {
+            searchTextField.text = workingFilter.searchText
+        }
+        else {
+            searchTextField.text = nil
+        }
+
+        if configuration.isEnabled(.onlyShowMyLikes) {
+            onlyShowMyLikesSwitch.setOn(workingFilter.onlyShowMyLikes, animated: false)
+        }
+        else {
+            onlyShowMyLikesSwitch.setOn(false, animated: false)
+        }
 
         updateFilterDogText()
         updateFilterLogActionsText()
@@ -460,8 +467,47 @@ class LogsFilterVC: HoundScrollViewController,
 
     // MARK: - Functions
 
+    private func updateSectionVisibility() {
+        updateTimeRangeVisibility()
+
+        let shouldShowOnlyShowMyLikes = configuration.isEnabled(.onlyShowMyLikes)
+        onlyShowMyLikesStack.isHidden = !shouldShowOnlyShowMyLikes
+        onlyShowMyLikesStack.isUserInteractionEnabled = shouldShowOnlyShowMyLikes
+        if shouldShowOnlyShowMyLikes == false {
+            onlyShowMyLikesSwitch.setOn(false, animated: false)
+        }
+
+        let shouldShowSearch = configuration.isEnabled(.searchText)
+        searchStack.isHidden = !shouldShowSearch
+        searchStack.isUserInteractionEnabled = shouldShowSearch
+        if shouldShowSearch == false {
+            searchTextField.resignFirstResponder()
+        }
+
+        let shouldShowDogs = configuration.isEnabled(.dogs)
+        dogsStack.isHidden = !shouldShowDogs
+        dogsStack.isUserInteractionEnabled = shouldShowDogs
+        if shouldShowDogs == false {
+            dropDownManager.hide(identifier: .filterDogs, animated: false)
+        }
+
+        let shouldShowLogActions = configuration.isEnabled(.logActions)
+        logActionsStack.isHidden = !shouldShowLogActions
+        logActionsStack.isUserInteractionEnabled = shouldShowLogActions
+        if shouldShowLogActions == false {
+            dropDownManager.hide(identifier: .filterLogActions, animated: false)
+        }
+
+        let shouldShowFamilyMembers = configuration.isEnabled(.familyMembers)
+        familyMembersStack.isHidden = !shouldShowFamilyMembers
+        familyMembersStack.isUserInteractionEnabled = shouldShowFamilyMembers
+        if shouldShowFamilyMembers == false {
+            dropDownManager.hide(identifier: .filterFamilyMembers, animated: false)
+        }
+    }
+
     private func updateTimeRangeVisibility() {
-        let shouldShow = shouldShowTimeRangeOptions
+        let shouldShow = configuration.isEnabled(.timeRange)
         timeRangeStack.isHidden = !shouldShow
         timeRangeStack.isUserInteractionEnabled = shouldShow
         if !shouldShow {
@@ -502,6 +548,11 @@ class LogsFilterVC: HoundScrollViewController,
     }
 
     private func updateFilterDogText() {
+        guard configuration.isEnabled(.dogs) else {
+            filterDogsLabel.text = nil
+            return
+        }
+
         if let filter, filter.filteredDogsUUIDs.count >= 1 {
             filterDogsLabel.text = {
                 if filter.filteredDogsUUIDs.count == 1, let dogUUID = filter.filteredDogsUUIDs.first {
@@ -524,6 +575,11 @@ class LogsFilterVC: HoundScrollViewController,
     }
 
     private func updateFilterLogActionsText() {
+        guard configuration.isEnabled(.logActions) else {
+            filterLogActionsSectionLabel.text = nil
+            return
+        }
+
         if let filter, filter.filteredLogActionActionTypeIds.count >= 1 {
             filterLogActionsSectionLabel.text = {
                 if filter.filteredLogActionActionTypeIds.count == 1, let logActionTypeId = filter.filteredLogActionActionTypeIds.first {
@@ -546,6 +602,11 @@ class LogsFilterVC: HoundScrollViewController,
     }
 
     private func updateFilterFamilyMembersText() {
+        guard configuration.isEnabled(.familyMembers) else {
+            filterFamilyMembersLabel.text = nil
+            return
+        }
+
         if let filter, filter.filteredFamilyMemberUserIds.count >= 1 {
             filterFamilyMembersLabel.text = {
                 if filter.filteredFamilyMemberUserIds.count == 1, let userId = filter.filteredFamilyMemberUserIds.first {
@@ -582,19 +643,28 @@ class LogsFilterVC: HoundScrollViewController,
 
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
-        if type == .filterTimeRange, shouldShowTimeRangeOptions == false {
+
+        let rows: CGFloat = { () -> CGFloat in
+            switch type {
+            case .filterTimeRange:
+                guard configuration.isEnabled(.timeRange) else { return 0.0 }
+                return CGFloat(filter?.availableTimeRangeFields.count ?? 0)
+            case .filterDogs:
+                guard configuration.isEnabled(.dogs) else { return 0.0 }
+                return CGFloat(filter?.availableDogs.count ?? 0)
+            case .filterLogActions:
+                guard configuration.isEnabled(.logActions) else { return 0.0 }
+                return CGFloat(filter?.availableLogActions.count ?? 0)
+            case .filterFamilyMembers:
+                guard configuration.isEnabled(.familyMembers) else { return 0.0 }
+                return CGFloat(filter?.availableFamilyMembers.count ?? 0)
+            }
+        }()
+
+        guard rows > 0 else {
             dropDownManager.hide(identifier: type, animated: animated)
             return
         }
-
-        let rows: CGFloat = {
-            switch type {
-            case .filterTimeRange: return CGFloat(filter?.availableTimeRangeFields.count ?? 0)
-            case .filterDogs: return CGFloat(filter?.availableDogs.count ?? 0)
-            case .filterLogActions: return CGFloat(filter?.availableLogActions.count ?? 0)
-            case .filterFamilyMembers: return CGFloat(filter?.availableFamilyMembers.count ?? 0)
-            }
-        }()
 
         dropDownManager.show(
             identifier: type,
@@ -610,20 +680,26 @@ class LogsFilterVC: HoundScrollViewController,
         guard let type = identifier as? LogsFilterDropDownTypes else { return }
         switch type {
         case .filterTimeRange:
-            guard shouldShowTimeRangeOptions else { return }
+            guard configuration.isEnabled(.timeRange) else { return }
             guard indexPath.row < filter.availableTimeRangeFields.count else { return }
             let timeRangeField = filter.availableTimeRangeFields[indexPath.row]
             cell.setCustomSelected(filter.timeRangeField == timeRangeField, animated: false)
             cell.label.text = timeRangeField.readableValue
         case .filterDogs:
+            guard configuration.isEnabled(.dogs) else { return }
+            guard indexPath.row < filter.availableDogs.count else { return }
             let dog = filter.availableDogs[indexPath.row]
             cell.setCustomSelected(filter.filteredDogsUUIDs.contains(dog.dogUUID), animated: false)
             cell.label.text = dog.dogName
         case .filterLogActions:
+            guard configuration.isEnabled(.logActions) else { return }
+            guard indexPath.row < filter.availableLogActions.count else { return }
             let logActionType = filter.availableLogActions[indexPath.row]
             cell.setCustomSelected(filter.filteredLogActionActionTypeIds.contains(logActionType.logActionTypeId), animated: false)
             cell.label.text = logActionType.convertToReadableName(customActionName: nil, includeMatchingEmoji: true)
         case .filterFamilyMembers:
+            guard configuration.isEnabled(.familyMembers) else { return }
+            guard indexPath.row < filter.availableFamilyMembers.count else { return }
             let familyMember = filter.availableFamilyMembers[indexPath.row]
             cell.setCustomSelected(filter.filteredFamilyMemberUserIds.contains(familyMember.userId), animated: false)
             cell.label.text = familyMember.displayFullName ?? Constant.Visual.Text.unknownName
@@ -637,13 +713,16 @@ class LogsFilterVC: HoundScrollViewController,
         guard let type = identifier as? LogsFilterDropDownTypes else { return 0 }
         switch type {
         case .filterTimeRange:
-            guard shouldShowTimeRangeOptions else { return 0 }
+            guard configuration.isEnabled(.timeRange) else { return 0 }
             return filter.availableTimeRangeFields.count
         case .filterDogs:
+            guard configuration.isEnabled(.dogs) else { return 0 }
             return filter.availableDogs.count
         case .filterLogActions:
+            guard configuration.isEnabled(.logActions) else { return 0 }
             return filter.availableLogActions.count
         case .filterFamilyMembers:
+            guard configuration.isEnabled(.familyMembers) else { return 0 }
             return filter.availableFamilyMembers.count
         }
     }
@@ -664,7 +743,7 @@ class LogsFilterVC: HoundScrollViewController,
 
         switch type {
         case .filterTimeRange:
-            guard shouldShowTimeRangeOptions else { return }
+        guard configuration.isEnabled(.timeRange) else { return }
             guard indexPath.row < filter.availableTimeRangeFields.count else { return }
             guard !cell.isCustomSelected else {
                 cell.setCustomSelected(false, animated: true)
@@ -687,6 +766,8 @@ class LogsFilterVC: HoundScrollViewController,
 
             dropDown.hideDropDown(animated: true)
         case .filterDogs:
+            guard configuration.isEnabled(.dogs) else { return }
+            guard indexPath.row < filter.availableDogs.count else { return }
             let dogSelected = filter.availableDogs[indexPath.row]
             let beforeSelectNumberOfDogsSelected = filter.availableDogs.count
             if cell.isCustomSelected == true {
@@ -702,6 +783,8 @@ class LogsFilterVC: HoundScrollViewController,
                 dropDown.hideDropDown(animated: true)
             }
         case .filterLogActions:
+            guard configuration.isEnabled(.logActions) else { return }
+            guard indexPath.row < filter.availableLogActions.count else { return }
             let selectedLogAction = filter.availableLogActions[indexPath.row]
             let beforeSelectNumberOfLogActionsSelected = filter.availableLogActions.count
             if cell.isCustomSelected == true {
@@ -718,6 +801,8 @@ class LogsFilterVC: HoundScrollViewController,
                 dropDown.hideDropDown(animated: true)
             }
         case .filterFamilyMembers:
+            guard configuration.isEnabled(.familyMembers) else { return }
+            guard indexPath.row < filter.availableFamilyMembers.count else { return }
             let familyMemberSelected = filter.availableFamilyMembers[indexPath.row]
             let beforeSelectNumberOfFamilyMembersSelected = filter.availableFamilyMembers.count
             if cell.isCustomSelected == true {
@@ -740,23 +825,27 @@ class LogsFilterVC: HoundScrollViewController,
         guard let type = identifier as? LogsFilterDropDownTypes else { return nil }
         switch type {
         case .filterTimeRange:
+            guard configuration.isEnabled(.timeRange) else { return nil }
             if let idx = filter.availableTimeRangeFields
                 .firstIndex(where: { $0 == filter.timeRangeField }) {
                 return IndexPath(row: idx, section: 0)
             }
         case .filterDogs:
+            guard configuration.isEnabled(.dogs) else { return nil }
             if let idx = filter.filteredDogsUUIDs
                 .compactMap({ uuid in filter.availableDogs.firstIndex(where: { $0.dogUUID == uuid }) })
                 .min() {
                 return IndexPath(row: idx, section: 0)
             }
         case .filterLogActions:
+            guard configuration.isEnabled(.logActions) else { return nil }
             if let idx = filter.filteredLogActionActionTypeIds
                 .compactMap({ id in filter.availableLogActions.firstIndex(where: { $0.logActionTypeId == id }) })
                 .min() {
                 return IndexPath(row: idx, section: 0)
             }
         case .filterFamilyMembers:
+            guard configuration.isEnabled(.familyMembers) else { return nil }
             if let idx = filter.filteredFamilyMemberUserIds
                 .compactMap({ userId in filter.availableFamilyMembers.firstIndex(where: { $0.userId == userId }) })
                 .min() {

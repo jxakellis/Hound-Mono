@@ -54,7 +54,7 @@ BUG FIXES
 
 - log filter / sort independent component
 
-- LOG ANALYTICS PAGE (like DogLog)
+- stats page
     - day by day bar graph
         - for this given day, have a vertical bar
         - each segment is the number of logs (e.g. 3/5 of height for 3 feed logs, 1/5 of height for walk log, 1/5 height for train log)
@@ -68,13 +68,14 @@ BUG FIXES
         - have the filter button on both logs and analytics page, then apply those filters to the analytics
         - have defined colors for every log type
 
+- lock screen widget
 
 
 ## QUEUE
 
 - websockets
    
-- lock screen widget (NextAlarm)
+
 
 
 ---------------

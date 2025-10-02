@@ -118,7 +118,7 @@ private final class LogsTopControlsVisibilityController {
 final class LogsVC: HoundViewController,
     LogsTableVCDelegate,
     LogsAddLogDelegate,
-    LogsFilterDelegate, LogsSortDelegate {
+    LogsFilterSortControlsViewDelegate {
     private enum LocalConstant {
         enum Layout {
             static let tableViewTopPadding = Constant.Constraint.Spacing.absoluteVertInset
@@ -225,87 +225,50 @@ final class LogsVC: HoundViewController,
         addLogButton.isHidden = dogManager.dogs.isEmpty
 
         let hasLogs = familyHasAtLeastOneLog
-        filterLogsButton.isHidden = !hasLogs
-        sortLogsButton.isHidden = !hasLogs
+        filterSortControlsView.isHidden = !hasLogs
+        filterSortControlsView.isUserInteractionEnabled = hasLogs
 
-        updateResetFilterAndSortButton(animated: animated)
+        if hasLogs {
+            applyFilterSortUIState(animated: animated)
+        }
+
         updateRecordingIndicatorButtonVisibility()
 
         topControlsVisibilityController.refresh()
     }
 
-    func updateResetFilterAndSortButton(animated: Bool = false) {
-        let shouldShow = familyHasAtLeastOneLog &&
-            (logsTableViewController.logsFilter.hasActiveFilter || logsTableViewController.logsSort.hasActiveSort)
+    private func applyFilterSortUIState(animated: Bool) {
+        filterSortControlsView.applyState(
+            filter: logsTableViewController.logsFilter,
+            sort: logsTableViewController.logsSort,
+            animated: animated
+        )
+    }
 
-        if shouldShow {
-            hasShownResetFilterAndSortButton = true
-        }
+    private func updateFilterAndSortConfigurations(for displayMode: LogsDisplayMode) {
+        filterConfiguration = displayMode == .chronological ? .chronological : .withoutTimeRange
 
-        let shouldHideViewCompletely = familyHasAtLeastOneLog == false ||
-            (hasShownResetFilterAndSortButton == false && shouldShow == false)
-        resetFilterAndSortButton.isHidden = shouldHideViewCompletely
+        filterSortControlsView.updateConfigurations(
+            filterConfiguration: filterConfiguration,
+            sortConfiguration: sortConfiguration
+        )
 
-        let isCurrentlyVisible = resetFilterAndSortButton.alpha > 0.0
+        sanitizeCurrentFilterIfNeeded()
+        sanitizeCurrentSortIfNeeded()
+    }
 
-        guard shouldShow != isCurrentlyVisible else {
-            resetFilterAndSortButton.isUserInteractionEnabled = shouldShow
-            resetFilterAndSortButton.isAccessibilityElement = shouldShow
-            return
-        }
+    private func sanitizeCurrentFilterIfNeeded() {
+        let currentFilter = logsTableViewController.logsFilter
+        let sanitizedFilter = filterConfiguration.sanitizedCopy(from: currentFilter)
+        guard sanitizedFilter.isEqual(currentFilter) == false else { return }
+        didUpdateLogsFilter(logsFilter: sanitizedFilter)
+    }
 
-        let shouldAnimate = animated && viewIfLoaded?.window != nil
-
-        if shouldShow {
-            let performShow = {
-                self.resetFilterAndSortButton.alpha = 1.0
-            }
-
-            resetFilterAndSortButton.isHidden = false
-            resetFilterAndSortButton.alpha = shouldAnimate ? 0.0 : 1.0
-            resetFilterAndSortButton.isUserInteractionEnabled = true
-            resetFilterAndSortButton.isAccessibilityElement = true
-
-            guard shouldAnimate else { return }
-
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0.0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                animations: performShow,
-                completion: nil
-            )
-        }
-        else {
-            let performHide = {
-                self.resetFilterAndSortButton.alpha = 0.0
-            }
-
-            let finalizeHide = {
-                self.resetFilterAndSortButton.isUserInteractionEnabled = false
-                self.resetFilterAndSortButton.isAccessibilityElement = false
-            }
-
-            guard shouldAnimate else {
-                performHide()
-                finalizeHide()
-                return
-            }
-
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0.0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                animations: performHide,
-                completion: { _ in
-                    finalizeHide()
-                }
-            )
-        }
+    private func sanitizeCurrentSortIfNeeded() {
+        let currentSort = logsTableViewController.logsSort
+        let sanitizedSort = sortConfiguration.sanitizedCopy(from: currentSort)
+        guard sanitizedSort.isEqual(currentSort) == false else { return }
+        didUpdateLogsSort(logsSort: sanitizedSort)
     }
 
     private func updateRecordingIndicatorButtonVisibility() {
@@ -360,13 +323,7 @@ final class LogsVC: HoundViewController,
         }
         self.selectedDate = normalizedSelectedDate
 
-        if newMode != .chronological {
-            let filter = logsTableViewController.logsFilter
-            if filter.isTimeRangeEnabled {
-                filter.disableTimeRange()
-                didUpdateLogsFilter(logsFilter: filter)
-            }
-        }
+        updateFilterAndSortConfigurations(for: newMode)
 
         displayModeButton.setTitle(newMode.title, for: .normal)
 
@@ -840,38 +797,24 @@ final class LogsVC: HoundViewController,
     /// Pass updated filter to the logs table view controller
     func didUpdateLogsFilter(logsFilter: LogsFilter) {
         logsTableViewController.logsFilter = logsFilter
-        UIView.transition(
-            with: filterLogsButton,
-            duration: Constant.Visual.Animation.selectSingleElement,
-            options: .transitionCrossDissolve,
-            animations: {
-                self.filterLogsButton.badgeVisible = logsFilter.hasActiveFilter
-                self.filterLogsButton.badgeValue = logsFilter.numActiveFilters
-            }
-        )
-        updateResetFilterAndSortButton(animated: true)
+        applyFilterSortUIState(animated: true)
     }
 
     // MARK: - LogsSortDelegate
 
     func didUpdateLogsSort(logsSort: LogsSort) {
         logsTableViewController.logsSort = logsSort
-        UIView.transition(
-            with: sortLogsButton,
-            duration: Constant.Visual.Animation.selectSingleElement,
-            options: .transitionCrossDissolve,
-            animations: {
-                if logsSort.sortDirection == .descending {
-                    self.sortLogsButton.imageView?.transform = .identity
-                }
-                else {
-                    self.sortLogsButton.imageView?.transform = CGAffineTransform(rotationAngle: .pi)
-                }
+        applyFilterSortUIState(animated: true)
+    }
 
-                self.sortLogsButton.badgeVisible = logsSort.hasActiveSort
-            }
-        )
-        updateResetFilterAndSortButton(animated: true)
+    // MARK: - LogsFilterSortControlsViewDelegate
+
+    func logsFilterSortControlsViewCurrentFilter(_ view: LogsFilterSortControlsView) -> LogsFilter {
+        return logsTableViewController.logsFilter
+    }
+
+    func logsFilterSortControlsViewCurrentSort(_ view: LogsFilterSortControlsView) -> LogsSort {
+        return logsTableViewController.logsSort
     }
 
     // MARK: - Elements
@@ -992,75 +935,17 @@ final class LogsVC: HoundViewController,
         return button
     }()
 
-    private lazy var resetFilterAndSortButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+    private var filterConfiguration: LogsFilterConfiguration = .chronological
+    private var sortConfiguration: LogsSortConfiguration = .default
 
-        button.setImage(
-            UIImage(systemName: "xmark.circle.fill"),
-            for: .normal
+    private lazy var filterSortControlsView: LogsFilterSortControlsView = {
+        let view = LogsFilterSortControlsView()
+        view.delegate = self
+        view.updateConfigurations(
+            filterConfiguration: filterConfiguration,
+            sortConfiguration: sortConfiguration
         )
-        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
-
-        button.alpha = 0.0
-        button.isUserInteractionEnabled = false
-        button.isAccessibilityElement = false
-
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-
-            let filter = logsTableViewController.logsFilter
-            filter.reset()
-            didUpdateLogsFilter(logsFilter: filter)
-
-            let sort = logsTableViewController.logsSort
-            sort.reset()
-            didUpdateLogsSort(logsSort: sort)
-        }
-        button.addAction(action, for: .touchUpInside)
-
-        return button
-    }()
-
-    private lazy var filterLogsButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-
-        button.setImage(
-            UIImage(systemName: "line.3.horizontal.decrease.circle.fill"),
-            for: .normal
-        )
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-
-            let vc = LogsFilterVC()
-            vc.setup(delegate: self, filter: logsTableViewController.logsFilter, displayMode: displayMode)
-            PresentationManager.enqueueViewController(vc)
-        }
-        button.addAction(action, for: .touchUpInside)
-
-        return button
-    }()
-
-    private lazy var sortLogsButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-
-        button.setImage(
-            UIImage(systemName: "arrow.down.circle.fill"),
-            for: .normal
-        )
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-
-            let vc = LogsSortVC()
-            vc.setup(delegate: self, sort: logsTableViewController.logsSort)
-            PresentationManager.enqueueViewController(vc)
-        }
-        button.addAction(action, for: .touchUpInside)
-
-        return button
+        return view
     }()
 
     private let timelineSelectorView: LogsTimelineSelectorView = {
@@ -1094,12 +979,9 @@ final class LogsVC: HoundViewController,
 
     private var shouldIgnoreNextLiveActivityStop = false
 
-    private var logsFilterViewController: LogsFilterVC?
-
     private weak var delegate: LogsVCDelegate?
 
     private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
-    private var hasShownResetFilterAndSortButton: Bool = false
 
     // MARK: - Dog Manager
 
@@ -1202,9 +1084,7 @@ final class LogsVC: HoundViewController,
         leftControlsStackView.addArrangedSubview(displayModeButton)
         leftControlsStackView.addArrangedSubview(recordingIndicatorButton)
 
-        rightControlsStackView.addArrangedSubview(resetFilterAndSortButton)
-        rightControlsStackView.addArrangedSubview(filterLogsButton)
-        rightControlsStackView.addArrangedSubview(sortLogsButton)
+        rightControlsStackView.addArrangedSubview(filterSortControlsView)
         view.addSubview(timelineSelectorView)
     }
 
@@ -1249,28 +1129,11 @@ final class LogsVC: HoundViewController,
             make.width.equalTo(recordingIndicatorButton.snp.height)
         }
 
-        sortLogsButton.snp.makeConstraints { make in
+        filterSortControlsView.snp.makeConstraints { make in
             make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            make.width.equalTo(sortLogsButton.snp.height)
-        }
-
-        filterLogsButton.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            make.width.equalTo(filterLogsButton.snp.height)
-        }
-
-        resetFilterAndSortButton.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
-            make.width.equalTo(resetFilterAndSortButton.snp.height)
         }
 
         timelineSelectorView.snp.makeConstraints { make in
