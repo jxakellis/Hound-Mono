@@ -46,8 +46,13 @@ BUG FIXES
 ## TEST
 
 
+- date range for generation manager
+- for each day for week/month timeline, show num logs
+
 
 ## WIP
+
+- log filter / sort independent component
 
 - LOG ANALYTICS PAGE (like DogLog)
     - day by day bar graph

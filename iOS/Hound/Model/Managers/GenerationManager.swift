@@ -88,8 +88,14 @@ enum GenerationManager {
         return Set(userIds.compactMap { Bool.random() ? $0 : nil })
     }
 
-    /// For a given dogManager, generates numberOfLogs of logs total and distrubutes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
-    static func generateRandomLogs(toDogManager: DogManager, numberOfLogs: Int, completionHandler: (() -> Void)?) {
+    /// For a given dogManager, generates numberOfLogs of logs total within the provided date range and distributes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
+    static func generateRandomLogs(
+        toDogManager: DogManager,
+        numberOfLogs: Int,
+        startDate: Date,
+        endDate: Date,
+        completionHandler: (() -> Void)?
+    ) {
         let completionTracker = CompletionTracker(numberOfTasks: numberOfLogs) {
             // Do nothing if one task was completed
         } completedAllTasksCompletionHandler: {
@@ -103,6 +109,10 @@ enum GenerationManager {
         var logsByDog: [UUID: [Log]] = [:]
         let familyUserIds = FamilyInformation.familyMembers.map { $0.userId }
 
+        let boundedStartDate = min(startDate, endDate)
+        let boundedEndDate = max(startDate, endDate)
+        let startToEndInterval = boundedStartDate.distance(to: boundedEndDate)
+
         for _ in 0 ..< numberOfLogs {
             guard let logActionType = GlobalTypes.shared.logActionTypes.randomElement(),
                   let dog = toDogManager.dogs.randomElement()
@@ -114,16 +124,20 @@ enum GenerationManager {
                 ? (Int.random(in: 0 ... 1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 32)) : nil)
                 : nil
 
-            let referenceDate = Calendar.user.date(byAdding: .month, value: -1, to: Date()) ?? Date(timeIntervalSinceReferenceDate: 0.0)
-            let logStartDate = referenceDate.addingTimeInterval(
-                Double.random(in: 0.0 ... referenceDate.distance(to: Date()))
-            )
+            let logStartDate: Date = {
+                guard startToEndInterval > 0 else { return boundedStartDate }
+                let randomInterval = Double.random(in: 0.0 ... startToEndInterval)
+                return boundedStartDate.addingTimeInterval(randomInterval)
+            }()
             let logEndDate: Date? = {
                 guard logActionType.supportsEndDate else { return nil }
                 if Int.random(in: 0 ... 1) == 0 {
                     return nil
                 }
-                return logStartDate.addingTimeInterval(Double.random(in: 0.0 ... logStartDate.distance(to: Date())))
+                let remainingInterval = logStartDate.distance(to: boundedEndDate)
+                guard remainingInterval > 0 else { return logStartDate }
+                let randomInterval = Double.random(in: 0.0 ... remainingInterval)
+                return logStartDate.addingTimeInterval(randomInterval)
             }()
 
             let logNote = Int.random(in: 0 ... 1) == 0

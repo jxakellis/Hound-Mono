@@ -53,6 +53,8 @@ final class SettingsGenerationVC: HoundScrollViewController {
 
     private weak var delegate: SettingsGenerationVCDelegate?
     private var dogManager: DogManager = .init()
+    private var generateLogsStartDatePicker: HoundDatePicker?
+    private var generateLogsEndDatePicker: HoundDatePicker?
 
     // MARK: - Setup
 
@@ -72,13 +74,81 @@ final class SettingsGenerationVC: HoundScrollViewController {
             numberTextField = textField
         }
 
+        let defaultEndDate = Date()
+        let defaultStartDate = Calendar.user.date(byAdding: .month, value: -1, to: defaultEndDate) ?? defaultEndDate
+
+        let startHeaderLabel = HoundLabel()
+        startHeaderLabel.text = "Start Date"
+        startHeaderLabel.font = Constant.Visual.Font.secondaryHeaderLabel
+
+        let endHeaderLabel = HoundLabel()
+        endHeaderLabel.text = "End Date"
+        endHeaderLabel.font = Constant.Visual.Font.secondaryHeaderLabel
+
+        let startDatePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
+        startDatePicker.datePickerMode = .dateAndTime
+        startDatePicker.minuteInterval = Constant.Development.minuteInterval
+        startDatePicker.maximumDate = defaultEndDate
+        startDatePicker.setDate(defaultStartDate, animated: false)
+        startDatePicker.addTarget(self, action: #selector(didChangeGenerateLogsStartDate(_:)), for: .valueChanged)
+
+        let endDatePicker = HoundDatePicker.makePrewarmedPicker(style: .wheels)
+        endDatePicker.datePickerMode = .dateAndTime
+        endDatePicker.minuteInterval = Constant.Development.minuteInterval
+        endDatePicker.minimumDate = defaultStartDate
+        endDatePicker.maximumDate = Date()
+        endDatePicker.setDate(defaultEndDate, animated: false)
+        endDatePicker.addTarget(self, action: #selector(didChangeGenerateLogsEndDate(_:)), for: .valueChanged)
+
+        startDatePicker.preferredDatePickerStyle = .wheels
+        endDatePicker.preferredDatePickerStyle = .wheels
+
+        let startStack = HoundStackView.inputFieldStack(startHeaderLabel)
+        startStack.addArrangedSubview(startDatePicker)
+        startStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: startHeaderLabel)
+
+        let endStack = HoundStackView.inputFieldStack(endHeaderLabel)
+        endStack.addArrangedSubview(endDatePicker)
+        endStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: endHeaderLabel)
+
+        let dateStack = HoundStackView()
+        dateStack.axis = .vertical
+        dateStack.spacing = Constant.Constraint.Spacing.contentIntraVert
+        dateStack.addArrangedSubview(startStack)
+        dateStack.addArrangedSubview(endStack)
+
+        alert.addView(dateStack)
+
+        generateLogsStartDatePicker = startDatePicker
+        generateLogsEndDatePicker = endDatePicker
+
         let generateAction = HoundAlertController.Action(title: "Generate", style: .default) { [weak self] _ in
-            guard let self,
-                  let text = numberTextField?.text,
+            guard let self else { return }
+            defer {
+                self.generateLogsStartDatePicker = nil
+                self.generateLogsEndDatePicker = nil
+            }
+
+            guard let text = numberTextField?.text,
                   let numberOfLogs = Int(text),
-                  numberOfLogs > 0 else { return }
+                  numberOfLogs > 0,
+                  let startDate = self.generateLogsStartDatePicker?.date,
+                  let endDate = self.generateLogsEndDatePicker?.date else { return }
+
+            guard startDate <= endDate else {
+                let errorAlert = HoundAlertController(title: "Invalid Dates", message: "The start date must be earlier than the end date.")
+                errorAlert.addAction(HoundAlertController.Action(title: "OK", style: .cancel, handler: nil))
+                PresentationManager.enqueueViewController(errorAlert)
+                return
+            }
+
             PresentationManager.beginFetchingInformationIndicator()
-            GenerationManager.generateRandomLogs(toDogManager: self.dogManager, numberOfLogs: numberOfLogs) {
+            GenerationManager.generateRandomLogs(
+                toDogManager: self.dogManager,
+                numberOfLogs: numberOfLogs,
+                startDate: startDate,
+                endDate: endDate
+            ) {
                 PresentationManager.endFetchingInformationIndicator {
                     self.delegate?.didUpdateDogManager(
                         sender: Sender(source: self, lastLocation: self),
@@ -89,9 +159,29 @@ final class SettingsGenerationVC: HoundScrollViewController {
         }
 
         alert.addAction(generateAction)
-        alert.addAction(HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil))
+        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel) { [weak self] _ in
+            self?.generateLogsStartDatePicker = nil
+            self?.generateLogsEndDatePicker = nil
+        }
+        alert.addAction(cancelAction)
 
         PresentationManager.enqueueViewController(alert)
+    }
+
+    @objc private func didChangeGenerateLogsStartDate(_ sender: UIDatePicker) {
+        guard let endPicker = generateLogsEndDatePicker else { return }
+        endPicker.minimumDate = sender.date
+        if endPicker.date < sender.date {
+            endPicker.setDate(sender.date, animated: true)
+        }
+    }
+
+    @objc private func didChangeGenerateLogsEndDate(_ sender: UIDatePicker) {
+        guard let startPicker = generateLogsStartDatePicker else { return }
+        startPicker.maximumDate = sender.date
+        if startPicker.date > sender.date {
+            startPicker.setDate(sender.date, animated: true)
+        }
     }
 
     @objc private func didTapReplaceWithScreenshot(_: Any) {
