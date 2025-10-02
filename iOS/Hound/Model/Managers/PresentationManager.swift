@@ -235,8 +235,12 @@ final class PresentationManager: HoundManagerProtocol {
 
     private var didInitialize = false
 
+    private var isProcessingPresentation: Bool = false
     private(set) var currentPresentedViewController: UIViewController? {
         didSet {
+            if currentPresentedViewController == nil {
+                isProcessingPresentation = false
+            }
             HoundLogger.UI.presentation.debug("currentPresentedViewController: \(currentPresentedViewController?.description ?? "none") on \(presenterStack.last?.description ?? "none")")
             //        HoundLogger.UI.presentation.debug("globalPresenterStack(live): \(presenterStack.live)")
         }
@@ -687,7 +691,7 @@ final class PresentationManager: HoundManagerProtocol {
             return
         }
         if let current = currentPresentedViewController {
-            guard !current.isBeingPresented && !current.isBeingDismissed else {
+            guard !isProcessingPresentation && !current.isBeingPresented && !current.isBeingDismissed else {
                 HoundLogger.UI.presentation.debug("PresentationManager.presentNext: presentation animation in progress")
                 return
             }
@@ -733,8 +737,10 @@ final class PresentationManager: HoundManagerProtocol {
         // Dequeue and present.
         queue.removeFirst()
         currentPresentedViewController = next
+        isProcessingPresentation = true
 
         presenter.present(next, animated: true) {
+            self.isProcessingPresentation = false
             self.attachDismissObserver(to: next) { [weak self, weak next] in
                 guard let self, let next else { return }
                 self.dispatcher.execute {
