@@ -21,20 +21,12 @@ struct StatsDailyBreakdown {
     let segments: [Segment]
 }
 
-// MARK: - StatsHourlyBin
-
-struct StatsHourlyBin {
-    let hour: Int
-    let count: Int
-}
-
 // MARK: - StatsBinSize
 
 enum StatsBinSize: CaseIterable {
     case hourly
     case daily
     case weekly
-    case monthly
 
     var displayName: String {
         switch self {
@@ -44,8 +36,6 @@ enum StatsBinSize: CaseIterable {
             return "Daily"
         case .weekly:
             return "Weekly"
-        case .monthly:
-            return "Monthly"
         }
     }
 
@@ -57,8 +47,6 @@ enum StatsBinSize: CaseIterable {
             return .day
         case .weekly:
             return .weekOfYear
-        case .monthly:
-            return .month
         }
     }
 }
@@ -205,36 +193,49 @@ struct StatsAnalyticsProvider {
             return dailyBreakdowns(last: count, referenceDate: referenceDate)
         case .weekly:
             return weeklyBreakdowns(last: count, referenceDate: referenceDate)
-        case .monthly:
-            return monthlyBreakdowns(last: count, referenceDate: referenceDate)
         }
     }
 
     // MARK: - Hourly Analytics
 
-    func hourlyBins(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsHourlyBin] {
-        var bins: [StatsHourlyBin] = []
-        bins.reserveCapacity(24)
+    func hourlyBreakdowns(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
+        let startOfReferenceDay = calendar.startOfDay(for: referenceDate)
+        var countsByHour: [Int: [Int: Int]] = [:]
 
-        let startDate = range.startDate(using: calendar, referenceDate: referenceDate)
-        var counts = Array(repeating: 0, count: 24)
+        for hour in 0 ..< 24 {
+            countsByHour[hour] = [:]
+        }
+
+        let rangeStartDate = range.startDate(using: calendar, referenceDate: referenceDate)
+        let latestIncludedDate = referenceDate
 
         // TODO it is probably more efficency to use the cached dog logs for each dog, since it persists the sort order and allows us to not have to go through it every time
         for dog in dogManager.dogs {
             for log in dog.logManager.dogLogs {
                 let logDate = log.logStartDate
-                guard logDate >= startDate, logDate <= referenceDate else { continue }
+                guard logDate >= rangeStartDate, logDate <= latestIncludedDate else { continue }
                 let hour = calendar.component(.hour, from: logDate)
-                guard hour >= 0, hour < counts.count else { continue }
-                counts[hour] += 1
+                guard (0 ..< 24).contains(hour) else { continue }
+
+                var hourCounts = countsByHour[hour] ?? [:]
+                hourCounts[log.logActionTypeId, default: 0] += 1
+                countsByHour[hour] = hourCounts
             }
         }
 
-        for (hour, count) in counts.enumerated() {
-            bins.append(StatsHourlyBin(hour: hour, count: count))
-        }
+        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
 
-        return bins
+        return (0 ..< 24).map { hour -> StatsDailyBreakdown in
+            let hourCounts = countsByHour[hour] ?? [:]
+            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
+                let count = hourCounts[actionType.logActionTypeId] ?? 0
+                guard count > 0 else { return nil }
+                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
+            }
+            let total = hourCounts.values.reduce(0, +)
+            let hourDate = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: startOfReferenceDay) ?? startOfReferenceDay
+            return StatsDailyBreakdown(date: hourDate, totalCount: total, segments: segments)
+        }
     }
 
     // MARK: - Private Helpers
@@ -242,13 +243,6 @@ struct StatsAnalyticsProvider {
     private func weekStart(for referenceDate: Date) -> Date {
         if let weekInterval = calendar.dateInterval(of: .weekOfYear, for: referenceDate) {
             return weekInterval.start
-        }
-        return calendar.startOfDay(for: referenceDate)
-    }
-
-    private func monthStart(for referenceDate: Date) -> Date {
-        if let monthInterval = calendar.dateInterval(of: .month, for: referenceDate) {
-            return monthInterval.start
         }
         return calendar.startOfDay(for: referenceDate)
     }
@@ -301,53 +295,6 @@ struct StatsAnalyticsProvider {
         }
     }
 
-    private func monthlyBreakdowns(last numberOfMonths: Int, referenceDate: Date) -> [StatsDailyBreakdown] {
-        guard numberOfMonths > 0 else { return [] }
-
-        let referenceMonthStart = monthStart(for: referenceDate)
-        guard let earliestMonthStart = calendar.date(byAdding: .month, value: -(numberOfMonths - 1), to: referenceMonthStart) else {
-            return []
-        }
-
-        var monthStarts: [Date] = []
-        for offset in 0 ..< numberOfMonths {
-            if let start = calendar.date(byAdding: .month, value: offset, to: earliestMonthStart) {
-                monthStarts.append(start)
-            }
-        }
-
-        var countsByMonth: [Date: [Int: Int]] = [:]
-        for start in monthStarts {
-            countsByMonth[start] = [:]
-        }
-
-        let latestIncludedDate = referenceDate
-
-        for dog in dogManager.dogs {
-            for log in dog.logManager.dogLogs {
-                let logDate = log.logStartDate
-                guard logDate >= earliestMonthStart, logDate <= latestIncludedDate else { continue }
-                let monthStart = monthStart(for: logDate)
-                guard monthStart >= earliestMonthStart, monthStart <= referenceMonthStart else { continue }
-                var monthCounts = countsByMonth[monthStart] ?? [:]
-                monthCounts[log.logActionTypeId, default: 0] += 1
-                countsByMonth[monthStart] = monthCounts
-            }
-        }
-
-        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
-
-        return monthStarts.map { start -> StatsDailyBreakdown in
-            let counts = countsByMonth[start] ?? [:]
-            let segments: [StatsDailyBreakdown.Segment] = sortedLogActionTypes.compactMap { actionType in
-                let count = counts[actionType.logActionTypeId] ?? 0
-                guard count > 0 else { return nil }
-                return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
-            }
-            let total = counts.values.reduce(0, +)
-            return StatsDailyBreakdown(date: start, totalCount: total, segments: segments)
-        }
-    }
 }
 
 // MARK: - StatsLogActionTypeColorProvider

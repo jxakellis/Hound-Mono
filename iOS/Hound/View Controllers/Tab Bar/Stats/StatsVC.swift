@@ -22,8 +22,6 @@ final class StatsVC: HoundViewController {
             static let additionalDailyCount = 30
             static let initialWeeklyCount = 26
             static let additionalWeeklyCount = 26
-            static let initialMonthlyCount = 24
-            static let additionalMonthlyCount = 24
         }
     }
 
@@ -65,8 +63,13 @@ final class StatsVC: HoundViewController {
             self?.handleBinSizeChange(binSize)
         }
         managerView.onRangeChange = { [weak self] range in
-            self?.selectedRange = range
-            self?.reloadHourlyBins()
+            guard let self else { return }
+            selectedRange = range
+            guard let provider = analyticsProvider else {
+                reloadAnalytics()
+                return
+            }
+            displayHourly(range: range, provider: provider, referenceDate: Date(), shouldScroll: true)
         }
         managerView.onRequestOlderAggregatedData = { [weak self] in
             self?.loadMoreAggregatedData()
@@ -118,41 +121,33 @@ final class StatsVC: HoundViewController {
         aggregatedStates = [:]
         performedInitialScroll = [:]
         managerView.setSelectedBinSize(selectedBinSize)
-
-        if selectedBinSize != .hourly {
-            displayAggregated(binSize: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
-        }
-        else {
-            managerView.updateLegend(entries: [])
-        }
-
-        reloadHourlyBins(referenceDate: referenceDate, provider: provider)
+        managerView.updateRangeSelection(selectedRange: selectedRange, availableRanges: StatsTimeRange.allCases)
+        displayCounts(for: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
     }
 
-    private func reloadHourlyBins(referenceDate: Date = Date(), provider: StatsAnalyticsProvider? = nil) {
-        let resolvedProvider = provider ?? StatsAnalyticsProvider(dogManager: dogManager, calendar: analyticsCalendar)
-        let timezone = UserConfiguration.timeZone
-        let bins = resolvedProvider.hourlyBins(range: selectedRange, referenceDate: referenceDate)
-
-        let startOfDay = analyticsCalendar.startOfDay(for: referenceDate)
-        let rows: [StatsHourlyBinsView.Row] = bins.map { bin in
-            let startHourDate = analyticsCalendar.date(bySettingHour: bin.hour, minute: 0, second: 0, of: startOfDay) ?? startOfDay
-            let endHourDate = analyticsCalendar.date(byAdding: .hour, value: 1, to: startHourDate) ?? startOfDay
-            let startText = startHourDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: timezone)
-            let endText = endHourDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: timezone)
-            let title = "\(startText) – \(endText)"
-            return StatsHourlyBinsView.Row(title: title, count: bin.count)
+    private func displayCounts(for binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
+        switch binSize {
+        case .hourly:
+            displayHourly(range: selectedRange, provider: provider, referenceDate: referenceDate, shouldScroll: shouldScroll)
+        case .daily, .weekly:
+            displayAggregated(binSize: binSize, provider: provider, referenceDate: referenceDate, shouldScroll: shouldScroll)
         }
+    }
 
-        let viewModel = StatsHourlyBinsView.ViewModel(
-            selectedRange: selectedRange,
-            availableRanges: StatsTimeRange.allCases,
-            rangeDescription: selectedRange.description,
-            rows: rows
+    private func displayHourly(range: StatsTimeRange, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
+        let breakdowns = provider.hourlyBreakdowns(range: range, referenceDate: referenceDate)
+        let viewModel = StatsDailyCountsView.ViewModel(
+            breakdowns: breakdowns,
+            displayTimeZone: UserConfiguration.timeZone,
+            calendar: analyticsCalendar,
+            binSize: .hourly
         )
-        managerView.updateHourly(viewModel: viewModel)
+        managerView.updateAggregated(viewModel: viewModel)
+        managerView.completeAggregatedLoad(hasMore: false)
+        managerView.updateRangeSelection(selectedRange: range, availableRanges: StatsTimeRange.allCases)
+        updateLegend(with: breakdowns)
 
-        if selectedBinSize == .hourly {
+        if shouldScroll {
             performInitialScrollIfNeeded(for: .hourly, animated: false)
         }
     }
@@ -178,17 +173,11 @@ final class StatsVC: HoundViewController {
         guard selectedBinSize != binSize else { return }
         selectedBinSize = binSize
 
-        switch binSize {
-        case .hourly:
-            managerView.updateLegend(entries: [])
-            performInitialScrollIfNeeded(for: .hourly, animated: true)
-        case .daily, .weekly, .monthly:
-            guard let provider = analyticsProvider else {
-                reloadAnalytics()
-                return
-            }
-            displayAggregated(binSize: binSize, provider: provider, referenceDate: Date(), shouldScroll: true)
+        guard let provider = analyticsProvider else {
+            reloadAnalytics()
+            return
         }
+        displayCounts(for: binSize, provider: provider, referenceDate: Date(), shouldScroll: true)
     }
 
     private func loadMoreAggregatedData() {
@@ -269,7 +258,7 @@ final class StatsVC: HoundViewController {
         switch binSize {
         case .hourly:
             managerView.focusOnActiveContent(animated: animated)
-        case .daily, .weekly, .monthly:
+        case .daily, .weekly:
             managerView.scrollAggregatedToLatest(animated: animated)
         }
 
@@ -282,8 +271,6 @@ final class StatsVC: HoundViewController {
             return analyticsCalendar.date(byAdding: .day, value: -1, to: startDate) ?? startDate
         case .weekly:
             return analyticsCalendar.date(byAdding: .weekOfYear, value: -1, to: startDate) ?? startDate
-        case .monthly:
-            return analyticsCalendar.date(byAdding: .month, value: -1, to: startDate) ?? startDate
         case .hourly:
             return startDate
         }
@@ -295,8 +282,6 @@ final class StatsVC: HoundViewController {
             return LocalConstant.Analytics.initialDailyCount
         case .weekly:
             return LocalConstant.Analytics.initialWeeklyCount
-        case .monthly:
-            return LocalConstant.Analytics.initialMonthlyCount
         case .hourly:
             return 0
         }
@@ -308,8 +293,6 @@ final class StatsVC: HoundViewController {
             return LocalConstant.Analytics.additionalDailyCount
         case .weekly:
             return LocalConstant.Analytics.additionalWeeklyCount
-        case .monthly:
-            return LocalConstant.Analytics.additionalMonthlyCount
         case .hourly:
             return 0
         }

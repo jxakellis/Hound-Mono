@@ -234,6 +234,11 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     private func label(for breakdown: StatsDailyBreakdown) -> StatsDailyBarCell.Label {
         switch viewModel.binSize {
+        case .hourly:
+            let startText = breakdown.date.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: viewModel.displayTimeZone)
+            let endDate = viewModel.calendar.date(byAdding: .hour, value: 1, to: breakdown.date) ?? breakdown.date
+            let endText = endDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: viewModel.displayTimeZone)
+            return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
         case .daily:
             let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
             let dateText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
@@ -243,12 +248,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             let endDate = viewModel.calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
             let endText = endDate.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
             return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
-        case .monthly:
-            let monthText = breakdown.date.houndFormatted(.template("MMM"), displayTimeZone: viewModel.displayTimeZone)
-            let yearText = breakdown.date.houndFormatted(.template("yyyy"), displayTimeZone: viewModel.displayTimeZone)
-            return StatsDailyBarCell.Label(topText: monthText, bottomText: yearText)
-        case .hourly:
-            return StatsDailyBarCell.Label(topText: "", bottomText: "")
         }
     }
 

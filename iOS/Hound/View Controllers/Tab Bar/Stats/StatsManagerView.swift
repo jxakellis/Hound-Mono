@@ -10,7 +10,7 @@ import SnapKit
 import UIKit
 
 private enum StatsManagerDropDownType: String, HoundDropDownType {
-    case binSize = "StatsBinSize"
+    case range = "StatsHourlyRange"
 }
 
 final class StatsManagerView: HoundView,
@@ -28,10 +28,6 @@ final class StatsManagerView: HoundView,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
         }
-
-        enum Style {
-            static let binSizeTitle = "Bin Size"
-        }
     }
 
     // MARK: - Properties
@@ -40,9 +36,11 @@ final class StatsManagerView: HoundView,
     var onRangeChange: ((StatsTimeRange) -> Void)?
     var onRequestOlderAggregatedData: (() -> Void)?
 
+    private let binSizes: [StatsBinSize] = StatsBinSize.allCases
     private var legendHasContent = false
-    private var availableBinSizes: [StatsBinSize] = [.hourly, .daily, .weekly, .monthly]
     private var selectedBinSize: StatsBinSize = .daily
+    private var availableRanges: [StatsTimeRange] = StatsTimeRange.allCases
+    private var selectedRange: StatsTimeRange = .pastWeek
 
     private lazy var dropDownManager = HoundDropDownManager<StatsManagerDropDownType>(
         rootView: self,
@@ -57,32 +55,39 @@ final class StatsManagerView: HoundView,
         return stack
     }()
 
-    private let binSizeTitleLabel: UILabel = {
-        let label = UILabel()
-        label.font = Constant.Visual.Font.tertiaryRegularLabel
-        label.textColor = UIColor.secondaryLabel
-        label.text = LocalConstant.Style.binSizeTitle
-        return label
+    private let binSizeSegmentedControl = HoundSegmentedControl()
+
+    private let rangeStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        return stack
     }()
 
-    private lazy var binSizeLabel: HoundLabel = {
+    private lazy var rangeLabel: HoundLabel = {
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textColor = UIColor.label
         label.isUserInteractionEnabled = true
-        label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .binSize, delegate: self))
-        dropDownManager.register(identifier: .binSize, label: label, direction: .down, autoscroll: .always)
+        label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .range, delegate: self))
+        dropDownManager.register(identifier: .range, label: label, direction: .down, autoscroll: .always)
         return label
     }()
 
-    private let aggregatedContainer = UIView()
-    private let hourlyContainer = UIView()
+    private let rangeDescriptionLabel: UILabel = {
+        let label = UILabel()
+        label.font = Constant.Visual.Font.tertiaryRegularLabel
+        label.textColor = UIColor.secondaryLabel
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private let countsContainer = UIView()
 
     private let legendView = StatsLegendView()
     private let aggregatedCountsView = StatsDailyCountsView()
-    private let hourlyBinsView = StatsHourlyBinsView()
 
     private var aggregatedToLegendConstraint: Constraint?
     private var aggregatedToContainerConstraint: Constraint?
@@ -92,16 +97,16 @@ final class StatsManagerView: HoundView,
     override func addSubViews() {
         super.addSubViews()
         addSubview(headerStack)
-        addSubview(aggregatedContainer)
-        addSubview(hourlyContainer)
+        addSubview(countsContainer)
 
-        headerStack.addArrangedSubview(binSizeTitleLabel)
-        headerStack.addArrangedSubview(binSizeLabel)
+        headerStack.addArrangedSubview(binSizeSegmentedControl)
+        headerStack.addArrangedSubview(rangeStack)
 
-        aggregatedContainer.addSubview(aggregatedCountsView)
-        aggregatedContainer.addSubview(legendView)
+        rangeStack.addArrangedSubview(rangeLabel)
+        rangeStack.addArrangedSubview(rangeDescriptionLabel)
 
-        hourlyContainer.addSubview(hourlyBinsView)
+        countsContainer.addSubview(aggregatedCountsView)
+        countsContainer.addSubview(legendView)
     }
 
     override func setupConstraints() {
@@ -113,15 +118,25 @@ final class StatsManagerView: HoundView,
             make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
         }
 
-        aggregatedContainer.snp.makeConstraints { make in
+        binSizeSegmentedControl.snp.makeConstraints { make in
+            make.height.equalTo(binSizeSegmentedControl.snp.width)
+                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
+
+        rangeLabel.snp.makeConstraints { make in
+            make.height.equalTo(rangeLabel.snp.width)
+                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+        }
+
+        countsContainer.snp.makeConstraints { make in
             make.top.equalTo(headerStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalToSuperview().inset(LocalConstant.Layout.contentInsets.left)
             make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
-        }
-
-        hourlyContainer.snp.makeConstraints { make in
-            make.edges.equalTo(aggregatedContainer)
         }
 
         aggregatedCountsView.snp.makeConstraints { make in
@@ -137,24 +152,29 @@ final class StatsManagerView: HoundView,
         legendView.snp.makeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
         }
-
-        hourlyBinsView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
     }
 
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
 
-        binSizeLabel.text = selectedBinSize.displayName
-        hourlyContainer.isHidden = true
+        binSizeSegmentedControl.removeAllSegments()
+        for (index, binSize) in binSizes.enumerated() {
+            binSizeSegmentedControl.insertSegment(withTitle: binSize.displayName, at: index, animated: false)
+        }
+        if let selectedIndex = binSizes.firstIndex(of: selectedBinSize) {
+            binSizeSegmentedControl.selectedSegmentIndex = selectedIndex
+        }
+        else {
+            binSizeSegmentedControl.selectedSegmentIndex = UISegmentedControl.noSegment
+        }
+        binSizeSegmentedControl.addTarget(self, action: #selector(didChangeBinSize(sender:)), for: .valueChanged)
+
+        rangeLabel.text = selectedRange.displayName
+        rangeDescriptionLabel.text = selectedRange.description
+        rangeDescriptionLabel.isHidden = selectedRange.description.isEmpty
 
         aggregatedCountsView.onRequestOlderBreakdowns = { [weak self] in
             self?.onRequestOlderAggregatedData?()
-        }
-
-        hourlyBinsView.onRangeChange = { [weak self] range in
-            self?.onRangeChange?(range)
         }
 
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(didTapBackground(sender:)))
@@ -162,7 +182,8 @@ final class StatsManagerView: HoundView,
         tapGesture.cancelsTouchesInView = false
         addGestureRecognizer(tapGesture)
 
-        updateActiveContentVisibility()
+        updateRangeVisibility()
+        updateLegendVisibility()
     }
 
     // MARK: - Configuration
@@ -185,8 +206,12 @@ final class StatsManagerView: HoundView,
         updateLegendVisibility()
     }
 
-    func updateHourly(viewModel: StatsHourlyBinsView.ViewModel) {
-        hourlyBinsView.update(viewModel: viewModel)
+    func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange]) {
+        self.availableRanges = availableRanges
+        self.selectedRange = selectedRange
+        rangeLabel.text = selectedRange.displayName
+        rangeDescriptionLabel.text = selectedRange.description
+        rangeDescriptionLabel.isHidden = selectedRange.description.isEmpty
     }
 
     func scrollAggregatedToLatest(animated: Bool) {
@@ -194,21 +219,32 @@ final class StatsManagerView: HoundView,
     }
 
     func focusOnActiveContent(animated: Bool) {
-        switch selectedBinSize {
-        case .hourly:
-            hourlyBinsView.scrollToTop(animated: animated)
-        case .daily, .weekly, .monthly:
-            aggregatedCountsView.scrollToLatestEntry(animated: animated)
-        }
+        aggregatedCountsView.scrollToLatestEntry(animated: animated)
     }
 
     func setSelectedBinSize(_ binSize: StatsBinSize) {
         selectedBinSize = binSize
-        binSizeLabel.text = binSize.displayName
-        updateActiveContentVisibility()
+        if let selectedIndex = binSizes.firstIndex(of: binSize) {
+            binSizeSegmentedControl.selectedSegmentIndex = selectedIndex
+        }
+        else {
+            binSizeSegmentedControl.selectedSegmentIndex = UISegmentedControl.noSegment
+        }
+        updateRangeVisibility()
     }
 
     // MARK: - Actions
+
+    @objc private func didChangeBinSize(sender: UISegmentedControl) {
+        let index = sender.selectedSegmentIndex
+        guard index >= 0, index < binSizes.count else { return }
+        let binSize = binSizes[index]
+        guard binSize != selectedBinSize else { return }
+
+        selectedBinSize = binSize
+        updateRangeVisibility()
+        onBinSizeChange?(binSize)
+    }
 
     @objc private func didTapBackground(sender: UITapGestureRecognizer) {
         dropDownManager.hideDropDownIfNotTapped(sender: sender)
@@ -216,18 +252,18 @@ final class StatsManagerView: HoundView,
 
     // MARK: - Helpers
 
-    private func updateActiveContentVisibility() {
-        let isHourly = selectedBinSize == .hourly
-        aggregatedContainer.isHidden = isHourly
-        hourlyContainer.isHidden = isHourly == false
-        updateLegendVisibility()
+    private func updateRangeVisibility() {
+        let shouldShowRange = selectedBinSize == .hourly
+        rangeStack.isHidden = shouldShowRange == false
+        if shouldShowRange == false {
+            dropDownManager.hide(identifier: .range, animated: false)
+        }
     }
 
     private func updateLegendVisibility() {
-        let shouldShowLegend = legendHasContent && selectedBinSize != .hourly
-        legendView.isHidden = shouldShowLegend == false
+        legendView.isHidden = legendHasContent == false
 
-        if shouldShowLegend {
+        if legendHasContent {
             aggregatedToContainerConstraint?.deactivate()
             aggregatedToLegendConstraint?.activate()
         }
@@ -237,52 +273,59 @@ final class StatsManagerView: HoundView,
         }
     }
 
-    private func selectBinSize(at indexPath: IndexPath) {
-        guard indexPath.row < availableBinSizes.count else { return }
-        let binSize = availableBinSizes[indexPath.row]
-        guard binSize != selectedBinSize else { return }
+    private func selectRange(at indexPath: IndexPath) {
+        guard indexPath.row < availableRanges.count else { return }
+        let range = availableRanges[indexPath.row]
+        guard range != selectedRange else { return }
 
-        selectedBinSize = binSize
-        binSizeLabel.text = binSize.displayName
-        updateActiveContentVisibility()
-        onBinSizeChange?(binSize)
+        selectedRange = range
+        rangeLabel.text = range.displayName
+        rangeDescriptionLabel.text = range.description
+        rangeDescriptionLabel.isHidden = range.description.isEmpty
+        onRangeChange?(range)
     }
 
     // MARK: - HoundDropDownDataSource
 
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
-        guard identifier is StatsManagerDropDownType else { return }
+        guard let type = identifier as? StatsManagerDropDownType else { return }
+        guard type == .range else { return }
 
-        let rowsToShow = min(CGFloat(availableBinSizes.count), 6.5)
-        dropDownManager.show(identifier: .binSize, numberOfRowsToShow: rowsToShow, animated: animated)
+        let rowsToShow = min(CGFloat(availableRanges.count), 6.5)
+        dropDownManager.show(identifier: .range, numberOfRowsToShow: rowsToShow, animated: animated)
     }
 
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard identifier is StatsManagerDropDownType else { return }
+        guard let type = identifier as? StatsManagerDropDownType else { return }
+        guard type == .range else { return }
 
-        let binSize = availableBinSizes[indexPath.row]
-        cell.label.text = binSize.displayName
-        cell.setCustomSelected(binSize == selectedBinSize, animated: false)
+        let range = availableRanges[indexPath.row]
+        cell.label.text = range.displayName
+        cell.setCustomSelected(range == selectedRange, animated: false)
     }
 
     func numberOfRows(section _: Int, identifier: any HoundDropDownType) -> Int {
-        guard identifier is StatsManagerDropDownType else { return 0 }
-        return availableBinSizes.count
+        guard let type = identifier as? StatsManagerDropDownType else { return 0 }
+        guard type == .range else { return 0 }
+        return availableRanges.count
     }
 
     func numberOfSections(identifier: any HoundDropDownType) -> Int {
-        guard identifier is StatsManagerDropDownType else { return 0 }
+        guard let type = identifier as? StatsManagerDropDownType else { return 0 }
+        guard type == .range else { return 0 }
         return 1
     }
 
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
-        guard identifier is StatsManagerDropDownType else { return }
-        selectBinSize(at: indexPath)
+        guard let type = identifier as? StatsManagerDropDownType else { return }
+        guard type == .range else { return }
+        selectRange(at: indexPath)
     }
 
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath? {
-        guard identifier is StatsManagerDropDownType else { return nil }
-        guard let index = availableBinSizes.firstIndex(of: selectedBinSize) else { return nil }
+        guard let type = identifier as? StatsManagerDropDownType else { return nil }
+        guard type == .range else { return nil }
+        guard let index = availableRanges.firstIndex(of: selectedRange) else { return nil }
         return IndexPath(row: index, section: 0)
     }
 
