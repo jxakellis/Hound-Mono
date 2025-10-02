@@ -14,21 +14,59 @@ protocol LogsFilterSortControlsViewDelegate: LogsFilterDelegate, LogsSortDelegat
     func logsFilterSortControlsViewCurrentSort(_ view: LogsFilterSortControlsView) -> LogsSort
 }
 
-final class LogsFilterSortControlsView: UIView {
+final class LogsFilterSortControlsView: HoundView {
+    // MARK: - Local
+
+    private enum LocalConstant {
+        enum Layout {
+            static let stackSpacing = Constant.Constraint.Spacing.contentTightIntraHori
+        }
+
+        enum Priority {
+            static let reset: Float = 230
+            static let control: Float = 240
+        }
+
+        enum Alpha {
+            static let hidden: CGFloat = 0.0
+            static let visible: CGFloat = 1.0
+        }
+
+        enum Animation {
+            static let transitionOptions: UIView.AnimationOptions = [
+                .transitionCrossDissolve,
+                .allowAnimatedContent
+            ]
+            static let springOptions: UIView.AnimationOptions = [
+                .curveEaseInOut,
+                .beginFromCurrentState,
+                .allowUserInteraction
+            ]
+        }
+    }
+
+    // MARK: - Delegate
+
     weak var delegate: LogsFilterSortControlsViewDelegate?
+
+    // MARK: - Configuration
 
     var filterConfiguration: LogsFilterConfiguration = .chronological
     var sortConfiguration: LogsSortConfiguration = .default
 
+    // MARK: - Properties
+
     private var hasShownResetButton: Bool = false
     private var isResetButtonVisible: Bool = false
+
+    // MARK: - Elements
 
     private let stackView: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        stack.spacing = LocalConstant.Layout.stackSpacing
         stack.setContentHuggingPriority(.required, for: .horizontal)
         stack.setContentHuggingPriority(.required, for: .vertical)
         stack.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -37,10 +75,13 @@ final class LogsFilterSortControlsView: UIView {
     }()
 
     private lazy var resetButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        let button = HoundButton(
+            huggingPriority: LocalConstant.Priority.reset,
+            compressionResistancePriority: LocalConstant.Priority.reset
+        )
         button.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
-        button.alpha = 0.0
+        button.alpha = LocalConstant.Alpha.hidden
         button.isUserInteractionEnabled = false
         button.isAccessibilityElement = false
         button.addTarget(self, action: #selector(didTapReset), for: .touchUpInside)
@@ -48,7 +89,10 @@ final class LogsFilterSortControlsView: UIView {
     }()
 
     private lazy var filterButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        let button = HoundButton(
+            huggingPriority: LocalConstant.Priority.control,
+            compressionResistancePriority: LocalConstant.Priority.control
+        )
         button.setImage(UIImage(systemName: "line.3.horizontal.decrease.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         button.addTarget(self, action: #selector(didTapFilter), for: .touchUpInside)
@@ -56,28 +100,55 @@ final class LogsFilterSortControlsView: UIView {
     }()
 
     private lazy var sortButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        let button = HoundButton(
+            huggingPriority: LocalConstant.Priority.control,
+            compressionResistancePriority: LocalConstant.Priority.control
+        )
         button.setImage(UIImage(systemName: "arrow.down.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         button.addTarget(self, action: #selector(didTapSort), for: .touchUpInside)
         return button
     }()
 
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        translatesAutoresizingMaskIntoConstraints = false
+    // MARK: - Setup Elements
+
+    override func setupGeneratedViews() {
         setContentHuggingPriority(.required, for: .horizontal)
         setContentHuggingPriority(.required, for: .vertical)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .vertical)
-        setupViewHierarchy()
+
+        super.setupGeneratedViews()
+
         applyInteractivityState()
     }
 
-    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
-    required init?(coder _: NSCoder) {
-        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    override func addSubViews() {
+        super.addSubViews()
+
+        addSubview(stackView)
+
+        stackView.addArrangedSubview(resetButton)
+        stackView.addArrangedSubview(filterButton)
+        stackView.addArrangedSubview(sortButton)
     }
+
+    override func setupConstraints() {
+        super.setupConstraints()
+
+        stackView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
+        [resetButton, filterButton, sortButton].forEach { button in
+            button.snp.makeConstraints { make in
+                make.height.equalToSuperview()
+                make.width.equalTo(button.snp.height)
+            }
+        }
+    }
+
+    // MARK: - Configuration
 
     func updateConfigurations(
         filterConfiguration: LogsFilterConfiguration,
@@ -87,11 +158,15 @@ final class LogsFilterSortControlsView: UIView {
         self.sortConfiguration = sortConfiguration
     }
 
+    // MARK: - Overrides
+
     override var isUserInteractionEnabled: Bool {
         didSet {
             applyInteractivityState()
         }
     }
+
+    // MARK: - State
 
     func applyState(filter: LogsFilter, sort: LogsSort, animated: Bool) {
         updateFilterBadge(filter: filter, animated: animated)
@@ -99,23 +174,45 @@ final class LogsFilterSortControlsView: UIView {
         updateResetVisibility(filter: filter, sort: sort, animated: animated)
     }
 
-    private func setupViewHierarchy() {
-        addSubview(stackView)
-        stackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
-        }
+    // MARK: - Actions
 
-        stackView.addArrangedSubview(resetButton)
-        stackView.addArrangedSubview(filterButton)
-        stackView.addArrangedSubview(sortButton)
+    @objc private func didTapFilter() {
+        guard let delegate else { return }
 
-        [resetButton, filterButton, sortButton].forEach { button in
-            button.snp.makeConstraints { make in
-                make.height.equalToSuperview()
-                make.width.equalTo(button.snp.height)
-            }
-        }
+        let currentFilter = delegate.logsFilterSortControlsViewCurrentFilter(self)
+        let filterForEditing = filterConfiguration.sanitizedCopy(from: currentFilter)
+
+        let controller = LogsFilterVC()
+        controller.setup(delegate: delegate, filter: filterForEditing, configuration: filterConfiguration)
+        PresentationManager.enqueueViewController(controller)
     }
+
+    @objc private func didTapSort() {
+        guard let delegate else { return }
+
+        let currentSort = delegate.logsFilterSortControlsViewCurrentSort(self)
+        let sortForEditing = sortConfiguration.sanitizedCopy(from: currentSort)
+
+        let controller = LogsSortVC()
+        controller.setup(delegate: delegate, sort: sortForEditing, configuration: sortConfiguration)
+        PresentationManager.enqueueViewController(controller)
+    }
+
+    @objc private func didTapReset() {
+        guard let delegate else { return }
+
+        let filter = delegate.logsFilterSortControlsViewCurrentFilter(self)
+        filter.reset()
+        filterConfiguration.apply(to: filter)
+        delegate.didUpdateLogsFilter(logsFilter: filter)
+
+        let sort = delegate.logsFilterSortControlsViewCurrentSort(self)
+        sort.reset()
+        sortConfiguration.apply(to: sort)
+        delegate.didUpdateLogsSort(logsSort: sort)
+    }
+
+    // MARK: - Helpers
 
     private func updateFilterBadge(filter: LogsFilter, animated: Bool) {
         let animations = {
@@ -131,7 +228,7 @@ final class LogsFilterSortControlsView: UIView {
         UIView.transition(
             with: filterButton,
             duration: Constant.Visual.Animation.selectSingleElement,
-            options: .transitionCrossDissolve,
+            options: LocalConstant.Animation.transitionOptions,
             animations: animations,
             completion: nil
         )
@@ -156,7 +253,7 @@ final class LogsFilterSortControlsView: UIView {
         UIView.transition(
             with: sortButton,
             duration: Constant.Visual.Animation.selectSingleElement,
-            options: .transitionCrossDissolve,
+            options: LocalConstant.Animation.transitionOptions,
             animations: animations,
             completion: nil
         )
@@ -174,7 +271,7 @@ final class LogsFilterSortControlsView: UIView {
 
         isResetButtonVisible = shouldShow
 
-        let isVisible = resetButton.alpha > 0.0
+        let isVisible = resetButton.alpha > LocalConstant.Alpha.hidden
         guard shouldShow != isVisible else {
             resetButton.isUserInteractionEnabled = shouldShow && isUserInteractionEnabled
             resetButton.isAccessibilityElement = shouldShow && isUserInteractionEnabled
@@ -189,93 +286,60 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isUserInteractionEnabled = isUserInteractionEnabled
             resetButton.isAccessibilityElement = isUserInteractionEnabled
 
-            if shouldAnimate {
-                resetButton.alpha = 0.0
-                UIView.animate(
-                    withDuration: Constant.Visual.Animation.moveMultipleElements,
-                    delay: 0.0,
-                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                    animations: {
-                        self.resetButton.alpha = 1.0
-                    },
-                    completion: { _ in
-                        self.applyInteractivityState()
-                    }
-                )
+            let showAnimations = {
+                self.resetButton.alpha = LocalConstant.Alpha.visible
             }
-            else {
-                resetButton.alpha = 1.0
+
+            guard shouldAnimate else {
+                showAnimations()
+                applyInteractivityState()
+                return
             }
+
+            resetButton.alpha = LocalConstant.Alpha.hidden
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: LocalConstant.Animation.springOptions,
+                animations: showAnimations,
+                completion: { [weak self] _ in
+                    self?.applyInteractivityState()
+                }
+            )
         }
         else {
-            let finalizeHide = {
+            let finalizeHide: () -> Void = { [weak self] in
+                guard let self else { return }
                 self.resetButton.isUserInteractionEnabled = false
                 self.resetButton.isAccessibilityElement = false
             }
 
-            if shouldAnimate {
-                UIView.animate(
-                    withDuration: Constant.Visual.Animation.moveMultipleElements,
-                    delay: 0.0,
-                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                    animations: {
-                        self.resetButton.alpha = 0.0
-                    },
-                    completion: { _ in
-                        finalizeHide()
-                        self.applyInteractivityState()
-                    }
-                )
+            let hideAnimations = {
+                self.resetButton.alpha = LocalConstant.Alpha.hidden
             }
-            else {
-                resetButton.alpha = 0.0
+
+            guard shouldAnimate else {
+                hideAnimations()
                 finalizeHide()
+                applyInteractivityState()
+                return
             }
+
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: LocalConstant.Animation.springOptions,
+                animations: hideAnimations,
+                completion: { [weak self] _ in
+                    finalizeHide()
+                    self?.applyInteractivityState()
+                }
+            )
         }
-
-        if shouldAnimate == false {
-            applyInteractivityState()
-        }
-    }
-
-    @objc private func didTapFilter() {
-        guard let delegate else { return }
-
-        let currentFilter = delegate.logsFilterSortControlsViewCurrentFilter(self)
-        let filterForEditing = filterConfiguration.sanitizedCopy(from: currentFilter)
-
-        let controller = LogsFilterVC()
-        controller.setup(delegate: delegate, filter: filterForEditing, configuration: filterConfiguration)
-        PresentationManager.enqueueViewController(controller)
-    }
-
-    @objc private func didTapSort() {
-       guard let delegate else { return }
-
-        let currentSort = delegate.logsFilterSortControlsViewCurrentSort(self)
-        let sortForEditing = sortConfiguration.sanitizedCopy(from: currentSort)
-
-        let controller = LogsSortVC()
-        controller.setup(delegate: delegate, sort: sortForEditing, configuration: sortConfiguration)
-        PresentationManager.enqueueViewController(controller)
-    }
-
-    @objc private func didTapReset() {
-        guard let delegate else { return }
-
-        let filter = delegate.logsFilterSortControlsViewCurrentFilter(self)
-        filter.reset()
-        filterConfiguration.apply(to: filter)
-        delegate.didUpdateLogsFilter(logsFilter: filter)
-
-        let sort = delegate.logsFilterSortControlsViewCurrentSort(self)
-        sort.reset()
-        sortConfiguration.apply(to: sort)
-        delegate.didUpdateLogsSort(logsSort: sort)
     }
 
     private func applyInteractivityState() {
