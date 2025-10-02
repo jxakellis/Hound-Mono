@@ -21,6 +21,7 @@ final class LogsFilterSortControlsView: UIView {
     var sortConfiguration: LogsSortConfiguration = .default
 
     private var hasShownResetButton: Bool = false
+    private var isResetButtonVisible: Bool = false
 
     private let stackView: HoundStackView = {
         let stack = HoundStackView()
@@ -69,6 +70,7 @@ final class LogsFilterSortControlsView: UIView {
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         setupViewHierarchy()
+        applyInteractivityState()
     }
 
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
@@ -82,6 +84,12 @@ final class LogsFilterSortControlsView: UIView {
     ) {
         self.filterConfiguration = filterConfiguration
         self.sortConfiguration = sortConfiguration
+    }
+
+    override var isUserInteractionEnabled: Bool {
+        didSet {
+            applyInteractivityState()
+        }
     }
 
     func applyState(filter: LogsFilter, sort: LogsSort, animated: Bool) {
@@ -163,10 +171,13 @@ final class LogsFilterSortControlsView: UIView {
         let shouldHideCompletely = hasShownResetButton == false && shouldShow == false
         resetButton.isHidden = shouldHideCompletely
 
+        isResetButtonVisible = shouldShow
+
         let isVisible = resetButton.alpha > 0.0
         guard shouldShow != isVisible else {
-            resetButton.isUserInteractionEnabled = shouldShow
-            resetButton.isAccessibilityElement = shouldShow
+            resetButton.isUserInteractionEnabled = shouldShow && isUserInteractionEnabled
+            resetButton.isAccessibilityElement = shouldShow && isUserInteractionEnabled
+            applyInteractivityState()
             return
         }
 
@@ -179,8 +190,8 @@ final class LogsFilterSortControlsView: UIView {
 
             resetButton.isHidden = false
             resetButton.alpha = shouldAnimate ? 0.0 : 1.0
-            resetButton.isUserInteractionEnabled = true
-            resetButton.isAccessibilityElement = true
+            resetButton.isUserInteractionEnabled = isUserInteractionEnabled
+            resetButton.isAccessibilityElement = isUserInteractionEnabled
 
             guard shouldAnimate else { return }
 
@@ -191,7 +202,9 @@ final class LogsFilterSortControlsView: UIView {
                 initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
                 options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
                 animations: performShow,
-                completion: nil
+                completion: { _ in
+                    self.applyInteractivityState()
+                }
             )
         }
         else {
@@ -219,9 +232,12 @@ final class LogsFilterSortControlsView: UIView {
                 animations: performHide,
                 completion: { _ in
                     finalizeHide()
+                    self.applyInteractivityState()
                 }
             )
         }
+
+        applyInteractivityState()
     }
 
     @objc private func didTapFilter() {
@@ -262,5 +278,21 @@ final class LogsFilterSortControlsView: UIView {
         sort.reset()
         sortConfiguration.apply(to: sort)
         delegate.didUpdateLogsSort(logsSort: sort)
+    }
+
+    private func applyInteractivityState() {
+        let canInteract = isUserInteractionEnabled
+        filterButton.isEnabled = canInteract
+        sortButton.isEnabled = canInteract
+
+        let resetCanInteract = isResetButtonVisible && canInteract
+        if resetCanInteract == false {
+            resetButton.isUserInteractionEnabled = false
+            resetButton.isAccessibilityElement = false
+        }
+        else {
+            resetButton.isUserInteractionEnabled = true
+            resetButton.isAccessibilityElement = true
+        }
     }
 }
