@@ -98,7 +98,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         breakdown = nil
         segmentViews.forEach { $0.removeFromSuperview() }
         segmentViews = []
-        updateBarFillHeight(ratio: 0.0)
+        updateBarFillHeight(ratio: 0.0, animated: false)
         barFillView.isHidden = true
         totalLabel.text = nil
         dateLabel.text = nil
@@ -196,30 +196,31 @@ final class StatsDailyBarCell: UICollectionViewCell {
             }
         }
 
-        updateMaximum(totalCount: maxVisibleTotal)
+        updateMaximum(totalCount: maxVisibleTotal, animated: false)
     }
 
-    func updateMaximum(totalCount: Int) {
+    func updateMaximum(totalCount: Int, animated: Bool) {
         guard let breakdown else {
-            updateBarFillHeight(ratio: 0.0)
+            updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
             return
         }
 
         guard totalCount > 0, breakdown.totalCount > 0 else {
-            updateBarFillHeight(ratio: 0.0)
+            updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
             return
         }
 
-        let ratio = CGFloat(breakdown.totalCount) / CGFloat(totalCount)
-        updateBarFillHeight(ratio: ratio)
+        let ratio = min(CGFloat(breakdown.totalCount) / CGFloat(totalCount), 1.0)
+        updateBarFillHeight(ratio: ratio, animated: animated)
         barFillView.isHidden = false
     }
 
     // MARK: - Helpers
 
-    private func updateBarFillHeight(ratio: CGFloat) {
+    private func updateBarFillHeight(ratio: CGFloat, animated: Bool) {
+        contentView.layoutIfNeeded()
         barFillView.snp.remakeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
             if ratio <= 0.0 {
@@ -228,6 +229,23 @@ final class StatsDailyBarCell: UICollectionViewCell {
             else {
                 make.height.equalTo(barContainer.snp.height).multipliedBy(ratio)
             }
+        }
+
+        let animations = {
+            self.contentView.layoutIfNeeded()
+        }
+
+        if animated {
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                options: [.curveEaseInOut],
+                animations: animations,
+                completion: nil
+            )
+        }
+        else {
+            animations()
         }
     }
 }

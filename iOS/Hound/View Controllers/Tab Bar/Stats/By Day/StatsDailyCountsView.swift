@@ -49,6 +49,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         activeDate: Date()
     )
     private var currentMaxVisibleCount: Int = 0
+    private var pendingVisibleMaximumUpdate = false
+    private var shouldAnimatePendingVisibleMaximumUpdate = false
     private var isRequestingOlderBreakdowns = false
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
@@ -129,7 +131,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         noDataLabel.isHidden = hasData
 
         DispatchQueue.main.async { [weak self] in
-            self?.recalculateVisibleMaximum()
+            self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
         }
     }
 
@@ -152,7 +154,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                 let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
                 collectionView.setContentOffset(adjustedOffset, animated: false)
             }
-            self.recalculateVisibleMaximum()
+            self.setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true)
         }
     }
 
@@ -165,7 +167,22 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         guard let indexPath = activeIndexPath() else { return }
         DispatchQueue.main.async { [weak self] in
             self?.collectionView.scrollToItem(at: indexPath, at: .right, animated: animated)
-            self?.recalculateVisibleMaximum()
+            if animated {
+                self?.setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true, forceDefer: true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.Animation.moveMultipleElements) { [weak self] in
+                    guard let self else { return }
+                    guard pendingVisibleMaximumUpdate,
+                          collectionView.isDragging == false,
+                          collectionView.isDecelerating == false
+                    else {
+                        return
+                    }
+                    handleScrollCompletion()
+                }
+            }
+            else {
+                self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
+            }
         }
     }
 
@@ -199,34 +216,64 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     }
 
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        recalculateVisibleMaximum()
+        setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true)
     }
 
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        recalculateVisibleMaximum()
+        setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true)
     }
 
     // MARK: - UIScrollViewDelegate
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        recalculateVisibleMaximum()
+        setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true)
         evaluateLoadRequestIfNeeded()
     }
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-        recalculateVisibleMaximum()
+        handleScrollCompletion()
         evaluateLoadRequestIfNeeded()
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         guard decelerate == false else { return }
-        recalculateVisibleMaximum()
+        handleScrollCompletion()
         evaluateLoadRequestIfNeeded()
+    }
+
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        handleScrollCompletion()
     }
 
     // MARK: - Helpers
 
-    private func recalculateVisibleMaximum() {
+    private func setNeedsVisibleMaximumUpdate(animated: Bool, deferIfScrolling: Bool, forceDefer: Bool = false) {
+        let isScrolling = collectionView.isDragging || collectionView.isDecelerating
+        if forceDefer || (deferIfScrolling && isScrolling) {
+            pendingVisibleMaximumUpdate = true
+            if animated {
+                shouldAnimatePendingVisibleMaximumUpdate = true
+            }
+            return
+        }
+
+        performVisibleMaximumUpdate(animated: animated)
+    }
+
+    private func handleScrollCompletion() {
+        guard pendingVisibleMaximumUpdate || shouldAnimatePendingVisibleMaximumUpdate else { return }
+
+        let shouldAnimate = shouldAnimatePendingVisibleMaximumUpdate
+        pendingVisibleMaximumUpdate = false
+        shouldAnimatePendingVisibleMaximumUpdate = false
+
+        performVisibleMaximumUpdate(animated: shouldAnimate)
+    }
+
+    private func performVisibleMaximumUpdate(animated: Bool) {
+        pendingVisibleMaximumUpdate = false
+        shouldAnimatePendingVisibleMaximumUpdate = false
+
         let visibleIndexPaths = collectionView.indexPathsForVisibleItems
         guard visibleIndexPaths.isEmpty == false else { return }
 
@@ -237,6 +284,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
             .max() ?? 0
 
+        let shouldAnimateUpdate = animated && maxCount != currentMaxVisibleCount
         currentMaxVisibleCount = maxCount
 
         for indexPath in visibleIndexPaths {
@@ -245,7 +293,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             else {
                 continue
             }
-            cell.updateMaximum(totalCount: currentMaxVisibleCount)
+            cell.updateMaximum(totalCount: currentMaxVisibleCount, animated: shouldAnimateUpdate)
         }
     }
 

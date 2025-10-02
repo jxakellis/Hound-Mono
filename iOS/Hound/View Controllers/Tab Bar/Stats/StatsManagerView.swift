@@ -27,6 +27,7 @@ final class StatsManagerView: HoundView,
                 bottom: Constant.Constraint.Spacing.absoluteVertInset,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
+            static let segmentedBorderWidth: CGFloat = 1.0
         }
     }
 
@@ -37,7 +38,6 @@ final class StatsManagerView: HoundView,
     var onRequestOlderAggregatedData: (() -> Void)?
 
     private let binSizes: [StatsBinSize] = StatsBinSize.allCases
-    private var legendHasContent = false
     private var selectedBinSize: StatsBinSize = .daily
     private var availableRanges: [StatsTimeRange] = StatsTimeRange.allCases
     private var selectedRange: StatsTimeRange = .pastWeek
@@ -48,21 +48,36 @@ final class StatsManagerView: HoundView,
         delegate: self
     )
 
+    private let contentStack: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .vertical
+        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.layoutMargins = .zero
+        return stack
+    }()
+
+    private let headerContainer = UIView()
+
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         return stack
     }()
 
     private let binSizeSegmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        segmentedControl.backgroundColor = UIColor.systemGray4
+        segmentedControl.backgroundColor = UIColor.secondarySystemBackground
+        segmentedControl.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
+        segmentedControl.layer.masksToBounds = true
+        segmentedControl.layer.borderWidth = LocalConstant.Layout.segmentedBorderWidth
+        segmentedControl.layer.borderColor = UIColor.systemGray4.cgColor
 
         let normalAttributes: [NSAttributedString.Key: Any] = [
             .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-            .foregroundColor: UIColor.label
+            .foregroundColor: UIColor.secondaryLabel
         ]
         let selectedAttributes: [NSAttributedString.Key: Any] = [
             .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
@@ -101,74 +116,78 @@ final class StatsManagerView: HoundView,
         return label
     }()
 
-    private let countsContainer = UIView()
-
-    private let legendView = StatsLegendView()
+    private let legendView: StatsLegendView = {
+        let view = StatsLegendView()
+        view.setContentCompressionResistancePriority(.required, for: .vertical)
+        view.setContentHuggingPriority(.required, for: .vertical)
+        return view
+    }()
     private let aggregatedCountsView = StatsDailyCountsView()
-
-    private var aggregatedToLegendConstraint: Constraint?
-    private var aggregatedToContainerConstraint: Constraint?
 
     // MARK: - Overrides
 
     override func addSubViews() {
         super.addSubViews()
-        addSubview(headerStack)
-        addSubview(countsContainer)
+        addSubview(contentStack)
 
+        contentStack.addArrangedSubview(headerContainer)
+        contentStack.addArrangedSubview(legendView)
+        contentStack.addArrangedSubview(aggregatedCountsView)
+
+        headerContainer.addSubview(headerStack)
         headerStack.addArrangedSubview(binSizeSegmentedControl)
         headerStack.addArrangedSubview(rangeStack)
 
         rangeStack.addArrangedSubview(rangeLabel)
         rangeStack.addArrangedSubview(rangeDescriptionLabel)
-
-        countsContainer.addSubview(aggregatedCountsView)
-        countsContainer.addSubview(legendView)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        headerStack.snp.makeConstraints { make in
+        contentStack.snp.makeConstraints { make in
             make.top.equalToSuperview().inset(LocalConstant.Layout.contentInsets.top)
-            make.leading.equalToSuperview().inset(LocalConstant.Layout.contentInsets.left)
-            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
+            make.leading.trailing.equalToSuperview()
+            make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
+        }
+
+        headerContainer.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
+        }
+
+        headerStack.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: 0.0,
+                left: LocalConstant.Layout.contentInsets.left,
+                bottom: 0.0,
+                right: LocalConstant.Layout.contentInsets.right
+            ))
         }
 
         binSizeSegmentedControl.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
+            make.height.equalTo(headerContainer.snp.width)
                 .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
         }
 
         rangeLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
+            make.height.equalTo(headerContainer.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
-        countsContainer.snp.makeConstraints { make in
-            make.top.equalTo(headerStack.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.leading.equalToSuperview().inset(LocalConstant.Layout.contentInsets.left)
-            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
-            make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
+        legendView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
         }
 
         aggregatedCountsView.snp.makeConstraints { make in
-            make.top.leading.trailing.equalToSuperview()
+            make.leading.trailing.equalToSuperview()
             make.height.greaterThanOrEqualTo(StatsDailyCountsView.LocalConstant.Layout.minimumHeight)
-            aggregatedToLegendConstraint = make.bottom.equalTo(legendView.snp.top)
-                .offset(-Constant.Constraint.Spacing.contentTallIntraVert)
-                .constraint
-            aggregatedToContainerConstraint = make.bottom.equalToSuperview().constraint
         }
-        aggregatedToContainerConstraint?.deactivate()
 
-        legendView.snp.makeConstraints { make in
-            make.leading.trailing.bottom.equalToSuperview()
-        }
+        contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: legendView)
     }
 
     override func setupGeneratedViews() {
@@ -198,9 +217,8 @@ final class StatsManagerView: HoundView,
         tapGesture.delegate = self
         tapGesture.cancelsTouchesInView = false
         addGestureRecognizer(tapGesture)
-
         updateRangeVisibility()
-        updateLegendVisibility()
+        legendView.isHidden = true
     }
 
     // MARK: - Configuration
@@ -218,9 +236,8 @@ final class StatsManagerView: HoundView,
     }
 
     func updateLegend(entries: [StatsLegendView.Entry]) {
-        legendHasContent = entries.isEmpty == false
         legendView.update(entries: entries)
-        updateLegendVisibility()
+        legendView.isHidden = entries.isEmpty
     }
 
     func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange]) {
@@ -274,19 +291,6 @@ final class StatsManagerView: HoundView,
         rangeStack.isHidden = shouldShowRange == false
         if shouldShowRange == false {
             dropDownManager.hide(identifier: .range, animated: false)
-        }
-    }
-
-    private func updateLegendVisibility() {
-        legendView.isHidden = legendHasContent == false
-
-        if legendHasContent {
-            aggregatedToContainerConstraint?.deactivate()
-            aggregatedToLegendConstraint?.activate()
-        }
-        else {
-            aggregatedToLegendConstraint?.deactivate()
-            aggregatedToContainerConstraint?.activate()
         }
     }
 
