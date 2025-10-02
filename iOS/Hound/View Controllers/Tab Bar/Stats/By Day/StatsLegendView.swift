@@ -20,20 +20,20 @@ final class StatsLegendView: HoundView {
     // MARK: - Local Constant
 
     private enum LocalConstant {
-        // TODO this should probably be dynamic
         enum Layout {
-            static let colorSize: CGFloat = 12.0
+            static let horizontalInset = Constant.Constraint.Spacing.absoluteHoriInset
+            static let verticalInset = Constant.Constraint.Spacing.contentTightIntraVert
+            static let colorDiameter = Constant.Visual.Font.tertiaryRegularLabel.lineHeight
+            static let minimumHeight = colorDiameter + (verticalInset * 2.0)
         }
     }
 
     // MARK: - Properties
 
-    private let scrollView: UIScrollView = {
-        let scrollView = UIScrollView()
-        scrollView.showsHorizontalScrollIndicator = false
+    private let scrollView: HoundScrollView = {
+        let scrollView = HoundScrollView()
         scrollView.alwaysBounceHorizontal = true
-        scrollView.setContentCompressionResistancePriority(.required, for: .vertical)
-        scrollView.setContentHuggingPriority(.required, for: .vertical)
+        scrollView.alwaysBounceVertical = false
         return scrollView
     }()
 
@@ -58,16 +58,21 @@ final class StatsLegendView: HoundView {
 
         scrollView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
+            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumHeight)
         }
 
         stackView.snp.makeConstraints { make in
             make.edges.equalTo(scrollView.contentLayoutGuide).inset(UIEdgeInsets(
-                top: Constant.Constraint.Spacing.contentTightIntraVert,
-                left: Constant.Constraint.Spacing.absoluteHoriInset,
-                bottom: Constant.Constraint.Spacing.contentTightIntraVert,
-                right: Constant.Constraint.Spacing.absoluteHoriInset
+                top: LocalConstant.Layout.verticalInset,
+                left: LocalConstant.Layout.horizontalInset,
+                bottom: LocalConstant.Layout.verticalInset,
+                right: LocalConstant.Layout.horizontalInset
             ))
             make.height.greaterThanOrEqualTo(scrollView.frameLayoutGuide).priority(.low)
+        }
+
+        snp.makeConstraints { make in
+            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumHeight)
         }
     }
 
@@ -83,14 +88,15 @@ final class StatsLegendView: HoundView {
             let container = HoundStackView()
             container.axis = .horizontal
             container.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+            container.alignment = .center
 
             let colorView = UIView()
             colorView.backgroundColor = entry.color
-            colorView.layer.cornerRadius = LocalConstant.Layout.colorSize / 2.0
+            colorView.layer.cornerRadius = LocalConstant.Layout.colorDiameter / 2.0
             colorView.clipsToBounds = true
             container.addArrangedSubview(colorView)
             colorView.snp.makeConstraints { make in
-                make.width.height.equalTo(LocalConstant.Layout.colorSize)
+                make.width.height.equalTo(LocalConstant.Layout.colorDiameter)
             }
 
             let label = UILabel()
