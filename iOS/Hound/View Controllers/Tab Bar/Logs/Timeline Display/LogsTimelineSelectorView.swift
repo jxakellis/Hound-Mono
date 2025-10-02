@@ -242,9 +242,23 @@ final class LogsTimelineSelectorView: HoundView {
     func configure(mode: LogsDisplayMode, selectedDate: Date, animated: Bool = false) {
         guard mode != .chronological else { return }
 
+        let normalizedSelectedDate = Calendar.user.startOfDay(for: selectedDate)
+        let previousMode = self.mode
+        let previousReferenceDate = referenceDate
+        let shouldAnchorToSelection: Bool = {
+            guard previousMode != .chronological else { return true }
+            return isDate(
+                normalizedSelectedDate,
+                withinDisplayRangeFor: previousMode,
+                referenceDate: previousReferenceDate
+            )
+        }()
+
         self.mode = mode
-        self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
-        referenceDate = referenceAnchor(for: self.selectedDate)
+        self.selectedDate = normalizedSelectedDate
+        referenceDate = shouldAnchorToSelection
+            ? referenceAnchor(for: normalizedSelectedDate)
+            : fallbackReferenceDate(for: mode, previousReferenceDate: previousReferenceDate)
 
         rebuildRows(animated: animated)
         updateTitle(animated: animated)
@@ -577,6 +591,32 @@ final class LogsTimelineSelectorView: HoundView {
             return startOfMonth(containing: date)
         case .chronological:
             return date
+        }
+    }
+
+    private func isDate(_ date: Date, withinDisplayRangeFor mode: LogsDisplayMode, referenceDate: Date) -> Bool {
+        let calendar = Calendar.user
+        switch mode {
+        case .week:
+            guard let rangeEnd = calendar.date(byAdding: .day, value: LocalConstant.Weekday.displaySymbols.count - 1, to: referenceDate) else {
+                return false
+            }
+            return date >= referenceDate && date <= rangeEnd
+        case .month:
+            return calendar.isDate(date, equalTo: referenceDate, toGranularity: .month)
+        case .chronological:
+            return false
+        }
+    }
+
+    private func fallbackReferenceDate(for mode: LogsDisplayMode, previousReferenceDate: Date) -> Date {
+        switch mode {
+        case .week:
+            return startOfWeek(containing: previousReferenceDate)
+        case .month:
+            return startOfMonth(containing: previousReferenceDate)
+        case .chronological:
+            return previousReferenceDate
         }
     }
 

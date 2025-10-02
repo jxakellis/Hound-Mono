@@ -46,7 +46,7 @@ BUG FIXES
 
 ## TEST
 
-- for each day for week/month timeline, show num logs
+- timeline view: badge w/ num logs for each day
 
 
 ## WIP
