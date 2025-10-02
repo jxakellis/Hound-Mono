@@ -30,7 +30,9 @@ final class LogsFilterSortControlsView: UIView {
         stack.distribution = .fill
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
         stack.setContentHuggingPriority(.required, for: .horizontal)
+        stack.setContentHuggingPriority(.required, for: .vertical)
         stack.setContentCompressionResistancePriority(.required, for: .horizontal)
+        stack.setContentCompressionResistancePriority(.required, for: .vertical)
         return stack
     }()
 
@@ -68,7 +70,9 @@ final class LogsFilterSortControlsView: UIView {
         super.init(frame: frame)
         translatesAutoresizingMaskIntoConstraints = false
         setContentHuggingPriority(.required, for: .horizontal)
+        setContentHuggingPriority(.required, for: .vertical)
         setContentCompressionResistancePriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .vertical)
         setupViewHierarchy()
         applyInteractivityState()
     }
@@ -178,66 +182,72 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isUserInteractionEnabled = shouldShow && isUserInteractionEnabled
             resetButton.isAccessibilityElement = shouldShow && isUserInteractionEnabled
             applyInteractivityState()
+            invalidateIntrinsicContentSize()
             return
         }
 
         let shouldAnimate = animated && window != nil
 
         if shouldShow {
-            let performShow = {
-                self.resetButton.alpha = 1.0
-            }
-
             resetButton.isHidden = false
-            resetButton.alpha = shouldAnimate ? 0.0 : 1.0
             resetButton.isUserInteractionEnabled = isUserInteractionEnabled
             resetButton.isAccessibilityElement = isUserInteractionEnabled
+            invalidateIntrinsicContentSize()
 
-            guard shouldAnimate else { return }
-
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0.0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                animations: performShow,
-                completion: { _ in
-                    self.applyInteractivityState()
-                }
-            )
+            if shouldAnimate {
+                resetButton.alpha = 0.0
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0.0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                    animations: {
+                        self.resetButton.alpha = 1.0
+                    },
+                    completion: { _ in
+                        self.applyInteractivityState()
+                        self.invalidateIntrinsicContentSize()
+                    }
+                )
+            }
+            else {
+                resetButton.alpha = 1.0
+            }
         }
         else {
-            let performHide = {
-                self.resetButton.alpha = 0.0
-            }
-
             let finalizeHide = {
                 self.resetButton.isUserInteractionEnabled = false
                 self.resetButton.isAccessibilityElement = false
             }
 
-            guard shouldAnimate else {
-                performHide()
-                finalizeHide()
-                return
+            if shouldAnimate {
+                UIView.animate(
+                    withDuration: Constant.Visual.Animation.moveMultipleElements,
+                    delay: 0.0,
+                    usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                    initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                    options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                    animations: {
+                        self.resetButton.alpha = 0.0
+                    },
+                    completion: { _ in
+                        finalizeHide()
+                        self.applyInteractivityState()
+                        self.invalidateIntrinsicContentSize()
+                    }
+                )
             }
-
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0.0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                animations: performHide,
-                completion: { _ in
-                    finalizeHide()
-                    self.applyInteractivityState()
-                }
-            )
+            else {
+                resetButton.alpha = 0.0
+                finalizeHide()
+            }
         }
 
-        applyInteractivityState()
+        if shouldAnimate == false {
+            applyInteractivityState()
+            invalidateIntrinsicContentSize()
+        }
     }
 
     @objc private func didTapFilter() {
@@ -294,5 +304,21 @@ final class LogsFilterSortControlsView: UIView {
             resetButton.isUserInteractionEnabled = true
             resetButton.isAccessibilityElement = true
         }
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let visibleButtonCount = stackView.arrangedSubviews
+            .filter { $0.isHidden == false }
+            .count
+
+        guard visibleButtonCount > 0 else {
+            return CGSize(width: 0.0, height: UIView.noIntrinsicMetric)
+        }
+
+        let baseDimension = Constant.Constraint.Button.regularMaxHeight
+        let totalSpacing = stackView.spacing * CGFloat(max(visibleButtonCount - 1, 0))
+        let width = (CGFloat(visibleButtonCount) * baseDimension) + totalSpacing
+
+        return CGSize(width: width, height: UIView.noIntrinsicMetric)
     }
 }
