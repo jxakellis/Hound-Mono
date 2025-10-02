@@ -27,7 +27,6 @@ final class StatsManagerView: HoundView,
                 bottom: Constant.Constraint.Spacing.absoluteVertInset,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
-            static let segmentedBorderWidth: CGFloat = 1.0
         }
     }
 
@@ -71,23 +70,15 @@ final class StatsManagerView: HoundView,
     private let binSizeSegmentedControl: HoundSegmentedControl = {
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        segmentedControl.backgroundColor = UIColor.secondarySystemBackground
-        segmentedControl.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        segmentedControl.layer.masksToBounds = true
-        segmentedControl.layer.borderWidth = LocalConstant.Layout.segmentedBorderWidth
-        segmentedControl.layer.borderColor = UIColor.systemGray4.cgColor
+        segmentedControl.backgroundColor = UIColor.systemGray4
+                segmentedControl.apportionsSegmentWidthsByContent = false
 
-        let normalAttributes: [NSAttributedString.Key: Any] = [
-            .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-            .foregroundColor: UIColor.secondaryLabel
-        ]
-        let selectedAttributes: [NSAttributedString.Key: Any] = [
+        let attributes: [NSAttributedString.Key: Any] = [
             .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
             .foregroundColor: UIColor.systemBackground
         ]
 
-        segmentedControl.setTitleTextAttributes(normalAttributes, for: .normal)
-        segmentedControl.setTitleTextAttributes(selectedAttributes, for: .selected)
+        segmentedControl.setTitleTextAttributes(attributes, for: .normal)
         return segmentedControl
     }()
 
@@ -102,7 +93,7 @@ final class StatsManagerView: HoundView,
         let label = HoundLabel()
         label.applyStyle(.borderThinGray)
         label.shouldInsetText = true
-        label.font = Constant.Visual.Font.secondaryRegularLabel
+        label.font = Constant.Visual.Font.primaryRegularLabel
         label.textColor = UIColor.label
         label.isUserInteractionEnabled = true
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .range, delegate: self))

@@ -230,14 +230,17 @@ final class StatsHourlyBinsView: HoundView,
         else {
             return
         }
+        guard indexPath.row < availableRanges.count else { return }
 
         let range = availableRanges[indexPath.row]
-        guard range != selectedRange else { return }
+        let isSameRange = range == selectedRange
 
         selectedRange = range
         rangeLabel.text = range.displayName
-        cell.setCustomSelected(true, animated: true)
+        cell.setCustomSelected(true, animated: isSameRange == false)
         dropDown.hideDropDown(animated: true)
+
+        guard isSameRange == false else { return }
         onRangeChange?(range)
     }
 

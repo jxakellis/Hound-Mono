@@ -343,14 +343,13 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             calendar.firstWeekday = StatsConstant.Week.firstWeekday
             calendar.minimumDaysInFirstWeek = 1
 
+            if calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) {
+                return StatsDailyBarCell.Label(topText: "This", bottomText: "Week")
+            }
+
             let startText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
             let endDate = calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
             let endText = endDate.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
-
-            if calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) {
-                let rangeText = "\(startText) - \(endText)"
-                return StatsDailyBarCell.Label(topText: "This Week", bottomText: rangeText)
-            }
 
             return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
         }
