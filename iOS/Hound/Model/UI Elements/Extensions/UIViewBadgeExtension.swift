@@ -164,15 +164,18 @@ extension UIView {
 
         addSubview(label)
 
-        // Square with side equal to badgeRatio of view's width and height
+        // Size badge relative to the host view's width so it never drives the host view's height.
+        // Using a lower-priority equality keeps the desired ratio when possible without
+        // compromising the host view's layout if the badge needs extra room for its contents.
         let ratio = badgeRatio
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
         label.snp.makeConstraints { make in
-            make.top.equalToSuperview()
-            make.trailing.equalToSuperview()
-            make.height.equalToSuperview().multipliedBy(ratio).priority(.high)
+            make.top.equalToSuperview().offset(-Constant.Constraint.Spacing.contentTightIntraVert)
+            make.trailing.equalToSuperview().offset(Constant.Constraint.Spacing.contentTightIntraVert)
+            make.height.equalTo(self.snp.width).multipliedBy(ratio).priority(.medium)
             make.width.equalTo(label.snp.height)
-            // needs to be lessThanOrEqualToSuperview so that it doesnt drive the constarints of the superview itself and force it to be a square
-            make.width.lessThanOrEqualToSuperview().multipliedBy(ratio).priority(.high)
+            make.width.lessThanOrEqualTo(self.snp.width).multipliedBy(ratio).priority(.high)
         }
 
         badgeLabel = label
