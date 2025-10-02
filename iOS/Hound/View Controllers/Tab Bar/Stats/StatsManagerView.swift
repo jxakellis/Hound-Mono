@@ -297,6 +297,7 @@ final class StatsManagerView: HoundView,
     private func selectRange(at indexPath: IndexPath) {
         guard indexPath.row < availableRanges.count else { return }
         let range = availableRanges[indexPath.row]
+        dropDownManager.hide(identifier: .range, animated: true)
         guard range != selectedRange else { return }
 
         selectedRange = range
