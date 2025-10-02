@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
+class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorners {
     // MARK: - HoundUIProtocol
 
     var properties: JSONRequestBody = [:]

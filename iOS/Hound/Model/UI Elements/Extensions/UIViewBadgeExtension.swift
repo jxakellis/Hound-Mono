@@ -19,14 +19,30 @@ private var badgeColorKey: UInt8 = 3
 private var badgeRatioKey: UInt8 = 4
 private var badgeTextKey: UInt8 = 5
 
-private final class HoundBadgeLabel: UILabel {
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        layer.cornerRadius = bounds.height / 2
-        layer.masksToBounds = true
-        clipsToBounds = true
-        // keep it above sibling layers
-        layer.zPosition = 1000
+private enum BadgeConstant {
+    static let layerZPosition: CGFloat = 1_000
+}
+
+private final class HoundBadgeLabel: HoundLabel {
+    override init() {
+        super.init()
+        configureBadgeStyling()
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        configureBadgeStyling()
+    }
+
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    }
+
+    private func configureBadgeStyling() {
+        staticCornerRadius = nil
+        roundedCorners = .all
+        layer.zPosition = BadgeConstant.layerZPosition
     }
 }
 
@@ -120,7 +136,7 @@ extension UIView {
     private func ensureBadgeOnTop() {
         guard let badge = badgeLabel else { return }
         bringSubviewToFront(badge)
-        badge.layer.zPosition = 1000
+        badge.layer.zPosition = BadgeConstant.layerZPosition
     }
 
     private func updateBadgeAppearance() {
@@ -158,7 +174,6 @@ extension UIView {
         label.minimumScaleFactor = 0.0
         label.adjustsFontSizeToFitWidth = true
         label.isUserInteractionEnabled = false
-        label.layer.cornerCurve = .continuous
 
         label.backgroundColor = badgeColor
         label.textColor = UIColor.label
