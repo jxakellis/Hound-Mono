@@ -24,6 +24,7 @@ private final class HoundBadgeLabel: UILabel {
         super.layoutSubviews()
         layer.cornerRadius = bounds.height / 2
         layer.masksToBounds = true
+        clipsToBounds = true
         // keep it above sibling layers
         layer.zPosition = 1000
     }

@@ -15,6 +15,10 @@ protocol LogsFilterSortControlsViewDelegate: LogsFilterDelegate, LogsSortDelegat
 }
 
 final class LogsFilterSortControlsView: UIView {
+    private enum LocalConstant {
+        static let buttonDimension: CGFloat = Constant.Constraint.Button.regularMaxHeight
+    }
+
     weak var delegate: LogsFilterSortControlsViewDelegate?
 
     var filterConfiguration: LogsFilterConfiguration = .chronological
@@ -62,9 +66,6 @@ final class LogsFilterSortControlsView: UIView {
         button.addTarget(self, action: #selector(didTapSort), for: .touchUpInside)
         return button
     }()
-
-    private weak var presentedFilterController: LogsFilterVC?
-    private weak var presentedSortController: LogsSortVC?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -114,7 +115,7 @@ final class LogsFilterSortControlsView: UIView {
 
         [resetButton, filterButton, sortButton].forEach { button in
             button.snp.makeConstraints { make in
-                make.height.equalTo(self.snp.height)
+                make.height.equalTo(LocalConstant.buttonDimension)
                 make.width.equalTo(button.snp.height)
             }
         }
@@ -251,7 +252,6 @@ final class LogsFilterSortControlsView: UIView {
     }
 
     @objc private func didTapFilter() {
-        guard presentedFilterController == nil else { return }
         guard let delegate else { return }
 
         let currentFilter = delegate.logsFilterSortControlsViewCurrentFilter(self)
@@ -259,20 +259,17 @@ final class LogsFilterSortControlsView: UIView {
 
         let controller = LogsFilterVC()
         controller.setup(delegate: delegate, filter: filterForEditing, configuration: filterConfiguration)
-        presentedFilterController = controller
         PresentationManager.enqueueViewController(controller)
     }
 
     @objc private func didTapSort() {
-        guard presentedSortController == nil else { return }
-        guard let delegate else { return }
+       guard let delegate else { return }
 
         let currentSort = delegate.logsFilterSortControlsViewCurrentSort(self)
         let sortForEditing = sortConfiguration.sanitizedCopy(from: currentSort)
 
         let controller = LogsSortVC()
         controller.setup(delegate: delegate, sort: sortForEditing, configuration: sortConfiguration)
-        presentedSortController = controller
         PresentationManager.enqueueViewController(controller)
     }
 
@@ -312,13 +309,13 @@ final class LogsFilterSortControlsView: UIView {
             .count
 
         guard visibleButtonCount > 0 else {
-            return CGSize(width: 0.0, height: UIView.noIntrinsicMetric)
+            return CGSize(width: 0.0, height: LocalConstant.buttonDimension)
         }
 
-        let baseDimension = Constant.Constraint.Button.regularMaxHeight
+        let baseDimension = LocalConstant.buttonDimension
         let totalSpacing = stackView.spacing * CGFloat(max(visibleButtonCount - 1, 0))
         let width = (CGFloat(visibleButtonCount) * baseDimension) + totalSpacing
 
-        return CGSize(width: width, height: UIView.noIntrinsicMetric)
+        return CGSize(width: width, height: baseDimension)
     }
 }
