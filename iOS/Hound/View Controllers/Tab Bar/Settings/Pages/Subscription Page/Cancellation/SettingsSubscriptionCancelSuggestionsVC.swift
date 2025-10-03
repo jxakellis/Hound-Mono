@@ -59,6 +59,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
 
     private lazy var continueButton: HoundButton = {
         let button = HoundButton(huggingPriority: 310, compressionResistancePriority: 310)
+        button.staticCornerRadius = nil
 
         button.setTitle("Cancel Subscription", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

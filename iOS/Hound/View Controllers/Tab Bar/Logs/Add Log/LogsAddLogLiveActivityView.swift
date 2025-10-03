@@ -27,6 +27,7 @@ final class LogsAddLogLiveActivityView: HoundView {
 
     private lazy var stopButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTouchUpInsideStop), for: .touchUpInside)

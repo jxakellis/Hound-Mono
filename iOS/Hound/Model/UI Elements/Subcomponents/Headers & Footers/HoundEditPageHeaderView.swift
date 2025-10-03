@@ -108,6 +108,7 @@ final class HoundEditPageHeaderView: HoundView {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.tintColor = UIColor.systemBlue
         button.isHidden = true
+        button.staticCornerRadius = nil
         return button
     }()
 
@@ -115,6 +116,7 @@ final class HoundEditPageHeaderView: HoundView {
         let button = HoundButton(huggingPriority: 490, compressionResistancePriority: 490)
         button.tintColor = UIColor.systemBlue
         button.isHidden = true
+        button.staticCornerRadius = nil
         return button
     }()
 

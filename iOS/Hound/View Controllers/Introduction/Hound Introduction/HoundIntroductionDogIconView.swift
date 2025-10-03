@@ -30,6 +30,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
 
     private let dogIconButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        button.staticCornerRadius = nil
         button.setTitle("Choose", for: .normal)
         button.setTitleColor(.placeholderText, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.smallButton
@@ -40,6 +41,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
 
     private let finishButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
+        button.staticCornerRadius = nil
         button.setTitle("Finish", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)

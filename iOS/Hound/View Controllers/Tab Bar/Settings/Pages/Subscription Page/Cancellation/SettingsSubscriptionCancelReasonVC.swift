@@ -64,6 +64,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
 
     private lazy var continueButton: HoundButton = {
         let button = HoundButton(huggingPriority: 330, compressionResistancePriority: 330)
+        button.staticCornerRadius = nil
 
         button.setTitle("Continue", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

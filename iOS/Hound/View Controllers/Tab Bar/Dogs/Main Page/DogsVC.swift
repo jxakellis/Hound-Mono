@@ -317,6 +317,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewMenuButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
@@ -346,6 +347,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewDogButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
@@ -383,6 +385,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewContactButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
@@ -420,6 +423,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewReminderButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
@@ -457,6 +461,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
 
     private lazy var createNewTriggerButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))

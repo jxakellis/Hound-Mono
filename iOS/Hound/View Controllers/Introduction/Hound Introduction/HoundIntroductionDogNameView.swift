@@ -60,6 +60,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
 
     private let continueButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
+        button.staticCornerRadius = nil
         button.isEnabled = false
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.setTitle("Continue", for: .normal)

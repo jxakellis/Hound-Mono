@@ -14,6 +14,7 @@ class LimitExceededViewController: BluePawVC {
 
     private lazy var upgradeSubscriptionButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Upgrade Subscription", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -24,6 +25,7 @@ class LimitExceededViewController: BluePawVC {
 
     private lazy var leaveFamilyButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Leave Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -37,6 +39,7 @@ class LimitExceededViewController: BluePawVC {
 
     private lazy var wideBackButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Back", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

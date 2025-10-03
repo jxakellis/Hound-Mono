@@ -26,6 +26,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
 
     private lazy var generateLogsButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setTitle("Generate Logs", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
@@ -35,6 +36,7 @@ final class SettingsGenerationVC: HoundScrollViewController {
 
     private lazy var replaceWithScreenshotButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setTitle("Replace with Screenshot", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDestructive)

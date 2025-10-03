@@ -52,6 +52,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
     private lazy var backButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.tintColor = UIColor.systemGray2
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
@@ -65,6 +66,7 @@ final class LogsAddLogVC: HoundScrollViewController, LogsAddLogManagerViewDelega
 
     private lazy var saveLogButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.tintColor = UIColor.systemBlue
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)

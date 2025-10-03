@@ -101,6 +101,7 @@ final class ServerMissingNameVC: HoundViewController, UITextFieldDelegate {
 
     private lazy var continueButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setTitle("Save", for: .normal)
         button.applyStyle(.buttonDefault)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

@@ -16,7 +16,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
     // MARK: - Properties
 
-    var staticCornerRadius: CGFloat?
+    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
     var roundedCorners: HoundCornerRounding? {
         didSet {
             updateCornerRounding()
