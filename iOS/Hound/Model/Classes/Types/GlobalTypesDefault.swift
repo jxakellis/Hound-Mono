@@ -274,7 +274,7 @@ extension GlobalTypes {
             LogAttributeType(logAttributeTypeId: 6, internalValue: "appetiteAmount", readableValue: "Appetite", valueType: .option, sortOrder: 15),
             LogAttributeType(logAttributeTypeId: 7, internalValue: "trainingOutcome", readableValue: "Outcome", valueType: .option, sortOrder: 130),
             LogAttributeType(logAttributeTypeId: 8, internalValue: "accidentType", readableValue: "Type", valueType: .option, sortOrder: 12),
-            LogAttributeType(logAttributeTypeId: 9, internalValue: "urine", readableValue: "Urine", valueType: .option, sortOrder: 14)
+            LogAttributeType(logAttributeTypeId: 9, internalValue: "urine", readableValue: "Urine Color", valueType: .option, sortOrder: 14)
         ]
         let dogContactTypes = [
             DogContactType(contactTypeId: 1, internalValue: "insurance", readableValue: "Insurance", emoji: "🛡️", sortOrder: 10, policyNumberEnabled: true, addressEnabled: true, phoneEnabled: true, emailEnabled: true, websiteEnabled: true, notesEnabled: true),
