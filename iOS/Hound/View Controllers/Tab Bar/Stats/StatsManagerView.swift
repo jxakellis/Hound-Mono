@@ -216,7 +216,6 @@ final class StatsManagerView: HoundView,
         tapGesture.cancelsTouchesInView = false
         addGestureRecognizer(tapGesture)
         updateRangeVisibility()
-        legendView.isHidden = true
     }
 
     // MARK: - Configuration
@@ -235,7 +234,6 @@ final class StatsManagerView: HoundView,
 
     func updateLegend(entries: [StatsLegendView.Entry]) {
         legendView.update(entries: entries)
-        legendView.isHidden = entries.isEmpty
     }
 
     func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange], totalLogs: Int) {
