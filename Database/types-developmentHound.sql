@@ -31,6 +31,8 @@ CREATE TABLE `logActionType` (
   `sortOrder` smallint(5) unsigned NOT NULL,
   `allowsCustom` tinyint(1) NOT NULL DEFAULT 0,
   `supportsEndDate` tinyint(1) NOT NULL,
+  `lightModeColorHex` varchar(9) NOT NULL DEFAULT '#8E8E93',
+  `darkModeColorHex` varchar(9) NOT NULL DEFAULT '#8E8E93',
   PRIMARY KEY (`logActionTypeId`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`)
@@ -44,27 +46,27 @@ CREATE TABLE `logActionType` (
 LOCK TABLES `logActionType` WRITE;
 /*!40000 ALTER TABLE `logActionType` DISABLE KEYS */;
 INSERT INTO `logActionType` VALUES
-(1,'feed','Feed','🍗',30,0,0),
-(2,'water','Fresh Water','🚰',40,0,0),
-(3,'treat','Treat','🦴',45,0,0),
-(4,'pee','Pee','💦',5,0,0),
-(5,'poo','Poo','💩',10,0,0),
-(6,'both','Pee & Poo','🧻',15,0,0),
-(7,'neither','Didn\'t Go Potty','🚫',20,0,0),
-(8,'accident','Accident','🚨',25,0,0),
-(9,'walk','Walk','🦮',55,0,1),
-(10,'brush','Brush','💈',85,0,0),
-(11,'bathe','Bathe','🛁',90,0,0),
-(12,'medicine','Medicine','💊',60,1,0),
-(13,'vaccine','Vaccine','💉',62,1,1),
-(14,'weight','Weight','⚖️',95,0,1),
-(15,'wakeUp','Wake Up','☀️',75,0,0),
-(16,'sleep','Sleep','💤',70,0,1),
-(17,'crate','Crate','🏡',66,0,1),
-(18,'trainingSession','Training Session','🎓',80,1,1),
-(19,'doctor','Doctor Visit','🩺',64,1,1),
-(20,'custom','Custom','📝',105,1,1),
-(22,'temperature','Temperature','🌡️',100,0,0);
+(1,'feed','Feed','🍗',30,0,0,'#FF9500','#FF9F0A'),
+(2,'water','Fresh Water','🚰',40,0,0,'#007AFF','#0A84FF'),
+(3,'treat','Treat','🦴',45,0,0,'#FF2D55','#FF375F'),
+(4,'pee','Pee','💦',5,0,0,'#5AC8FA','#64D2FF'),
+(5,'poo','Poo','💩',10,0,0,'#A2845E','#AC8E68'),
+(6,'both','Pee & Poo','🧻',15,0,0,'#AF52DE','#BF5AF2'),
+(7,'neither','Didn\'t Go Potty','🚫',20,0,0,'#AEAEB2','#636366'),
+(8,'accident','Accident','🚨',25,0,0,'#FF3B30','#FF453A'),
+(9,'walk','Walk','🦮',55,0,1,'#34C759','#30D158'),
+(10,'brush','Brush','💈',85,0,0,'#FFCC00','#FFD60A'),
+(11,'bathe','Bathe','🛁',90,0,0,'#00C7BE','#66D4CF'),
+(12,'medicine','Medicine','💊',60,1,0,'#5856D6','#5E5CE6'),
+(13,'vaccine','Vaccine','💉',62,1,1,'#32ADE6','#40C8E0'),
+(14,'weight','Weight','⚖️',95,0,1,'#ACB5FD','#5B67D4'),
+(15,'wakeUp','Wake Up','☀️',75,0,0,'#FF9E80','#FF8A65'),
+(16,'sleep','Sleep','💤',70,0,1,'#4A4E9A','#2D2F6C'),
+(17,'crate','Crate','🏡',66,0,1,'#8D8B64','#6E6C48'),
+(18,'trainingSession','Training Session','🎓',80,1,1,'#274690','#1B2A4A'),
+(19,'doctor','Doctor Visit','🩺',64,1,1,'#E95A86','#C23A66'),
+(20,'custom','Custom','📝',105,1,1,'#8E8E93','#8E8E93'),
+(22,'temperature','Temperature','🌡️',100,0,0,'#FF6B6B','#E63946');
 /*!40000 ALTER TABLE `logActionType` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -541,4 +543,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-30 13:39:54
+-- Dump completed on 2025-10-02 22:06:20

@@ -755,6 +755,8 @@ CREATE TABLE `logActionType` (
   `sortOrder` smallint(5) unsigned NOT NULL,
   `allowsCustom` tinyint(1) NOT NULL DEFAULT 0,
   `supportsEndDate` tinyint(1) NOT NULL,
+  `lightModeColorHex` varchar(9) NOT NULL DEFAULT '#8E8E93',
+  `darkModeColorHex` varchar(9) NOT NULL DEFAULT '#8E8E93',
   PRIMARY KEY (`logActionTypeId`),
   UNIQUE KEY `lat_UN_sortOrder` (`sortOrder`),
   UNIQUE KEY `lat_UN_internalValue` (`internalValue`)
@@ -1256,4 +1258,4 @@ CREATE TABLE `users` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2025-09-30 13:33:59
+-- Dump completed on 2025-10-02 22:06:46
