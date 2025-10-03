@@ -499,53 +499,42 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
 
     override func tableView(
         _ tableView: UITableView,
-        leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
-    ) -> UISwipeActionsConfiguration? {
-        guard !allLogsGroupedByDate.isEmpty,
-              indexPath.section < allLogsGroupedByDate.count,
-              indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return nil }
-
-        // Fetch the current log state directly from dogManager to ensure
-        // the swipe action reflects any recent like/unlike changes that may
-        // not yet be represented in allLogsGroupedByDate.
-        let (dogUUID, cachedLog) = allLogsGroupedByDate[indexPath.section][indexPath.row]
-        let currentLog = dogManager
-            .findDog(dogUUID: dogUUID)?
-            .logManager
-            .findLog(logUUID: cachedLog.logUUID) ?? cachedLog
-
-        let isLiked: Bool
-        if let userId = UserInformation.userId {
-            isLiked = currentLog.likedByUserIds.contains(userId)
-        }
-        else {
-            isLiked = false
-        }
-
-        let action = UIContextualAction(style: .normal, title: nil) { _, _, completion in
-            if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
-                cell.toggleLike()
-            }
-            completion(true)
-        }
-        if isLiked {
-            action.image = UIImage(systemName: "heart.slash")?.withTintColor(.white, renderingMode: .alwaysOriginal)
-        }
-        else {
-            action.image = UIImage(systemName: "heart.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
-        }
-        action.backgroundColor = UIColor.systemPink
-
-        return UISwipeActionsConfiguration(actions: [action])
-    }
-
-    override func tableView(
-        _ tableView: UITableView,
         trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
         guard !allLogsGroupedByDate.isEmpty,
               indexPath.section < allLogsGroupedByDate.count,
               indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return nil }
+
+        let (dogUUID, cachedLog) = allLogsGroupedByDate[indexPath.section][indexPath.row]
+
+        // Fetch the current log state directly from dogManager to ensure
+        // the swipe actions reflect the latest data without requiring a reload.
+        let currentLog = dogManager
+            .findDog(dogUUID: dogUUID)?
+            .logManager
+            .findLog(logUUID: cachedLog.logUUID) ?? cachedLog
+
+        let editAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completion in
+            self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
+            completion(true)
+        }
+        editAction.image = UIImage(systemName: "pencil")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        editAction.backgroundColor = UIColor.systemBlue
+
+        let likeAction = UIContextualAction(style: .normal, title: nil) { _, _, completion in
+            if let cell = tableView.cellForRow(at: indexPath) as? LogTVC {
+                cell.toggleLike()
+            }
+            completion(true)
+        }
+        if let userId = UserInformation.userId,
+           currentLog.likedByUserIds.contains(userId) {
+            likeAction.image = UIImage(systemName: "heart.slash")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        }
+        else {
+            likeAction.image = UIImage(systemName: "heart.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+        }
+        likeAction.backgroundColor = UIColor.systemPink
 
         let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
@@ -553,7 +542,9 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
         deleteAction.image = UIImage(systemName: "trash")
 
-        return UISwipeActionsConfiguration(actions: [deleteAction])
+        let configuration = UISwipeActionsConfiguration(actions: [editAction, likeAction, deleteAction])
+        configuration.performsFirstActionWithFullSwipe = false
+        return configuration
     }
 
     private func deleteLog(dogUUID: UUID, log: Log, indexPath: IndexPath) {
