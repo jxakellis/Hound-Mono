@@ -14,6 +14,8 @@ enum StatsConstant {
     }
 }
 
+// TODO TEST that logs from future dates are included and shown
+
 // MARK: - StatsDailyBreakdown
 
 struct StatsDailyBreakdown {
@@ -194,30 +196,41 @@ struct StatsAnalyticsProvider {
         let earliestDayStart = calendar.date(byAdding: .day, value: -(numberOfDays - 1), to: referenceDayStart) ?? referenceDayStart
 
         var dayStarts: [Date] = []
-        for offset in 0 ..< numberOfDays {
-            if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
-                dayStarts.append(date)
-            }
-        }
-
         var countsByDay: [Date: [Int: Int]] = [:]
-        for day in dayStarts {
-            countsByDay[day] = [:]
+                var includedDayStarts: Set<Date> = []
+
+                func ensureDayStart(_ dayStart: Date) {
+                    if includedDayStarts.contains(dayStart) == false {
+                        includedDayStarts.insert(dayStart)
+                        dayStarts.append(dayStart)
+                    }
+
+                    if countsByDay[dayStart] == nil {
+                        countsByDay[dayStart] = [:]
+                    }
         }
 
+        for offset in 0 ..< numberOfDays {
+                    if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
+                        let normalizedDay = calendar.startOfDay(for: date)
+                        ensureDayStart(normalizedDay)
+                    }
+                }
         let sequences = filteredSequences(startDate: earliestDayStart, endDate: referenceDate)
 
         for sequence in sequences {
             for log in sequence.logs {
                 let logDate = log.logStartDate
-                guard logDate >= earliestDayStart, logDate <= referenceDate else { continue }
+                guard logDate >= earliestDayStart else { continue }
                 let dayStart = calendar.startOfDay(for: logDate)
-                guard countsByDay[dayStart] != nil else { continue }
+                ensureDayStart(dayStart)
                 countsByDay[dayStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
         let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
+
+        dayStarts.sort()
 
         return dayStarts.map { dayStart -> StatsDailyBreakdown in
             let dayCounts = countsByDay[dayStart] ?? [:]
@@ -297,30 +310,42 @@ struct StatsAnalyticsProvider {
         }
 
         var weekStarts: [Date] = []
-        for offset in 0 ..< numberOfWeeks {
-            if let start = calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart) {
-                weekStarts.append(start)
-            }
-        }
-
         var countsByWeek: [Date: [Int: Int]] = [:]
-        for start in weekStarts {
-            countsByWeek[start] = [:]
-        }
+                var includedWeekStarts: Set<Date> = []
+
+                func ensureWeekStart(_ weekStart: Date) {
+                    if includedWeekStarts.contains(weekStart) == false {
+                        includedWeekStarts.insert(weekStart)
+                        weekStarts.append(weekStart)
+                    }
+
+                    if countsByWeek[weekStart] == nil {
+                        countsByWeek[weekStart] = [:]
+                    }
+                }
+
+        for offset in 0 ..< numberOfWeeks {
+                    if let start = calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart) {
+                        let normalizedWeekStart = weekStart(for: start)
+                        ensureWeekStart(normalizedWeekStart)
+                    }
+                }
 
         let sequences = filteredSequences(startDate: earliestWeekStart, endDate: referenceDate)
 
         for sequence in sequences {
             for log in sequence.logs {
                 let logDate = log.logStartDate
-                guard logDate >= earliestWeekStart, logDate <= referenceDate else { continue }
+                guard logDate >= earliestWeekStart else { continue }
                 let logWeekStart = weekStart(for: logDate)
-                guard countsByWeek[logWeekStart] != nil else { continue }
+                ensureWeekStart(logWeekStart)
                 countsByWeek[logWeekStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
         let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
+
+        weekStarts.sort()
 
         return weekStarts.map { start -> StatsDailyBreakdown in
             let counts = countsByWeek[start] ?? [:]
@@ -338,8 +363,9 @@ struct StatsAnalyticsProvider {
             evaluator: evaluator,
             additionalFilter: { log in
                 let logDate = log.logStartDate
-                if logDate < startDate { return .excludeAndContinue }
-                if logDate > endDate { return .excludeAndContinue }
+                if logDate < startDate {
+                                   return sort.sortDirection == .descending ? .excludeAndStop : .excludeAndContinue
+                               }
                 return .include
             }
         )
@@ -357,7 +383,7 @@ struct StatsAnalyticsProvider {
 // MARK: - StatsLogActionTypeColorProvider
 
 private enum StatsLogActionTypeColorProvider {
-    // TODO me might want to add color as a property of the log action types in the future
+    // TODO STATS me might want to add color as a property of the log action types in the future
     private static let palette: [UIColor] = [
         UIColor.systemBlue,
         UIColor.systemGreen,

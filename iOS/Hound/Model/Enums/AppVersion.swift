@@ -8,7 +8,7 @@
 
 import UIKit
 
-// TODO add 4.5.0 and notes
+// TODO 4.5.0: add version and write notes
 
 enum AppVersion: Comparable {
     case v4_0_0

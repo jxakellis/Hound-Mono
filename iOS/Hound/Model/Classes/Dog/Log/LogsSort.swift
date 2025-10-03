@@ -8,7 +8,7 @@
 
 import Foundation
 
-// TODO write tets for this
+// TODO TESTS write tets for this
 
 enum LogsDateType: CaseIterable {
     case logStartDate

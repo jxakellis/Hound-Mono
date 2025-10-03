@@ -8,7 +8,7 @@
 
 import Foundation
 
-// TODO write tests for this
+// TODO TESTS write tests for this
 
 enum LogsFilterField: CaseIterable {
     case timeRange
