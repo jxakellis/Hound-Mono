@@ -48,10 +48,10 @@ class LimitTooLowViewController: BluePawVC {
 
         // backButton
         bigBackButton.snp.makeConstraints { make in
-            make.top.equalTo(contentView.snp.top).offset(35)
+            make.top.equalTo(contentView.snp.top).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(contentView.snp.horizontalEdges)
 
-            make.height.equalTo(contentView.snp.width)
+            make.height.equalTo(view.snp.width)
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)

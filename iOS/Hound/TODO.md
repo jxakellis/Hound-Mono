@@ -50,6 +50,8 @@ BUG FIXES
 
 - LogTVC 3 actions for swipe right
 
+- dev page to open "independent" vcs
+
 ## WIP
 
 - log filter / sort independent component
@@ -73,7 +75,7 @@ BUG FIXES
 
 - lock screen widget
 
-- dev page to open "independent" vcs
+
 
 
 ## QUEUE
