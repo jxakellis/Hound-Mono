@@ -58,37 +58,76 @@ final class StatsManagerView: HoundView,
         return stack
     }()
 
-    private let filterSortContainer = HoundView()
+    private let topControlsContainer = HoundView()
+    private let rangeContainer = HoundView()
+
+    private let topControlsStackView: HoundStackView = {
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        return stack
+    }()
+
+    private let leftControlsStackView: HoundStackView = {
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        return stack
+    }()
+
+    private let rightControlsStackView: HoundStackView = {
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        return stack
+    }()
+
+    private let topControlsSpacerView: HoundView = {
+        let view = HoundView()
+        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.fittingSizeLevel, for: .horizontal)
+        return view
+    }()
+
+    private lazy var binSizeButton: HoundButton = {
+        let button = HoundButton(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        button.staticCornerRadius = nil
+        button.applyStyle(.buttonDefault)
+        button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        button.shouldInsetText = true
+        let action = UIAction { [weak self] _ in
+            self?.cycleBinSize()
+        }
+        button.addAction(action, for: .touchUpInside)
+        return button
+    }()
+
+    private var binSizeButtonMinimumWidthConstraint: Constraint?
+
     private lazy var filterSortControlsView: LogsFilterSortControlsView = {
         let view = LogsFilterSortControlsView(
             huggingPriority: UILayoutPriority.required.rawValue,
             compressionResistancePriority: UILayoutPriority.required.rawValue
         )
         return view
-    }()
-
-    private let headerContainer = HoundView()
-
-    private let headerStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
-        return stack
-    }()
-
-    private let binSizeSegmentedControl: HoundSegmentedControl = {
-        let segmentedControl = HoundSegmentedControl()
-        segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
-        segmentedControl.backgroundColor = UIColor.systemGray4
-        segmentedControl.apportionsSegmentWidthsByContent = false
-
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
-            .foregroundColor: UIColor.systemBackground
-        ]
-
-        segmentedControl.setTitleTextAttributes(attributes, for: .normal)
-        return segmentedControl
     }()
 
     private let rangeStack: HoundStackView = {
@@ -130,15 +169,20 @@ final class StatsManagerView: HoundView,
         super.addSubViews()
         addSubview(contentStack)
 
-        contentStack.addArrangedSubview(filterSortContainer)
-        contentStack.addArrangedSubview(headerContainer)
+        contentStack.addArrangedSubview(topControlsContainer)
+        contentStack.addArrangedSubview(rangeContainer)
         contentStack.addArrangedSubview(legendView)
         contentStack.addArrangedSubview(aggregatedCountsView)
 
-        filterSortContainer.addSubview(filterSortControlsView)
-        headerContainer.addSubview(headerStack)
-        headerStack.addArrangedSubview(binSizeSegmentedControl)
-        headerStack.addArrangedSubview(rangeStack)
+        topControlsContainer.addSubview(topControlsStackView)
+        topControlsStackView.addArrangedSubview(leftControlsStackView)
+        topControlsStackView.addArrangedSubview(topControlsSpacerView)
+        topControlsStackView.addArrangedSubview(rightControlsStackView)
+
+        leftControlsStackView.addArrangedSubview(binSizeButton)
+        rightControlsStackView.addArrangedSubview(filterSortControlsView)
+
+        rangeContainer.addSubview(rangeStack)
 
         rangeStack.addArrangedSubview(rangeLabel)
         rangeStack.addArrangedSubview(rangeDescriptionLabel)
@@ -153,28 +197,41 @@ final class StatsManagerView: HoundView,
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
         }
 
-        filterSortContainer.snp.makeConstraints { make in
+        topControlsContainer.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
         }
 
-        filterSortControlsView.snp.makeConstraints { make in
+        topControlsStackView.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(UIEdgeInsets(
                 top: 0.0,
                 left: LocalConstant.Layout.contentInsets.left,
                 bottom: 0.0,
                 right: LocalConstant.Layout.contentInsets.right
             ))
-            make.height.equalTo(filterSortContainer.snp.width)
+        }
+
+        binSizeButton.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            binSizeButtonMinimumWidthConstraint = make.width
+                .greaterThanOrEqualTo(binSizeButton.snp.height)
+                .constraint
+        }
+
+        filterSortControlsView.snp.makeConstraints { make in
+            make.height.equalTo(self.snp.width)
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
-        headerContainer.snp.makeConstraints { make in
+        rangeContainer.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
         }
 
-        headerStack.snp.makeConstraints { make in
+        rangeStack.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(UIEdgeInsets(
                 top: 0.0,
                 left: LocalConstant.Layout.contentInsets.left,
@@ -183,15 +240,8 @@ final class StatsManagerView: HoundView,
             ))
         }
 
-        binSizeSegmentedControl.snp.makeConstraints { make in
-            make.height.equalTo(headerContainer.snp.width)
-                .multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
-        }
-
         rangeLabel.snp.makeConstraints { make in
-            make.height.equalTo(headerContainer.snp.width)
+            make.height.equalTo(rangeContainer.snp.width)
                 .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
@@ -212,17 +262,7 @@ final class StatsManagerView: HoundView,
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
 
-        binSizeSegmentedControl.removeAllSegments()
-        for (index, binSize) in binSizes.enumerated() {
-            binSizeSegmentedControl.insertSegment(withTitle: binSize.displayName, at: index, animated: false)
-        }
-        if let selectedIndex = binSizes.firstIndex(of: selectedBinSize) {
-            binSizeSegmentedControl.selectedSegmentIndex = selectedIndex
-        }
-        else {
-            binSizeSegmentedControl.selectedSegmentIndex = UISegmentedControl.noSegment
-        }
-        binSizeSegmentedControl.addTarget(self, action: #selector(didChangeBinSize(sender:)), for: .valueChanged)
+        updateBinSizeButtonTitle()
 
         rangeLabel.text = selectedRange.displayName
         let descriptionText = selectedRange.description(totalLogs: selectedRangeTotalLogs)
@@ -298,26 +338,23 @@ final class StatsManagerView: HoundView,
 
     func setSelectedBinSize(_ binSize: StatsBinSize) {
         selectedBinSize = binSize
-        if let selectedIndex = binSizes.firstIndex(of: binSize) {
-            binSizeSegmentedControl.selectedSegmentIndex = selectedIndex
-        }
-        else {
-            binSizeSegmentedControl.selectedSegmentIndex = UISegmentedControl.noSegment
-        }
+        updateBinSizeButtonTitle()
         updateRangeVisibility()
     }
 
     // MARK: - Actions
 
-    @objc private func didChangeBinSize(sender: UISegmentedControl) {
-        let index = sender.selectedSegmentIndex
-        guard index >= 0, index < binSizes.count else { return }
-        let binSize = binSizes[index]
-        guard binSize != selectedBinSize else { return }
+    private func cycleBinSize() {
+        guard binSizes.isEmpty == false else { return }
+        guard let currentIndex = binSizes.firstIndex(of: selectedBinSize) else { return }
+        let nextIndex = (currentIndex + 1) % binSizes.count
+        let nextBinSize = binSizes[nextIndex]
+        guard nextBinSize != selectedBinSize else { return }
 
-        selectedBinSize = binSize
+        selectedBinSize = nextBinSize
+        updateBinSizeButtonTitle()
         updateRangeVisibility()
-        onBinSizeChange?(binSize)
+        onBinSizeChange?(nextBinSize)
     }
 
     @objc private func didTapBackground(sender: UITapGestureRecognizer) {
@@ -328,10 +365,14 @@ final class StatsManagerView: HoundView,
 
     private func updateRangeVisibility() {
         let shouldShowRange = selectedBinSize == .hourly
-        rangeStack.isHidden = shouldShowRange == false
+        rangeContainer.isHidden = shouldShowRange == false
         if shouldShowRange == false {
             dropDownManager.hide(identifier: .range, animated: false)
         }
+    }
+
+    private func updateBinSizeButtonTitle() {
+        binSizeButton.setTitle(selectedBinSize.displayName, for: .normal)
     }
 
     private func selectRange(at indexPath: IndexPath) {

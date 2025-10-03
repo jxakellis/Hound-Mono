@@ -39,11 +39,11 @@ enum StatsBinSize: CaseIterable {
     var displayName: String {
         switch self {
         case .hourly:
-            return "Hourly"
+            return "By Hour"
         case .daily:
-            return "Daily"
+            return "By Day"
         case .weekly:
-            return "Weekly"
+            return "By Week"
         }
     }
 
