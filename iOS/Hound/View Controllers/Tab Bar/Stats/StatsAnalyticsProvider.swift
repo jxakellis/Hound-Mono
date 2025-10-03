@@ -197,25 +197,25 @@ struct StatsAnalyticsProvider {
 
         var dayStarts: [Date] = []
         var countsByDay: [Date: [Int: Int]] = [:]
-                var includedDayStarts: Set<Date> = []
+        var includedDayStarts: Set<Date> = []
 
-                func ensureDayStart(_ dayStart: Date) {
-                    if includedDayStarts.contains(dayStart) == false {
-                        includedDayStarts.insert(dayStart)
-                        dayStarts.append(dayStart)
-                    }
+        func ensureDayStart(_ dayStart: Date) {
+            if includedDayStarts.contains(dayStart) == false {
+                includedDayStarts.insert(dayStart)
+                dayStarts.append(dayStart)
+            }
 
-                    if countsByDay[dayStart] == nil {
-                        countsByDay[dayStart] = [:]
-                    }
+            if countsByDay[dayStart] == nil {
+                countsByDay[dayStart] = [:]
+            }
         }
 
         for offset in 0 ..< numberOfDays {
-                    if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
-                        let normalizedDay = calendar.startOfDay(for: date)
-                        ensureDayStart(normalizedDay)
-                    }
-                }
+            if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
+                let normalizedDay = calendar.startOfDay(for: date)
+                ensureDayStart(normalizedDay)
+            }
+        }
         let sequences = filteredSequences(startDate: earliestDayStart, endDate: referenceDate)
 
         for sequence in sequences {
@@ -311,25 +311,25 @@ struct StatsAnalyticsProvider {
 
         var weekStarts: [Date] = []
         var countsByWeek: [Date: [Int: Int]] = [:]
-                var includedWeekStarts: Set<Date> = []
+        var includedWeekStarts: Set<Date> = []
 
-                func ensureWeekStart(_ weekStart: Date) {
-                    if includedWeekStarts.contains(weekStart) == false {
-                        includedWeekStarts.insert(weekStart)
-                        weekStarts.append(weekStart)
-                    }
+        func ensureWeekStart(_ weekStart: Date) {
+            if includedWeekStarts.contains(weekStart) == false {
+                includedWeekStarts.insert(weekStart)
+                weekStarts.append(weekStart)
+            }
 
-                    if countsByWeek[weekStart] == nil {
-                        countsByWeek[weekStart] = [:]
-                    }
-                }
+            if countsByWeek[weekStart] == nil {
+                countsByWeek[weekStart] = [:]
+            }
+        }
 
         for offset in 0 ..< numberOfWeeks {
-                    if let start = calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart) {
-                        let normalizedWeekStart = weekStart(for: start)
-                        ensureWeekStart(normalizedWeekStart)
-                    }
-                }
+            if let start = calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart) {
+                let normalizedWeekStart = weekStart(for: start)
+                ensureWeekStart(normalizedWeekStart)
+            }
+        }
 
         let sequences = filteredSequences(startDate: earliestWeekStart, endDate: referenceDate)
 
@@ -364,8 +364,8 @@ struct StatsAnalyticsProvider {
             additionalFilter: { log in
                 let logDate = log.logStartDate
                 if logDate < startDate {
-                                   return sort.sortDirection == .descending ? .excludeAndStop : .excludeAndContinue
-                               }
+                    return sort.sortDirection == .descending ? .excludeAndStop : .excludeAndContinue
+                }
                 return .include
             }
         )

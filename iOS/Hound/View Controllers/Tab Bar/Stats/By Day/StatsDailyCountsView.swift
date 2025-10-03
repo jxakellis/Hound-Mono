@@ -9,6 +9,8 @@
 import SnapKit
 import UIKit
 
+// TODO TEST make sure using short hand for all day/week text
+
 final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - View Model
 
@@ -35,6 +37,13 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         enum Style {
             static let emptyMessage = "No logs recorded yet"
         }
+
+        enum Format {
+                    static let weekdayTemplate = "EEE"
+                    static let numericMonthDayTemplate = "Md"
+                    static let weekRangeSeparator = " - "
+                    static let weekRangeEndOffsetDays = 6
+                }
     }
 
     // MARK: - Properties
@@ -324,18 +333,30 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
             let pastDifference = calendar.dateComponents([.day], from: dayStart, to: today).day ?? 0
             if pastDifference > 1, pastDifference < 7 {
-                let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
+                let weekdayText = breakdown.date.houndFormatted(
+                                    .template(LocalConstant.Format.weekdayTemplate),
+                                    displayTimeZone: viewModel.displayTimeZone
+                                )
                 return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
             let futureDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
             if futureDifference > 1, futureDifference < 7 {
-                let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
+                let weekdayText = breakdown.date.houndFormatted(
+                                    .template(LocalConstant.Format.weekdayTemplate),
+                                    displayTimeZone: viewModel.displayTimeZone
+                                )
                 return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
-            let weekdayText = breakdown.date.houndFormatted(.template("EEE"), displayTimeZone: viewModel.displayTimeZone)
-            let dateText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+            let weekdayText = breakdown.date.houndFormatted(
+                            .template(LocalConstant.Format.weekdayTemplate),
+                            displayTimeZone: viewModel.displayTimeZone
+                        )
+                        let dateText = breakdown.date.houndFormatted(
+                            .template(LocalConstant.Format.numericMonthDayTemplate),
+                            displayTimeZone: viewModel.displayTimeZone
+                        )
             return StatsDailyBarCell.Label(topText: weekdayText, bottomText: dateText)
         case .weekly:
             var calendar = viewModel.calendar
@@ -343,15 +364,26 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             calendar.firstWeekday = StatsConstant.Week.firstWeekday
             calendar.minimumDaysInFirstWeek = 1
 
-            if calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) {
+            guard !calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) else {
                 return StatsDailyBarCell.Label(topText: "This", bottomText: "Week")
             }
 
-            let startText = breakdown.date.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
-            let endDate = calendar.date(byAdding: .day, value: 6, to: breakdown.date) ?? breakdown.date
-            let endText = endDate.houndFormatted(.template("MMM d"), displayTimeZone: viewModel.displayTimeZone)
+            let startText = breakdown.date.houndFormatted(
+                            .template(LocalConstant.Format.numericMonthDayTemplate),
+                            displayTimeZone: viewModel.displayTimeZone
+                        )
+                        let endDate = calendar.date(
+                            byAdding: .day,
+                            value: LocalConstant.Format.weekRangeEndOffsetDays,
+                            to: breakdown.date
+                        ) ?? breakdown.date
+                        let endText = endDate.houndFormatted(
+                            .template(LocalConstant.Format.numericMonthDayTemplate),
+                            displayTimeZone: viewModel.displayTimeZone
+                        )
+                        let rangeText = startText + LocalConstant.Format.weekRangeSeparator + endText
 
-            return StatsDailyBarCell.Label(topText: startText, bottomText: endText)
+                        return StatsDailyBarCell.Label(topText: rangeText, bottomText: "")
         }
     }
 
