@@ -241,6 +241,7 @@ final class ServerLoginIntroductionVC: HoundViewController,
 
     private func makeThirdPartySignInButton(title: String, action: Selector) -> HoundButton {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         var configuration = UIButton.Configuration.plain()
         configuration.imagePlacement = .leading

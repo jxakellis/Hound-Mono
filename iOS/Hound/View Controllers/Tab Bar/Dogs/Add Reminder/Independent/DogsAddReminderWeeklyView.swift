@@ -29,6 +29,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var sundayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "s.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -36,6 +37,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var mondayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "m.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -43,6 +45,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var tuesdayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "t.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -50,6 +53,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var wednesdayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "w.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -57,6 +61,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var thursdayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "t.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -64,6 +69,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var fridayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "f.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -71,6 +77,7 @@ final class DogsAddReminderWeeklyView: HoundView {
 
     private lazy var saturdayButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "s.circle.fill"), for: .normal)
         applyWeekdayButtonStyle(button)
         return button
@@ -252,6 +259,7 @@ final class DogsAddReminderWeeklyView: HoundView {
     // MARK: - Functions
 
     private func applyWeekdayButtonStyle(_ button: HoundButton) {
+        button.staticCornerRadius = nil
         disableWeekdayButton(button)
         button.addTarget(self, action: #selector(didToggleWeekdayButton), for: .touchUpInside)
     }

@@ -31,6 +31,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
 
     private let checkmarkButton: HoundButton = {
         let button = HoundButton(huggingPriority: 250, compressionResistancePriority: 250)
+        button.staticCornerRadius = nil
 
         button.isUserInteractionEnabled = false
 

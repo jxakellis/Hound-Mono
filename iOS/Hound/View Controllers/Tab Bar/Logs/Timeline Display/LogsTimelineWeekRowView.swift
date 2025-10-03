@@ -153,6 +153,7 @@ final class LogsTimelineWeekRowView: HoundView {
 
     private func makeDayButton(for configuration: DayConfiguration) -> HoundButton {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.staticCornerRadius = nil
         button.shouldInsetText = false
         button.titleLabel?.font = Constant.Visual.Font.emphasizedTertiaryRegularLabel
         button.titleLabel?.numberOfLines = 1

@@ -96,6 +96,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
     private lazy var createFamilyButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Create", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -120,6 +121,7 @@ final class ServerFamilyIntroductionVC: HoundViewController, UITextFieldDelegate
 
     private lazy var joinFamilyButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Join", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

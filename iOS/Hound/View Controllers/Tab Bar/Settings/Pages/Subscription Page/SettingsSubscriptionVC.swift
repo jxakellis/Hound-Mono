@@ -86,6 +86,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
         button.roundedCorners = .all
+        button.staticCornerRadius = nil
         button.shouldDismissParentViewController = true
         return button
     }()
@@ -127,6 +128,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     private lazy var continueButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Continue", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -140,6 +142,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     private lazy var redeemButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.isHidden = !UserInformation.isUserFamilyHead
 
@@ -157,6 +160,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
 
     private lazy var restoreButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.isHidden = !UserInformation.isUserFamilyHead
 

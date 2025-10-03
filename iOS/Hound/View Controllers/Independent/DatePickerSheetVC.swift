@@ -30,11 +30,13 @@ final class DatePickerSheetVC: HoundViewController {
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
         button.roundedCorners = .all
+        button.staticCornerRadius = nil
         return button
     }()
 
     private let clearButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "trash.circle"), for: .normal)
         button.tintColor = UIColor.systemRed
         return button
@@ -42,6 +44,7 @@ final class DatePickerSheetVC: HoundViewController {
 
     private let doneButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
+        button.staticCornerRadius = nil
         button.setTitle("Done", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)

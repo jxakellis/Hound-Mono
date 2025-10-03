@@ -58,6 +58,7 @@ final class SettingsAccountVC: HoundScrollViewController {
 
     private lazy var copyUserEmailButton: HoundButton = {
         let button = HoundButton(huggingPriority: 330, compressionResistancePriority: 330)
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "doc.on.clipboard"), for: .normal)
 
@@ -92,6 +93,7 @@ final class SettingsAccountVC: HoundScrollViewController {
 
     private lazy var copyUserIdButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "doc.on.clipboard"), for: .normal)
 
@@ -102,6 +104,7 @@ final class SettingsAccountVC: HoundScrollViewController {
 
     private lazy var redownloadDataButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
+        button.staticCornerRadius = nil
 
         button.setTitle("Redownload Data", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -127,6 +130,7 @@ final class SettingsAccountVC: HoundScrollViewController {
 
     private lazy var signOutButton: HoundButton = {
         let button = HoundButton(huggingPriority: 265, compressionResistancePriority: 265)
+        button.staticCornerRadius = nil
 
         button.setTitle("Sign Out", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -140,6 +144,7 @@ final class SettingsAccountVC: HoundScrollViewController {
 
     private lazy var deleteAccountButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
+        button.staticCornerRadius = nil
 
         button.setTitle("Delete Account", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

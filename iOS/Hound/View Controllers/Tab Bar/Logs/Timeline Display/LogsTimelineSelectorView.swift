@@ -98,6 +98,7 @@ final class LogsTimelineSelectorView: HoundView {
 
     private lazy var previousButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "chevron.left"), for: .normal)
         button.applyStyle(.noBorderRounded)
         button.backgroundColor = .clear
@@ -111,6 +112,7 @@ final class LogsTimelineSelectorView: HoundView {
 
     private lazy var nextButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "chevron.right"), for: .normal)
         button.applyStyle(.noBorderRounded)
         button.backgroundColor = .clear

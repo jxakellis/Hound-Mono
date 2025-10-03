@@ -45,6 +45,7 @@ final class DogsAddDogRemindersView: HoundView,
 
     private lazy var addReminderButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Add Reminder", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

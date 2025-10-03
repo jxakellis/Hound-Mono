@@ -35,6 +35,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
 
     private lazy var addTriggerButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Add Automation", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

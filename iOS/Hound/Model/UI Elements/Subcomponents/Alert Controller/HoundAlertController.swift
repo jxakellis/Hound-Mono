@@ -277,6 +277,7 @@ class HoundAlertController: HoundViewController {
 
     private func makeButton(for action: Action) -> HoundButton {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setTitle(action.title, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.titleLabel?.adjustsFontSizeToFitWidth = true

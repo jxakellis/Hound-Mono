@@ -43,6 +43,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
 
     private func makeStarButton() -> HoundButton {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "star"), for: .normal)
         button.applyStyle(.icon(tintColor: .white, backgroundCircleTintColor: .clear))
         button.addTarget(self, action: #selector(didTapStar), for: .touchUpInside)
@@ -97,6 +98,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
 
     private lazy var submitButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Submit", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

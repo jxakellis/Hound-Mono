@@ -40,6 +40,7 @@ final class LogsExportVC: HoundViewController {
 
     private lazy var exportButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTapExport), for: .touchUpInside)

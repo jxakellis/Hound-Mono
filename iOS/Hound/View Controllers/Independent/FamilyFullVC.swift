@@ -14,6 +14,7 @@ class FamilyFullViewController: BluePawVC {
 
     private lazy var backButtonWide: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.setTitle("Back", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)

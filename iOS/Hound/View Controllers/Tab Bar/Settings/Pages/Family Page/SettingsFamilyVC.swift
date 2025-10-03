@@ -62,6 +62,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     private let shareFamilyButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        button.staticCornerRadius = nil
 
         button.setTitle("Invite to Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -94,6 +95,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
 
     private let leaveFamilyButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        button.staticCornerRadius = nil
 
         button.setTitle("Leave Family", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

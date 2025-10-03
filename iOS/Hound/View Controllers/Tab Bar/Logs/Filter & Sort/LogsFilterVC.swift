@@ -291,6 +291,7 @@ class LogsFilterVC: HoundScrollViewController,
 
     private lazy var resetButton: HoundButton = {
         let button = HoundButton(huggingPriority: 220, compressionResistancePriority: 220)
+        button.staticCornerRadius = nil
 
         button.setTitle("Reset", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -304,6 +305,7 @@ class LogsFilterVC: HoundScrollViewController,
 
     private lazy var applyButton: HoundButton = {
         let button = HoundButton(huggingPriority: 230, compressionResistancePriority: 230)
+        button.staticCornerRadius = nil
 
         button.setTitle("Apply", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
