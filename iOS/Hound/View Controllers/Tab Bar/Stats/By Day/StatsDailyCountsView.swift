@@ -31,7 +31,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             static let referenceItemWidth: CGFloat = 68.0
             static let minimumItemWidth: CGFloat = 52.0
             static let maximumItemWidth: CGFloat = 110.0
-            static let loadTriggerBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
+            static let loadTriggerContentOffsetBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
+            static let loadTriggerVisibleItemBufferCount = 6
         }
 
         enum Style {
@@ -39,11 +40,11 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
 
         enum Format {
-                    static let weekdayTemplate = "EEE"
-                    static let numericMonthDayTemplate = "Md"
-                    static let weekRangeSeparator = " - "
-                    static let weekRangeEndOffsetDays = 6
-                }
+            static let weekdayTemplate = "EEE"
+            static let numericMonthDayTemplate = "Md"
+            static let weekRangeSeparator = " - "
+            static let weekRangeEndOffsetDays = 6
+        }
     }
 
     // MARK: - Properties
@@ -66,6 +67,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
     private var cachedCollectionWidth: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
+    private var pendingActiveScroll = false
 
     private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -125,6 +127,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     override func layoutSubviews() {
         super.layoutSubviews()
         updateItemWidthIfNeeded()
+        performPendingActiveScrollIfNeeded()
     }
 
     // MARK: - Configuration
@@ -138,6 +141,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         lastVisibleItemIndexes = nil
         collectionView.reloadData()
         setNeedsLayout()
+        pendingActiveScroll = true
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
         noDataLabel.isHidden = hasData
@@ -154,6 +158,9 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         guard breakdowns.isEmpty == false else { return }
 
         let existingCount = viewModel.breakdowns.count
+        collectionView.layoutIfNeeded()
+        let anchorIndexPath = leadingVisibleIndexPath()
+        let anchorOffset = anchorIndexPath.flatMap { relativeLeadingOffset(for: $0) }
         viewModel.breakdowns.insert(contentsOf: breakdowns, at: 0)
         lastVisibleItemIndexes = nil
 
@@ -165,7 +172,14 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             collectionView.insertItems(at: indexPaths)
         } completion: { [weak self] _ in
             guard let self else { return }
-            if existingCount > 0 {
+            collectionView.layoutIfNeeded()
+            if let anchorIndexPath,
+               let anchorOffset,
+               let adjustedAnchor = self.adjustedIndexPath(anchorIndexPath, forPrependedCount: breakdowns.count),
+               let restoredOffset = self.resolvedContentOffset(for: adjustedAnchor, preservingLeadingOffset: anchorOffset) {
+                collectionView.setContentOffset(restoredOffset, animated: false)
+            }
+            else if existingCount > 0 {
                 let insertedWidth = CGFloat(breakdowns.count) * (currentItemWidth + layoutSpacing)
                 let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
                 collectionView.setContentOffset(adjustedOffset, animated: false)
@@ -181,25 +195,14 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     func scrollToActiveEntry(animated: Bool) {
         guard let indexPath = activeIndexPath() else { return }
-        DispatchQueue.main.async { [weak self] in
-            self?.collectionView.scrollToItem(at: indexPath, at: .right, animated: animated)
-            if animated {
-                self?.setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true, forceDefer: true)
-                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.Animation.moveMultipleElements) { [weak self] in
-                    guard let self else { return }
-                    guard pendingVisibleMaximumUpdate,
-                          collectionView.isDragging == false,
-                          collectionView.isDecelerating == false
-                    else {
-                        return
-                    }
-                    handleScrollCompletion()
-                }
-            }
-            else {
-                self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
-            }
+        if animated == false, collectionView.bounds.width <= .ulpOfOne {
+            pendingActiveScroll = true
+            setNeedsLayout()
+            return
         }
+
+        pendingActiveScroll = false
+        performScroll(to: indexPath, animated: animated)
     }
 
     // MARK: - UICollectionViewDataSource
@@ -443,9 +446,9 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private func evaluateLoadRequestIfNeeded() {
         guard canRequestOlderBreakdowns, isRequestingOlderBreakdowns == false else { return }
         guard collectionView.numberOfItems(inSection: 0) > 0 else { return }
-
-        let threshold = -collectionView.contentInset.left + LocalConstant.Layout.loadTriggerBuffer
-        guard collectionView.contentOffset.x <= threshold else { return }
+        let shouldTriggerByVisibleIndex = shouldTriggerLoadByVisibleIndex()
+        let shouldTriggerByOffset = shouldTriggerLoadByContentOffset()
+        guard shouldTriggerByVisibleIndex || shouldTriggerByOffset else { return }
 
         isRequestingOlderBreakdowns = true
         onRequestOlderBreakdowns?()
@@ -471,5 +474,101 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             .filter { $0.totalCount > 0 }
 
         onVisibleBreakdownsChange?(breakdowns)
+    }
+
+    private func performPendingActiveScrollIfNeeded() {
+        guard pendingActiveScroll else { return }
+        guard collectionView.bounds.width > .ulpOfOne else { return }
+
+        pendingActiveScroll = false
+        guard let indexPath = activeIndexPath() else { return }
+        performScroll(to: indexPath, animated: false)
+    }
+
+    private func performScroll(to indexPath: IndexPath, animated: Bool) {
+        let executeScroll: () -> Void = { [weak self] in
+            guard let self else { return }
+            collectionView.layoutIfNeeded()
+            if animated {
+                collectionView.scrollToItem(at: indexPath, at: .right, animated: true)
+                setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true, forceDefer: true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.Animation.moveMultipleElements) { [weak self] in
+                    guard let self else { return }
+                    guard pendingVisibleMaximumUpdate,
+                          collectionView.isDragging == false,
+                          collectionView.isDecelerating == false
+                    else {
+                        return
+                    }
+                    handleScrollCompletion()
+                }
+            }
+            else {
+                guard let targetOffset = targetContentOffsetForRightAlignment(of: indexPath) else { return }
+                collectionView.setContentOffset(targetOffset, animated: false)
+                setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
+            }
+        }
+
+        if animated {
+            DispatchQueue.main.async(execute: executeScroll)
+        }
+        else {
+            executeScroll()
+        }
+    }
+
+    private func targetContentOffsetForRightAlignment(of indexPath: IndexPath) -> CGPoint? {
+        guard indexPath.section < collectionView.numberOfSections,
+              indexPath.item < collectionView.numberOfItems(inSection: indexPath.section) else { return nil }
+        guard let attributes = collectionView.layoutAttributesForItem(at: indexPath) else { return nil }
+
+        let boundsWidth = collectionView.bounds.width
+        guard boundsWidth > .ulpOfOne else { return nil }
+
+        let inset = collectionView.contentInset
+        let desiredOffsetX = attributes.frame.maxX - boundsWidth + inset.right
+        let minimumOffsetX = -inset.left
+        let maximumOffsetX = max(collectionView.contentSize.width - boundsWidth + inset.right, minimumOffsetX)
+        let clampedOffsetX = min(max(desiredOffsetX, minimumOffsetX), maximumOffsetX)
+        let offsetY = -inset.top
+        return CGPoint(x: clampedOffsetX, y: offsetY)
+    }
+
+    private func leadingVisibleIndexPath() -> IndexPath? {
+        return collectionView.indexPathsForVisibleItems.min { lhs, rhs in lhs.item < rhs.item }
+    }
+
+    private func relativeLeadingOffset(for indexPath: IndexPath) -> CGFloat? {
+        guard let attributes = collectionView.layoutAttributesForItem(at: indexPath) else { return nil }
+        return attributes.frame.minX - collectionView.contentOffset.x
+    }
+
+    private func adjustedIndexPath(_ indexPath: IndexPath, forPrependedCount count: Int) -> IndexPath? {
+        guard count >= 0 else { return nil }
+        let newItem = indexPath.item + count
+        guard newItem < collectionView.numberOfItems(inSection: indexPath.section) else { return nil }
+        return IndexPath(item: newItem, section: indexPath.section)
+    }
+
+    private func resolvedContentOffset(for indexPath: IndexPath, preservingLeadingOffset leadingOffset: CGFloat) -> CGPoint? {
+        guard let attributes = collectionView.layoutAttributesForItem(at: indexPath) else { return nil }
+        let inset = collectionView.contentInset
+        let desiredOffsetX = attributes.frame.minX - leadingOffset
+        let minimumOffsetX = -inset.left
+        let maximumOffsetX = max(collectionView.contentSize.width - collectionView.bounds.width + inset.right, minimumOffsetX)
+        let clampedOffsetX = min(max(desiredOffsetX, minimumOffsetX), maximumOffsetX)
+        return CGPoint(x: clampedOffsetX, y: collectionView.contentOffset.y)
+    }
+
+    private func shouldTriggerLoadByVisibleIndex() -> Bool {
+        guard let indexPath = leadingVisibleIndexPath() else { return false }
+        return indexPath.item <= LocalConstant.Layout.loadTriggerVisibleItemBufferCount
+    }
+
+    private func shouldTriggerLoadByContentOffset() -> Bool {
+        let inset = collectionView.contentInset
+        let threshold = -inset.left + LocalConstant.Layout.loadTriggerContentOffsetBuffer
+        return collectionView.contentOffset.x <= threshold
     }
 }
