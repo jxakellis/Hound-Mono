@@ -143,18 +143,25 @@ extension UIView {
         // If badge should ever be shown, ensure label exists
         if badgeVisible {
             createBadgeLabelIfNeeded()
-            badgeLabel?.isHidden = false
+            guard let badgeLabel else {
+                return
+            }
+
+            badgeLabel.isHidden = false
             ensureBadgeOnTop()
-            badgeLabel?.backgroundColor = badgeColor
+            badgeLabel.backgroundColor = badgeColor
+
             if let text = badgeText {
-                badgeLabel?.text = text
+                badgeLabel.text = text
             }
             else if let value = badgeValue {
-                badgeLabel?.text = String(value)
+                badgeLabel.text = String(value)
             }
             else {
-                badgeLabel?.text = nil // Show badge, but no text
+                badgeLabel.text = nil // Show badge, but no text
             }
+
+            refreshBadgeCornerRounding(for: badgeLabel)
         }
         else {
             badgeLabel?.isHidden = true
@@ -190,5 +197,22 @@ extension UIView {
 
         badgeLabel = label
         ensureBadgeOnTop()
+    }
+
+    private func refreshBadgeCornerRounding(for badge: HoundBadgeLabel) {
+        let updateCornerRoundingIfPossible = { [weak badge] in
+            guard let badge else { return }
+            badge.layoutIfNeeded()
+            guard badge.bounds.height > .zero else { return }
+            badge.updateCornerRounding()
+        }
+
+        if badge.bounds.height > .zero {
+            updateCornerRoundingIfPossible()
+        }
+        else {
+            badge.setNeedsLayout()
+            DispatchQueue.main.async(execute: updateCornerRoundingIfPossible)
+        }
     }
 }
