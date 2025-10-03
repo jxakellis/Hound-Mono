@@ -35,6 +35,7 @@ final class StatsLegendView: HoundView {
         let scrollView = HoundScrollView()
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
+        scrollView.showsVerticalScrollIndicator = false
         return scrollView
     }()
 
@@ -69,7 +70,10 @@ final class StatsLegendView: HoundView {
                 bottom: LocalConstant.Layout.verticalInset,
                 right: LocalConstant.Layout.horizontalInset
             ))
-            make.height.greaterThanOrEqualTo(scrollView.frameLayoutGuide).priority(.low)
+        }
+
+        scrollView.contentLayoutGuide.snp.makeConstraints { make in
+            make.height.equalTo(scrollView.frameLayoutGuide)
         }
 
         snp.makeConstraints { make in
