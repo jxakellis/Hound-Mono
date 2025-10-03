@@ -213,6 +213,9 @@ final class SettingsPagesTableVC: HoundTableViewController, SettingsAccountVCDel
             let vc = SettingsGenerationVC()
             vc.setup(dogManager: dogManager, delegate: self)
             PresentationManager.enqueueViewController(vc)
+        case .viewControllers:
+            let vc = SettingsViewControllersVC()
+            PresentationManager.enqueueViewController(vc)
         case .exportLogs:
             let vc = LogsExportVC()
             PresentationManager.enqueueViewController(vc)

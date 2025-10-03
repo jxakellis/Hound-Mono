@@ -176,6 +176,7 @@
 		A290F38A25D4B10400429C9D /* ShowBonusInformationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A290F38925D4B10400429C9D /* ShowBonusInformationManager.swift */; };
 		A29156472E8ECB6C000FB2B4 /* LogsFilterSortConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29156462E8ECB69000FB2B4 /* LogsFilterSortConfiguration.swift */; };
 		A29156492E8ECB88000FB2B4 /* LogsFilterSortControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29156482E8ECB84000FB2B4 /* LogsFilterSortControlsView.swift */; };
+		A291564B2E8F8320000FB2B4 /* SettingsViewControllersVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A291564A2E8F831B000FB2B4 /* SettingsViewControllersVC.swift */; };
 		A29390732608480800879C79 /* DogManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29390722608480800879C79 /* DogManager.swift */; };
 		A29400AB2652DA2100725F1C /* SettingsPagesTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */; };
 		A29504992E7BC54C00124366 /* ConnectivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */; };
@@ -556,6 +557,7 @@
 		A290F38925D4B10400429C9D /* ShowBonusInformationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowBonusInformationManager.swift; sourceTree = "<group>"; };
 		A29156462E8ECB69000FB2B4 /* LogsFilterSortConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterSortConfiguration.swift; sourceTree = "<group>"; };
 		A29156482E8ECB84000FB2B4 /* LogsFilterSortControlsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterSortControlsView.swift; sourceTree = "<group>"; };
+		A291564A2E8F831B000FB2B4 /* SettingsViewControllersVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewControllersVC.swift; sourceTree = "<group>"; };
 		A29390722608480800879C79 /* DogManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogManager.swift; sourceTree = "<group>"; };
 		A29400AA2652DA2100725F1C /* SettingsPagesTableVC.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsPagesTableVC.swift; sourceTree = "<group>"; };
 		A29504982E7BC54800124366 /* ConnectivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityManagerTests.swift; sourceTree = "<group>"; };
@@ -949,6 +951,7 @@
 		A22D335C2E65F6E2004FC6E7 /* Dev Tools Page */ = {
 			isa = PBXGroup;
 			children = (
+				A291564A2E8F831B000FB2B4 /* SettingsViewControllersVC.swift */,
 				A26C35C92E7672D300077448 /* SettingsGenerationVC.swift */,
 				A22D335D2E65F6F6004FC6E7 /* SettingsLogsVC.swift */,
 			);
@@ -2164,6 +2167,7 @@
 				A29E7D322A77191E00F5D857 /* HoundTVViewPageHeaderFooterView.swift in Sources */,
 				A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */,
 				A2B80F482E792AC8001B72BD /* OfflineModeManagerDogSync.swift in Sources */,
+				A291564B2E8F8320000FB2B4 /* SettingsViewControllersVC.swift in Sources */,
 				A2999CFB2DF007FA00D71164 /* HoundIntroductionDogNameView.swift in Sources */,
 				A28E59C72E0123A90069E687 /* HoundSizeDebugView.swift in Sources */,
 				A2AB7CCC28580BE600851FF2 /* InAppPurchaseManager.swift in Sources */,
