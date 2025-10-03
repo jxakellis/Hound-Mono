@@ -44,6 +44,8 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             .init(title: String(describing: FamilyFullViewController.self), build: { FamilyFullViewController() }),
             .init(title: String(describing: FamilyUpgradeIntroductionVC.self), build: { FamilyUpgradeIntroductionVC() }),
             .init(title: String(describing: HoundIntroductionVC.self), build: { HoundIntroductionVC() }),
+            .init(title: String(describing: LogLikesVC.self), build: { LogLikesVC() }),
+            .init(title: String(describing: LogsExportVC.self), build: { LogsExportVC() }),
             .init(title: String(describing: LimitExceededViewController.self), build: { LimitExceededViewController() }),
             .init(title: String(describing: LimitTooLowViewController.self), build: { LimitTooLowViewController() }),
             .init(title: String(describing: RemindersIntroductionVC.self), build: { RemindersIntroductionVC() }),

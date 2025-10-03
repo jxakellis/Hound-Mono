@@ -35,7 +35,7 @@ final class HoundIntroductionVC: HoundViewController,
     // MARK: - Properties
 
     private var didSetupCustomSubviews: Bool = false
-    private var pages: [UIView] { [dogNamePage, dogIconPage] }
+    private var pages: [HoundView] { [dogNamePage, dogIconPage] }
     private var currentPageIndex: Int = 0
 
     private enum PageDirection {
