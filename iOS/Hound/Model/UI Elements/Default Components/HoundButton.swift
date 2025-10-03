@@ -102,7 +102,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
     }
 
     /// Using UIImageView to avoid button recursion/layout issues.
-    private var backgroundCircleView: HoundImageView?
+    private var backgroundCircleView: UIImageView?
 
     private var shouldApplyFloatingActionShadow: Bool = false
 
@@ -279,7 +279,7 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
         // If it doesn't exist, create it and insert below imageView
         if backgroundCircleView == nil {
-            let image = HoundImageView(image: UIImage(systemName: "circle.fill"))
+            let image = UIImageView(image: UIImage(systemName: "circle.fill"))
             image.isUserInteractionEnabled = false
             if let imageView {
                 insertSubview(image, belowSubview: imageView)
