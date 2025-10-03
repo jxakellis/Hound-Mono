@@ -159,16 +159,12 @@ extension UIView {
         else {
             badgeLabel?.isHidden = true
         }
-
-        badgeLabel?.setNeedsLayout()
-        badgeLabel?.layoutIfNeeded()
     }
 
     private func createBadgeLabelIfNeeded() {
         guard badgeLabel == nil else { return }
 
         let label = HoundBadgeLabel()
-        label.translatesAutoresizingMaskIntoConstraints = false
         label.textAlignment = .center
         label.font = Constant.Visual.Font.badgeLabel
         label.minimumScaleFactor = 0.0
@@ -184,8 +180,6 @@ extension UIView {
         // Using a lower-priority equality keeps the desired ratio when possible without
         // compromising the host view's layout if the badge needs extra room for its contents.
         let ratio = badgeRatio
-        label.setContentCompressionResistancePriority(.required, for: .horizontal)
-        label.setContentCompressionResistancePriority(.required, for: .vertical)
         label.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(-Constant.Constraint.Spacing.contentTightIntraVert)
             make.trailing.equalToSuperview().offset(Constant.Constraint.Spacing.contentTightIntraVert)
@@ -196,7 +190,5 @@ extension UIView {
 
         badgeLabel = label
         ensureBadgeOnTop()
-        badgeLabel?.setNeedsLayout()
-        badgeLabel?.layoutIfNeeded()
     }
 }

@@ -254,6 +254,7 @@ class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorn
         if debugCheckForOversizedFrame {
             checkForOversizedFrame()
         }
+        updateCornerRounding()
     }
 
     override func didMoveToSuperview() {
