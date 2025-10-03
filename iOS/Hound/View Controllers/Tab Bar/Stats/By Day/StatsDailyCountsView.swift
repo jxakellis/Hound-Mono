@@ -65,7 +65,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
     private var cachedCollectionWidth: CGFloat = 0.0
-    private var lastVisibleItemIndexes: Set<Int>? = nil
+    private var lastVisibleItemIndexes: Set<Int>?
 
     private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
