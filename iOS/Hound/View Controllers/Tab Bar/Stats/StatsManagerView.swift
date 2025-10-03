@@ -58,6 +58,15 @@ final class StatsManagerView: HoundView,
         return stack
     }()
 
+    private let filterSortContainer = HoundView()
+    private lazy var filterSortControlsView: LogsFilterSortControlsView = {
+        let view = LogsFilterSortControlsView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        return view
+    }()
+
     private let headerContainer = HoundView()
 
     private let headerStack: HoundStackView = {
@@ -71,7 +80,7 @@ final class StatsManagerView: HoundView,
         let segmentedControl = HoundSegmentedControl()
         segmentedControl.selectedSegmentTintColor = UIColor.systemBlue
         segmentedControl.backgroundColor = UIColor.systemGray4
-                segmentedControl.apportionsSegmentWidthsByContent = false
+        segmentedControl.apportionsSegmentWidthsByContent = false
 
         let attributes: [NSAttributedString.Key: Any] = [
             .font: Constant.Visual.Font.emphasizedPrimaryRegularLabel,
@@ -121,10 +130,12 @@ final class StatsManagerView: HoundView,
         super.addSubViews()
         addSubview(contentStack)
 
+        contentStack.addArrangedSubview(filterSortContainer)
         contentStack.addArrangedSubview(headerContainer)
         contentStack.addArrangedSubview(legendView)
         contentStack.addArrangedSubview(aggregatedCountsView)
 
+        filterSortContainer.addSubview(filterSortControlsView)
         headerContainer.addSubview(headerStack)
         headerStack.addArrangedSubview(binSizeSegmentedControl)
         headerStack.addArrangedSubview(rangeStack)
@@ -140,6 +151,23 @@ final class StatsManagerView: HoundView,
             make.top.equalToSuperview().inset(LocalConstant.Layout.contentInsets.top)
             make.leading.trailing.equalToSuperview()
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
+        }
+
+        filterSortContainer.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview()
+        }
+
+        filterSortControlsView.snp.makeConstraints { make in
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
+                top: 0.0,
+                left: LocalConstant.Layout.contentInsets.left,
+                bottom: 0.0,
+                right: LocalConstant.Layout.contentInsets.right
+            ))
+            make.height.equalTo(filterSortContainer.snp.width)
+                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
         headerContainer.snp.makeConstraints { make in
@@ -228,6 +256,22 @@ final class StatsManagerView: HoundView,
 
     func completeAggregatedLoad(hasMore: Bool) {
         aggregatedCountsView.completeLoadingOlderData(hasMore: hasMore)
+    }
+
+    func configureFilterSortControls(
+        delegate: LogsFilterSortControlsViewDelegate?,
+        filterConfiguration: LogsFilterConfiguration,
+        sortConfiguration: LogsSortConfiguration
+    ) {
+        filterSortControlsView.delegate = delegate
+        filterSortControlsView.updateConfigurations(
+            filterConfiguration: filterConfiguration,
+            sortConfiguration: sortConfiguration
+        )
+    }
+
+    func updateFilterSortControls(filter: LogsFilter, sort: LogsSort, animated: Bool) {
+        filterSortControlsView.applyState(filter: filter, sort: sort, animated: animated)
     }
 
     func updateLegend(entries: [StatsLegendView.Entry]) {

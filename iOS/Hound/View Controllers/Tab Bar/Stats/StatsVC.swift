@@ -54,6 +54,7 @@ final class StatsVC: HoundViewController {
         set {
             storedLogsFilter = logsFilterConfiguration.sanitizedCopy(from: newValue)
             storedLogsFilter.dogManagerForDogUUIDs = dogManager
+            applyFilterSortControlsState(animated: true)
 
             guard viewIfLoaded?.window != nil else {
                 analyticsNeedsReloadOnAppear = true
@@ -69,6 +70,7 @@ final class StatsVC: HoundViewController {
         get { storedLogsSort }
         set {
             storedLogsSort = logsSortConfiguration.sanitizedCopy(from: newValue)
+            applyFilterSortControlsState(animated: true)
 
             guard viewIfLoaded?.window != nil else {
                 analyticsNeedsReloadOnAppear = true
@@ -114,7 +116,13 @@ final class StatsVC: HoundViewController {
         managerView.onVisibleBreakdownsChange = { [weak self] breakdowns in
             self?.updateLegend(with: breakdowns)
         }
+        managerView.configureFilterSortControls(
+            delegate: self,
+            filterConfiguration: logsFilterConfiguration,
+            sortConfiguration: logsSortConfiguration
+        )
         managerView.setSelectedBinSize(selectedBinSize)
+        applyFilterSortControlsState(animated: false)
 
         reloadAnalytics()
     }
@@ -189,6 +197,7 @@ final class StatsVC: HoundViewController {
             availableRanges: StatsTimeRange.allCases,
             totalLogs: 0
         )
+        applyFilterSortControlsState(animated: false)
         displayCounts(for: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
         analyticsNeedsReloadOnAppear = false
     }
@@ -480,5 +489,29 @@ final class StatsVC: HoundViewController {
 
     func focusOnActiveSegment() {
         managerView.focusOnActiveContent(animated: true)
+    }
+
+    private func applyFilterSortControlsState(animated: Bool) {
+        managerView.updateFilterSortControls(filter: storedLogsFilter, sort: storedLogsSort, animated: animated)
+    }
+}
+
+// MARK: - LogsFilterSortControlsViewDelegate
+
+extension StatsVC: LogsFilterSortControlsViewDelegate {
+    func didUpdateLogsFilter(logsFilter: LogsFilter) {
+        self.logsFilter = logsFilter
+    }
+
+    func didUpdateLogsSort(logsSort: LogsSort) {
+        self.logsSort = logsSort
+    }
+
+    func logsFilterSortControlsViewCurrentFilter(_ view: LogsFilterSortControlsView) -> LogsFilter {
+        return storedLogsFilter
+    }
+
+    func logsFilterSortControlsViewCurrentSort(_ view: LogsFilterSortControlsView) -> LogsSort {
+        return storedLogsSort
     }
 }
