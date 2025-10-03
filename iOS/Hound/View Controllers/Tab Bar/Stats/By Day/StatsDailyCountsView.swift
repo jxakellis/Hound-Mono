@@ -132,8 +132,16 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Configuration
 
-    func update(viewModel: ViewModel) {
-        self.viewModel = viewModel
+    func update(viewModel incomingViewModel: ViewModel) {
+        var sanitizedViewModel = incomingViewModel
+        sanitizedViewModel.breakdowns = sanitizedBreakdowns(
+            incomingViewModel.breakdowns,
+            calendar: incomingViewModel.calendar,
+            timeZone: incomingViewModel.displayTimeZone,
+            binSize: incomingViewModel.binSize
+        )
+
+        viewModel = sanitizedViewModel
         currentMaxVisibleCount = 0
         canRequestOlderBreakdowns = true
         isRequestingOlderBreakdowns = false
@@ -155,18 +163,19 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     }
 
     func prepend(breakdowns: [StatsDailyBreakdown]) {
-        guard breakdowns.isEmpty == false else { return }
+        let sanitizedBreakdowns = sanitizedPrependedBreakdowns(breakdowns)
+        guard sanitizedBreakdowns.isEmpty == false else { return }
 
         let existingCount = viewModel.breakdowns.count
         collectionView.layoutIfNeeded()
         let anchorIndexPath = leadingVisibleIndexPath()
         let anchorOffset = anchorIndexPath.flatMap { relativeLeadingOffset(for: $0) }
-        viewModel.breakdowns.insert(contentsOf: breakdowns, at: 0)
+        viewModel.breakdowns.insert(contentsOf: sanitizedBreakdowns, at: 0)
         lastVisibleItemIndexes = nil
 
         let previousOffset = collectionView.contentOffset
         let layoutSpacing = (collectionView.collectionViewLayout as? UICollectionViewFlowLayout)?.minimumLineSpacing ?? 0.0
-        let indexPaths = breakdowns.enumerated().map { IndexPath(item: $0.offset, section: 0) }
+        let indexPaths = sanitizedBreakdowns.enumerated().map { IndexPath(item: $0.offset, section: 0) }
 
         collectionView.performBatchUpdates {
             collectionView.insertItems(at: indexPaths)
@@ -175,12 +184,12 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             collectionView.layoutIfNeeded()
             if let anchorIndexPath,
                let anchorOffset,
-               let adjustedAnchor = self.adjustedIndexPath(anchorIndexPath, forPrependedCount: breakdowns.count),
+               let adjustedAnchor = self.adjustedIndexPath(anchorIndexPath, forPrependedCount: sanitizedBreakdowns.count),
                let restoredOffset = self.resolvedContentOffset(for: adjustedAnchor, preservingLeadingOffset: anchorOffset) {
                 collectionView.setContentOffset(restoredOffset, animated: false)
             }
             else if existingCount > 0 {
-                let insertedWidth = CGFloat(breakdowns.count) * (currentItemWidth + layoutSpacing)
+                let insertedWidth = CGFloat(sanitizedBreakdowns.count) * (currentItemWidth + layoutSpacing)
                 let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
                 collectionView.setContentOffset(adjustedOffset, animated: false)
             }
@@ -570,5 +579,67 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         let inset = collectionView.contentInset
         let threshold = -inset.left + LocalConstant.Layout.loadTriggerContentOffsetBuffer
         return collectionView.contentOffset.x <= threshold
+    }
+
+    private func sanitizedBreakdowns(
+        _ breakdowns: [StatsDailyBreakdown],
+        calendar: Calendar,
+        timeZone: TimeZone,
+        binSize: StatsBinSize
+    ) -> [StatsDailyBreakdown] {
+        guard breakdowns.isEmpty == false else { return [] }
+
+        var calendar = calendar
+        calendar.timeZone = timeZone
+        calendar.firstWeekday = StatsConstant.Week.firstWeekday
+        calendar.minimumDaysInFirstWeek = 1
+
+        var uniqueDates: Set<Date> = []
+        var sanitized: [StatsDailyBreakdown] = []
+
+        for breakdown in breakdowns.sorted(by: { $0.date < $1.date }) {
+            let key = normalizedDate(for: breakdown.date, calendar: calendar, binSize: binSize)
+            guard uniqueDates.contains(key) == false else { continue }
+            uniqueDates.insert(key)
+            sanitized.append(breakdown)
+        }
+
+        return sanitized
+    }
+
+    private func sanitizedPrependedBreakdowns(_ breakdowns: [StatsDailyBreakdown]) -> [StatsDailyBreakdown] {
+        guard breakdowns.isEmpty == false else { return [] }
+
+        var calendar = viewModel.calendar
+        calendar.timeZone = viewModel.displayTimeZone
+        calendar.firstWeekday = StatsConstant.Week.firstWeekday
+        calendar.minimumDaysInFirstWeek = 1
+
+        var existingDates = Set(viewModel.breakdowns.map { normalizedDate(for: $0.date, calendar: calendar, binSize: viewModel.binSize) })
+        var sanitized: [StatsDailyBreakdown] = []
+
+        for breakdown in breakdowns.sorted(by: { $0.date < $1.date }) {
+            let key = normalizedDate(for: breakdown.date, calendar: calendar, binSize: viewModel.binSize)
+            guard existingDates.contains(key) == false else { continue }
+            existingDates.insert(key)
+            sanitized.append(breakdown)
+        }
+
+        return sanitized
+    }
+
+    private func normalizedDate(for date: Date, calendar: Calendar, binSize: StatsBinSize) -> Date {
+        switch binSize {
+        case .hourly:
+            var components = calendar.dateComponents([.year, .month, .day, .hour], from: date)
+            components.minute = 0
+            components.second = 0
+            components.nanosecond = 0
+            return calendar.date(from: components) ?? date
+        case .daily:
+            return calendar.startOfDay(for: date)
+        case .weekly:
+            return calendar.startOfWeek(for: date, firstWeekday: StatsConstant.Week.firstWeekday)
+        }
     }
 }

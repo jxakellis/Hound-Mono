@@ -284,9 +284,16 @@ final class StatsVC: HoundViewController {
             return
         }
 
-        state.breakdowns.insert(contentsOf: newBreakdowns, at: 0)
+        let uniqueBreakdowns = deduplicatedBreakdowns(newBreakdowns, existing: state.breakdowns, binSize: selectedBinSize)
+        guard uniqueBreakdowns.isEmpty == false else {
+            aggregatedStates[selectedBinSize] = state
+            managerView.completeAggregatedLoad(hasMore: false)
+            return
+        }
+
+        state.breakdowns.insert(contentsOf: uniqueBreakdowns, at: 0)
         aggregatedStates[selectedBinSize] = state
-        managerView.prependAggregatedBreakdowns(newBreakdowns)
+        managerView.prependAggregatedBreakdowns(uniqueBreakdowns)
         managerView.completeAggregatedLoad(hasMore: true)
     }
 
@@ -447,6 +454,26 @@ final class StatsVC: HoundViewController {
         case .hourly:
             return 0
         }
+    }
+
+    private func deduplicatedBreakdowns(
+        _ breakdowns: [StatsDailyBreakdown],
+        existing: [StatsDailyBreakdown],
+        binSize: StatsBinSize
+    ) -> [StatsDailyBreakdown] {
+        guard breakdowns.isEmpty == false else { return [] }
+
+        var existingKeys = Set(existing.map { normalizedAnchorDate(for: binSize, referenceDate: $0.date) })
+        var unique: [StatsDailyBreakdown] = []
+
+        for breakdown in breakdowns {
+            let normalizedDate = normalizedAnchorDate(for: binSize, referenceDate: breakdown.date)
+            guard existingKeys.contains(normalizedDate) == false else { continue }
+            existingKeys.insert(normalizedDate)
+            unique.append(breakdown)
+        }
+
+        return unique
     }
 
     // MARK: - Navigation
