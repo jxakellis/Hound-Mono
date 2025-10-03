@@ -179,7 +179,7 @@ extension UIView {
         label.isUserInteractionEnabled = false
 
         label.backgroundColor = badgeColor
-        label.textColor = UIColor.label
+        label.textColor = UIColor.black
 
         addSubview(label)
 
