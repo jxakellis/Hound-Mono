@@ -28,6 +28,19 @@ final class StatsManagerView: HoundView,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
         }
+
+        enum Animation {
+            static let rangeSpringOptions: UIView.AnimationOptions = [
+                .allowUserInteraction,
+                .beginFromCurrentState,
+                .curveEaseInOut
+            ]
+        }
+
+        enum Alpha {
+            static let visible: CGFloat = 1.0
+            static let hidden: CGFloat = 0.0
+        }
     }
 
     // MARK: - Properties
@@ -106,8 +119,8 @@ final class StatsManagerView: HoundView,
 
     private lazy var binSizeButton: HoundButton = {
         let button = HoundButton(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
+            huggingPriority: 260.0,
+            compressionResistancePriority: 260.0
         )
         button.staticCornerRadius = nil
         button.applyStyle(.buttonDefault)
@@ -262,7 +275,7 @@ final class StatsManagerView: HoundView,
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
 
-        updateBinSizeButtonTitle()
+        updateBinSizeButtonTitle(animated: false)
 
         rangeLabel.text = selectedRange.displayName
         let descriptionText = selectedRange.description(totalLogs: selectedRangeTotalLogs)
@@ -281,13 +294,13 @@ final class StatsManagerView: HoundView,
         tapGesture.delegate = self
         tapGesture.cancelsTouchesInView = false
         addGestureRecognizer(tapGesture)
-        updateRangeVisibility()
+        updateRangeVisibility(animated: false)
     }
 
     // MARK: - Configuration
 
-    func updateAggregated(viewModel: StatsDailyCountsView.ViewModel) {
-        aggregatedCountsView.update(viewModel: viewModel)
+    func updateAggregated(viewModel: StatsDailyCountsView.ViewModel, animated: Bool) {
+        aggregatedCountsView.update(viewModel: viewModel, animated: animated)
     }
 
     func prependAggregatedBreakdowns(_ breakdowns: [StatsDailyBreakdown]) {
@@ -314,8 +327,8 @@ final class StatsManagerView: HoundView,
         filterSortControlsView.applyState(filter: filter, sort: sort, animated: animated)
     }
 
-    func updateLegend(entries: [StatsLegendView.Entry]) {
-        legendView.update(entries: entries)
+    func updateLegend(entries: [StatsLegendView.Entry], animated: Bool) {
+        legendView.update(entries: entries, animated: animated)
     }
 
     func updateRangeSelection(selectedRange: StatsTimeRange, availableRanges: [StatsTimeRange], totalLogs: Int) {
@@ -336,10 +349,12 @@ final class StatsManagerView: HoundView,
         aggregatedCountsView.scrollToActiveEntry(animated: animated)
     }
 
-    func setSelectedBinSize(_ binSize: StatsBinSize) {
+    func setSelectedBinSize(_ binSize: StatsBinSize, animated: Bool) {
+        guard selectedBinSize != binSize else { return }
         selectedBinSize = binSize
-        updateBinSizeButtonTitle()
-        updateRangeVisibility()
+        let shouldAnimate = animated && window != nil
+        updateBinSizeButtonTitle(animated: shouldAnimate)
+        updateRangeVisibility(animated: shouldAnimate)
     }
 
     // MARK: - Actions
@@ -352,8 +367,8 @@ final class StatsManagerView: HoundView,
         guard nextBinSize != selectedBinSize else { return }
 
         selectedBinSize = nextBinSize
-        updateBinSizeButtonTitle()
-        updateRangeVisibility()
+        updateBinSizeButtonTitle(animated: true)
+        updateRangeVisibility(animated: true)
         onBinSizeChange?(nextBinSize)
     }
 
@@ -363,16 +378,107 @@ final class StatsManagerView: HoundView,
 
     // MARK: - Helpers
 
-    private func updateRangeVisibility() {
+    private func updateRangeVisibility(animated: Bool) {
         let shouldShowRange = selectedBinSize == .hourly
-        rangeContainer.isHidden = shouldShowRange == false
-        if shouldShowRange == false {
-            dropDownManager.hide(identifier: .range, animated: false)
+        let isCurrentlyVisible = rangeContainer.isHidden == false
+        guard shouldShowRange != isCurrentlyVisible else {
+            rangeContainer.alpha = shouldShowRange ? LocalConstant.Alpha.visible : LocalConstant.Alpha.hidden
+            rangeContainer.transform = .identity
+            if shouldShowRange == false {
+                dropDownManager.hide(identifier: .range, animated: false)
+            }
+            return
         }
+
+        let shouldAnimate = animated && window != nil
+
+        if shouldShowRange {
+            rangeContainer.isHidden = false
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            rangeContainer.transform = CGAffineTransform(scaleX: 0.95, y: 0.85)
+
+            let animations = { [weak self] in
+                guard let self else { return }
+                rangeContainer.alpha = LocalConstant.Alpha.visible
+                rangeContainer.transform = .identity
+                layoutIfNeeded()
+            }
+
+            guard shouldAnimate else {
+                animations()
+                return
+            }
+
+            layoutIfNeeded()
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: LocalConstant.Animation.rangeSpringOptions,
+                animations: animations,
+                completion: nil
+            )
+            return
+        }
+
+        let snapshot = shouldAnimate ? rangeContainer.snapshotView(afterScreenUpdates: false) : nil
+        if let snapshot {
+            snapshot.frame = rangeContainer.convert(rangeContainer.bounds, to: self)
+            snapshot.layer.cornerRadius = rangeContainer.layer.cornerRadius
+            snapshot.layer.masksToBounds = true
+            addSubview(snapshot)
+        }
+
+        rangeContainer.isHidden = true
+        rangeContainer.alpha = LocalConstant.Alpha.hidden
+        rangeContainer.transform = .identity
+        dropDownManager.hide(identifier: .range, animated: false)
+
+        guard shouldAnimate, let snapshot else {
+            layoutIfNeeded()
+            snapshot?.removeFromSuperview()
+            return
+        }
+
+        layoutIfNeeded()
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
+            delay: 0.0,
+            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+            options: LocalConstant.Animation.rangeSpringOptions,
+            animations: { [weak self, weak snapshot] in
+                guard let self else { return }
+                snapshot?.alpha = LocalConstant.Alpha.hidden
+                snapshot?.transform = CGAffineTransform(scaleX: 0.9, y: 0.7)
+                layoutIfNeeded()
+            },
+            completion: { [weak snapshot] _ in
+                snapshot?.removeFromSuperview()
+            }
+        )
     }
 
-    private func updateBinSizeButtonTitle() {
-        binSizeButton.setTitle(selectedBinSize.displayName, for: .normal)
+    private func updateBinSizeButtonTitle(animated: Bool) {
+        let applyTitle = { [weak self] in
+            guard let self else { return }
+            binSizeButton.setTitle(selectedBinSize.displayName, for: .normal)
+            binSizeButton.layoutIfNeeded()
+        }
+
+        guard animated, window != nil else {
+            applyTitle()
+            return
+        }
+
+        UIView.transition(
+            with: binSizeButton,
+            duration: Constant.Visual.Animation.selectSingleElement,
+            options: [.transitionCrossDissolve, .beginFromCurrentState, .allowUserInteraction],
+            animations: applyTitle,
+            completion: nil
+        )
     }
 
     private func selectRange(at indexPath: IndexPath) {

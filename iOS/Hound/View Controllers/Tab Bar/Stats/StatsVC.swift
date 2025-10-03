@@ -46,6 +46,7 @@ final class StatsVC: HoundViewController {
     private var aggregatedStates: [StatsBinSize: AggregatedState] = [:]
     private var performedInitialScroll: [StatsBinSize: Bool] = [:]
     private var isLoadingOlderAggregated = false
+    private var shouldAnimateLegendNextUpdate = false
     private let logsFilterConfiguration: LogsFilterConfiguration = .withoutTimeRange
     private let logsSortConfiguration: LogsSortConfiguration = .default
     private var storedLogsFilter: LogsFilter = .init(dogManagerForDogUUIDs: DogManager())
@@ -108,7 +109,14 @@ final class StatsVC: HoundViewController {
                 reloadAnalytics()
                 return
             }
-            displayHourly(range: range, provider: provider, referenceDate: Date(), shouldScroll: true)
+            shouldAnimateLegendNextUpdate = true
+            displayHourly(
+                range: range,
+                provider: provider,
+                referenceDate: Date(),
+                shouldScroll: true,
+                animated: true
+            )
         }
         managerView.onRequestOlderAggregatedData = { [weak self] in
             self?.loadMoreAggregatedData()
@@ -121,7 +129,7 @@ final class StatsVC: HoundViewController {
             filterConfiguration: logsFilterConfiguration,
             sortConfiguration: logsSortConfiguration
         )
-        managerView.setSelectedBinSize(selectedBinSize)
+        managerView.setSelectedBinSize(selectedBinSize, animated: false)
         applyFilterSortControlsState(animated: false)
 
         reloadAnalytics()
@@ -191,27 +199,58 @@ final class StatsVC: HoundViewController {
         analyticsProvider = provider
         aggregatedStates = [:]
         performedInitialScroll = [:]
-        managerView.setSelectedBinSize(selectedBinSize)
+        managerView.setSelectedBinSize(selectedBinSize, animated: false)
         managerView.updateRangeSelection(
             selectedRange: selectedRange,
             availableRanges: StatsTimeRange.allCases,
             totalLogs: 0
         )
         applyFilterSortControlsState(animated: false)
-        displayCounts(for: selectedBinSize, provider: provider, referenceDate: referenceDate, shouldScroll: true)
+        displayCounts(
+            for: selectedBinSize,
+            provider: provider,
+            referenceDate: referenceDate,
+            shouldScroll: true,
+            animated: false
+        )
         analyticsNeedsReloadOnAppear = false
     }
 
-    private func displayCounts(for binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
+    private func displayCounts(
+        for binSize: StatsBinSize,
+        provider: StatsAnalyticsProvider,
+        referenceDate: Date,
+        shouldScroll: Bool,
+        animated: Bool
+    ) {
+        shouldAnimateLegendNextUpdate = animated
         switch binSize {
         case .hourly:
-            displayHourly(range: selectedRange, provider: provider, referenceDate: referenceDate, shouldScroll: shouldScroll)
+            displayHourly(
+                range: selectedRange,
+                provider: provider,
+                referenceDate: referenceDate,
+                shouldScroll: shouldScroll,
+                animated: animated
+            )
         case .daily, .weekly:
-            displayAggregated(binSize: binSize, provider: provider, referenceDate: referenceDate, shouldScroll: shouldScroll)
+            displayAggregated(
+                binSize: binSize,
+                provider: provider,
+                referenceDate: referenceDate,
+                shouldScroll: shouldScroll,
+                animated: animated
+            )
         }
     }
 
-    private func displayHourly(range: StatsTimeRange, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
+    private func displayHourly(
+        range: StatsTimeRange,
+        provider: StatsAnalyticsProvider,
+        referenceDate: Date,
+        shouldScroll: Bool,
+        animated: Bool
+    ) {
         let breakdowns = provider.hourlyBreakdowns(range: range, referenceDate: referenceDate)
         let activeDate = normalizedAnchorDate(for: .hourly, referenceDate: referenceDate)
         let totalLogs = breakdowns.reduce(into: 0) { partialResult, breakdown in
@@ -224,7 +263,7 @@ final class StatsVC: HoundViewController {
             binSize: .hourly,
             activeDate: activeDate
         )
-        managerView.updateAggregated(viewModel: viewModel)
+        managerView.updateAggregated(viewModel: viewModel, animated: animated)
         managerView.completeAggregatedLoad(hasMore: false)
         managerView.updateRangeSelection(
             selectedRange: range,
@@ -237,7 +276,13 @@ final class StatsVC: HoundViewController {
         }
     }
 
-    private func displayAggregated(binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date, shouldScroll: Bool) {
+    private func displayAggregated(
+        binSize: StatsBinSize,
+        provider: StatsAnalyticsProvider,
+        referenceDate: Date,
+        shouldScroll: Bool,
+        animated: Bool
+    ) {
         let state = ensureAggregatedState(for: binSize, provider: provider, referenceDate: referenceDate)
         let viewModel = StatsDailyCountsView.ViewModel(
             breakdowns: state.breakdowns,
@@ -246,7 +291,7 @@ final class StatsVC: HoundViewController {
             binSize: binSize,
             activeDate: state.activeDate
         )
-        managerView.updateAggregated(viewModel: viewModel)
+        managerView.updateAggregated(viewModel: viewModel, animated: animated)
         managerView.completeAggregatedLoad(hasMore: true)
 
         if shouldScroll {
@@ -262,7 +307,13 @@ final class StatsVC: HoundViewController {
             reloadAnalytics()
             return
         }
-        displayCounts(for: binSize, provider: provider, referenceDate: Date(), shouldScroll: true)
+        displayCounts(
+            for: binSize,
+            provider: provider,
+            referenceDate: Date(),
+            shouldScroll: true,
+            animated: true
+        )
     }
 
     private func loadMoreAggregatedData() {
@@ -329,9 +380,11 @@ final class StatsVC: HoundViewController {
     }
 
     private func updateLegend(with breakdowns: [StatsDailyBreakdown]) {
+        defer { shouldAnimateLegendNextUpdate = false }
+
         let segments = breakdowns.flatMap { $0.segments }
         guard segments.isEmpty == false else {
-            managerView.updateLegend(entries: [])
+            managerView.updateLegend(entries: [], animated: shouldAnimateLegendNextUpdate)
             return
         }
 
@@ -354,7 +407,7 @@ final class StatsVC: HoundViewController {
             )
         }
 
-        managerView.updateLegend(entries: entries)
+        managerView.updateLegend(entries: entries, animated: shouldAnimateLegendNextUpdate)
     }
 
     private func normalizedAnchorDate(for binSize: StatsBinSize, referenceDate: Date) -> Date {

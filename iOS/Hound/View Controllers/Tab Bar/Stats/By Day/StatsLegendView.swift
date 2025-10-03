@@ -27,6 +27,14 @@ final class StatsLegendView: HoundView {
             static let colorDiameter = Constant.Visual.Font.tertiaryRegularLabel.lineHeight
             static let minimumHeight = colorDiameter + (verticalInset * 2.0)
         }
+
+        enum Animation {
+            static let transitionOptions: UIView.AnimationOptions = [
+                .transitionCrossDissolve,
+                .beginFromCurrentState,
+                .allowAnimatedContent
+            ]
+        }
     }
 
     // MARK: - Properties
@@ -79,40 +87,59 @@ final class StatsLegendView: HoundView {
 
     // MARK: - Configuration
 
-    func update(entries: [Entry]) {
-        stackView.arrangedSubviews.forEach { view in
-            stackView.removeArrangedSubview(view)
-            view.removeFromSuperview()
-        }
+    func update(entries: [Entry], animated: Bool) {
+        let updateContent = { [weak self] in
+            guard let self else { return }
 
-        for entry in entries {
-            let container = HoundStackView()
-            container.axis = .horizontal
-            container.spacing = Constant.Constraint.Spacing.contentTightIntraHori
-            container.alignment = .center
-
-            let colorView: HoundView = {
-                let view = HoundView()
-                view.staticCornerRadius = nil
-                view.backgroundColor = entry.color
-                view.staticCornerRadius = nil
-                view.roundedCorners = .all
-                return view
-            }()
-            container.addArrangedSubview(colorView)
-            colorView.snp.makeConstraints { make in
-                make.width.height.equalTo(LocalConstant.Layout.colorDiameter)
+            self.stackView.arrangedSubviews.forEach { view in
+                self.stackView.removeArrangedSubview(view)
+                view.removeFromSuperview()
             }
 
-            let label = HoundLabel()
-            label.font = Constant.Visual.Font.tertiaryRegularLabel
-            label.textColor = UIColor.secondaryLabel
-            label.text = entry.title
-            container.addArrangedSubview(label)
+            for entry in entries {
+                let container = HoundStackView()
+                container.axis = .horizontal
+                container.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+                container.alignment = .center
 
-            stackView.addArrangedSubview(container)
+                let colorView: HoundView = {
+                    let view = HoundView()
+                    view.staticCornerRadius = nil
+                    view.backgroundColor = entry.color
+                    view.staticCornerRadius = nil
+                    view.roundedCorners = .all
+                    return view
+                }()
+                container.addArrangedSubview(colorView)
+                colorView.snp.makeConstraints { make in
+                    make.width.height.equalTo(LocalConstant.Layout.colorDiameter)
+                }
+
+                let label = HoundLabel()
+                label.font = Constant.Visual.Font.tertiaryRegularLabel
+                label.textColor = UIColor.secondaryLabel
+                label.text = entry.title
+                container.addArrangedSubview(label)
+
+                self.stackView.addArrangedSubview(container)
+            }
+
+            self.stackView.isHidden = entries.isEmpty
+            self.scrollView.isHidden = entries.isEmpty
         }
 
-        stackView.isHidden = entries.isEmpty
+        let shouldAnimate = animated && window != nil
+        if shouldAnimate {
+            UIView.transition(
+                with: scrollView,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: LocalConstant.Animation.transitionOptions,
+                animations: updateContent,
+                completion: nil
+            )
+        }
+        else {
+            updateContent()
+        }
     }
 }

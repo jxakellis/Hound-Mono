@@ -68,6 +68,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var cachedCollectionWidth: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
+    private weak var transitionSnapshotView: UIView?
 
     private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -132,7 +133,22 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Configuration
 
-    func update(viewModel incomingViewModel: ViewModel) {
+    func update(viewModel incomingViewModel: ViewModel, animated: Bool = false) {
+        transitionSnapshotView?.removeFromSuperview()
+        transitionSnapshotView = nil
+
+        let shouldAnimateTransition = animated && window != nil && bounds.width > .ulpOfOne
+        var snapshot: UIView?
+        if shouldAnimateTransition {
+            layoutIfNeeded()
+            if let generatedSnapshot = snapshotView(afterScreenUpdates: false) {
+                generatedSnapshot.frame = bounds
+                generatedSnapshot.isUserInteractionEnabled = false
+                addSubview(generatedSnapshot)
+                snapshot = generatedSnapshot
+            }
+        }
+
         var sanitizedViewModel = incomingViewModel
         sanitizedViewModel.breakdowns = sanitizedBreakdowns(
             incomingViewModel.breakdowns,
@@ -160,6 +176,36 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         DispatchQueue.main.async { [weak self] in
             self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
         }
+
+        guard shouldAnimateTransition, let snapshot else { return }
+
+        layoutIfNeeded()
+        bringSubviewToFront(snapshot)
+        transitionSnapshotView = snapshot
+
+        let translation = bounds.width
+        transform = CGAffineTransform(translationX: translation, y: 0.0)
+        alpha = 0.0
+
+        UIView.animate(
+            withDuration: Constant.Visual.Animation.moveMultipleElements,
+            delay: 0.0,
+            options: [.curveEaseInOut, .allowUserInteraction, .beginFromCurrentState],
+            animations: { [weak self, weak snapshot] in
+                guard let self else { return }
+                snapshot?.transform = CGAffineTransform(translationX: -translation, y: 0.0)
+                snapshot?.alpha = 0.0
+                self.transform = .identity
+                self.alpha = 1.0
+            },
+            completion: { [weak self, weak snapshot] _ in
+                snapshot?.removeFromSuperview()
+                guard let self else { return }
+                self.transitionSnapshotView = nil
+                self.transform = .identity
+                self.alpha = 1.0
+            }
+        )
     }
 
     func prepend(breakdowns: [StatsDailyBreakdown]) {
