@@ -19,8 +19,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
     private let containerView: HoundView = {
         let view = HoundView()
         view.backgroundColor = UIColor.systemBackground
-        view.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        view.layer.cornerCurve = .continuous
+        view.roundedCorners = .all
         return view
     }()
 

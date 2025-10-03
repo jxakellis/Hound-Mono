@@ -90,16 +90,20 @@ final class StatsLegendView: HoundView {
             container.spacing = Constant.Constraint.Spacing.contentTightIntraHori
             container.alignment = .center
 
-            let colorView = UIView()
-            colorView.backgroundColor = entry.color
-            colorView.layer.cornerRadius = LocalConstant.Layout.colorDiameter / 2.0
-            colorView.clipsToBounds = true
+            let colorView: HoundView = {
+                let view = HoundView()
+                view.staticCornerRadius = nil
+                view.backgroundColor = entry.color
+                view.staticCornerRadius = nil
+                view.roundedCorners = .all
+                return view
+            }()
             container.addArrangedSubview(colorView)
             colorView.snp.makeConstraints { make in
                 make.width.height.equalTo(LocalConstant.Layout.colorDiameter)
             }
 
-            let label = UILabel()
+            let label = HoundLabel()
             label.font = Constant.Visual.Font.tertiaryRegularLabel
             label.textColor = UIColor.secondaryLabel
             label.text = entry.title

@@ -58,13 +58,13 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var cachedCollectionWidth: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>? = nil
 
-    private lazy var collectionView: UICollectionView = {
+    private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
         layout.minimumInteritemSpacing = 0.0
         layout.minimumLineSpacing = Constant.Constraint.Spacing.contentIntraHori
 
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        let collectionView = HoundIntrinsicCollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = UIColor.clear
         collectionView.showsHorizontalScrollIndicator = false
         collectionView.alwaysBounceHorizontal = true
@@ -80,8 +80,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         return collectionView
     }()
 
-    private let noDataLabel: UILabel = {
-        let label = UILabel()
+    private let noDataLabel: HoundLabel = {
+        let label = HoundLabel()
         label.textAlignment = .center
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textColor = UIColor.secondaryLabel

@@ -81,8 +81,8 @@ final class StatsHourlyBinsView: HoundView,
         return label
     }()
 
-    private let rangeDescriptionLabel: UILabel = {
-        let label = UILabel()
+    private let rangeDescriptionLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.tertiaryRegularLabel
         label.textColor = UIColor.secondaryLabel
         label.numberOfLines = 0
@@ -95,8 +95,7 @@ final class StatsHourlyBinsView: HoundView,
         table.showsVerticalScrollIndicator = false
         table.emptyStateEnabled = true
         table.emptyStateMessage = LocalConstant.Style.emptyMessage
-        table.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        table.layer.masksToBounds = true
+        table.roundedCorners = .all
         table.contentInset = UIEdgeInsets(
             top: Constant.Constraint.Spacing.absoluteVertInset,
             left: 0.0,

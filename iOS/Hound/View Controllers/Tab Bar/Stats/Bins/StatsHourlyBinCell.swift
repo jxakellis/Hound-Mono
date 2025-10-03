@@ -25,23 +25,23 @@ final class StatsHourlyBinCell: HoundTableViewCell {
 
     private let containerView = HoundView()
 
-    private let titleLabel: UILabel = {
-        let label = UILabel()
+    private let titleLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textColor = UIColor.label
         return label
     }()
 
-    private let countLabel: UILabel = {
-        let label = UILabel()
+    private let countLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textColor = UIColor.secondaryLabel
         label.textAlignment = .right
         return label
     }()
 
-    private let progressView: UIProgressView = {
-        let view = UIProgressView(progressViewStyle: .default)
+    private let progressView: HoundProgressView = {
+        let view = HoundProgressView()
         view.progressTintColor = UIColor.systemBlue
         view.trackTintColor = UIColor.systemGray5
         view.layer.cornerRadius = LocalConstant.Layout.progressHeight / 2.0
@@ -68,8 +68,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         contentView.backgroundColor = UIColor.clear
 
         containerView.backgroundColor = UIColor.secondarySystemBackground
-        containerView.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        containerView.layer.masksToBounds = true
+        containerView.roundedCorners = .all
         setSelectionAnimationDisplayView(containerView)
 
         contentView.addSubview(containerView)

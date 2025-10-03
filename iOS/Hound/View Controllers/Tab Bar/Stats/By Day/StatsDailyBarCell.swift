@@ -48,33 +48,35 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
     // MARK: - Properties
 
-    private let totalLabel: UILabel = {
-        let label = UILabel()
+    private let totalLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label
         return label
     }()
 
-    private let barContainer = UIView()
+    private let barContainer: HoundView = {
+        let view = HoundView()
+        view.staticCornerRadius = nil
+        return view
+    }()
 
-    private let barBackgroundView: UIView = {
-        let view = UIView()
+    private let barBackgroundView: HoundView = {
+        let view = HoundView()
         view.backgroundColor = UIColor.systemGray5
-        view.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        view.clipsToBounds = true
+        view.roundedCorners = .all
         return view
     }()
 
-    private let barFillView: UIView = {
-        let view = UIView()
-        view.layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        view.clipsToBounds = true
+    private let barFillView: HoundView = {
+        let view = HoundView()
+        view.roundedCorners = .all
         return view
     }()
 
-    private let dateLabel: UILabel = {
-        let label = UILabel()
+    private let dateLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label
@@ -87,7 +89,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
     }()
 
     private var breakdown: StatsDailyBreakdown?
-    private var segmentViews: [UIView] = []
+    private var segmentViews: [HoundView] = []
     private var currentBarFillRatio: CGFloat = 0.0
     private var shouldAnimateNextUpdate = false
 
@@ -168,9 +170,13 @@ final class StatsDailyBarCell: UICollectionViewCell {
         shouldAnimateNextUpdate = total > 0
 
         if total > 0 {
-            var previousSegment: UIView?
+            var previousSegment: HoundView?
             for segment in breakdown.segments {
-                let segmentView = UIView()
+                let segmentView: HoundView = {
+                    let view = HoundView()
+                    view.staticCornerRadius = nil
+                    return view
+                }()
                 segmentView.backgroundColor = segment.logActionType.statsColor
                 barFillView.addSubview(segmentView)
 
@@ -186,7 +192,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
                     make.height.equalTo(barFillView.snp.height).multipliedBy(ratio)
                 }
 
-                let emojiLabel = UILabel()
+                let emojiLabel = HoundLabel()
                 emojiLabel.textAlignment = .center
                 emojiLabel.font = Constant.Visual.Font.regularButton
                 emojiLabel.adjustsFontSizeToFitWidth = true
