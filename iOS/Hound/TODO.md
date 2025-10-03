@@ -47,8 +47,7 @@ BUG FIXES
 
 ## TEST
 
-
-
+- LogTVC 3 actions for swipe right
 
 ## WIP
 
