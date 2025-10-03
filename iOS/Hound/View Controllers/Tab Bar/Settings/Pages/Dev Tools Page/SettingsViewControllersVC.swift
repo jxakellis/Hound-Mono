@@ -42,9 +42,16 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         let entries: [ViewControllerEntry] = [
             .init(title: String(describing: AppVersionOutdatedVC.self), build: { AppVersionOutdatedVC() }),
             .init(title: String(describing: FamilyFullViewController.self), build: { FamilyFullViewController() }),
+            .init(title: String(describing: FamilyUpgradeIntroductionVC.self), build: { FamilyUpgradeIntroductionVC() }),
+            .init(title: String(describing: HoundIntroductionVC.self), build: { HoundIntroductionVC() }),
             .init(title: String(describing: LimitExceededViewController.self), build: { LimitExceededViewController() }),
             .init(title: String(describing: LimitTooLowViewController.self), build: { LimitTooLowViewController() }),
+            .init(title: String(describing: RemindersIntroductionVC.self), build: { RemindersIntroductionVC() }),
             .init(title: String(describing: ReleaseNotesVC.self), build: { ReleaseNotesVC() }),
+            .init(title: String(describing: ServerFamilyIntroductionVC.self), build: { ServerFamilyIntroductionVC() }),
+            .init(title: String(describing: ServerLoginIntroductionVC.self), build: { ServerLoginIntroductionVC() }),
+            .init(title: String(describing: ServerMissingNameVC.self), build: { ServerMissingNameVC() }),
+            .init(title: String(describing: ServerSyncVC.self), build: { ServerSyncVC() }),
             .init(title: String(describing: SettingsSubscriptionCancelReasonVC.self), build: { SettingsSubscriptionCancelReasonVC() }),
             .init(title: String(describing: SettingsSubscriptionCancelSuggestionsVC.self), build: { SettingsSubscriptionCancelSuggestionsVC() }),
             .init(title: String(describing: SurveyAppExperienceVC.self), build: { SurveyAppExperienceVC() })
