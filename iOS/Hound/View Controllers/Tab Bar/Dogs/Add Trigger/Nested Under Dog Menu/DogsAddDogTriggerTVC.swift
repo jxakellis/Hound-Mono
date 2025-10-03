@@ -157,16 +157,20 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
         let previousInfoItems = infoItems
         infoItems = []
 
-        let weekAgo = Calendar.user.date(byAdding: .weekOfYear, value: -1, to: Date()) ?? Date()
-        let recent = trigger.triggerActivations.map { $0.activationDate }.filter { $0 >= weekAgo }.sorted()
+        let calendar = Calendar.user
+        let now = Date()
+        let recent = trigger.triggerActivations
+            .map { $0.activationDate }
+            .filter { calendar.isDate($0, equalTo: now, toGranularity: .weekOfYear) }
+            .sorted()
 
         if let last = recent.last {
             let timeString = last.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
             let text: String
-            if Calendar.user.isDateInToday(last) {
+            if calendar.isDateInToday(last) {
                 text = "Last Activated @ \(timeString)"
             }
-            else if Calendar.user.isDateInYesterday(last) {
+            else if calendar.isDateInYesterday(last) {
                 text = "Last Activated Yesterday @ \(timeString)"
             }
             else {

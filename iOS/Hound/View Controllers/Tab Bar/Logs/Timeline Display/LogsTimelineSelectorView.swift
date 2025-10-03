@@ -276,9 +276,7 @@ final class LogsTimelineSelectorView: HoundView {
         let isWithinDisplayedRange: Bool = {
             switch mode {
             case .week:
-                let rangeStart = referenceDate
-                guard let rangeEnd = calendar.date(byAdding: .day, value: 6, to: rangeStart) else { return false }
-                return normalized >= rangeStart && normalized <= rangeEnd
+                return calendar.isDate(normalized, equalTo: referenceDate, toGranularity: .weekOfYear)
             case .month:
                 return calendar.isDate(normalized, equalTo: referenceDate, toGranularity: .month)
             case .chronological:
@@ -598,10 +596,7 @@ final class LogsTimelineSelectorView: HoundView {
         let calendar = Calendar.user
         switch mode {
         case .week:
-            guard let rangeEnd = calendar.date(byAdding: .day, value: LocalConstant.Weekday.displaySymbols.count - 1, to: referenceDate) else {
-                return false
-            }
-            return date >= referenceDate && date <= rangeEnd
+            return calendar.isDate(date, equalTo: referenceDate, toGranularity: .weekOfYear)
         case .month:
             return calendar.isDate(date, equalTo: referenceDate, toGranularity: .month)
         case .chronological:
