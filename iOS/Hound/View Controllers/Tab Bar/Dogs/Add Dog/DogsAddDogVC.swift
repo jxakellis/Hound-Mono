@@ -224,6 +224,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
     private lazy var saveDogButton: HoundButton = {
         let button = HoundButton(huggingPriority: 280, compressionResistancePriority: 280)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
         button.applyFloatingActionShadow()
@@ -235,6 +236,7 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
 
     private lazy var backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
 

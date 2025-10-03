@@ -79,6 +79,7 @@ final class LogsFilterSortControlsView: HoundView {
             huggingPriority: LocalConstant.Priority.reset,
             compressionResistancePriority: LocalConstant.Priority.reset
         )
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.alpha = LocalConstant.Alpha.hidden
@@ -93,6 +94,7 @@ final class LogsFilterSortControlsView: HoundView {
             huggingPriority: LocalConstant.Priority.control,
             compressionResistancePriority: LocalConstant.Priority.control
         )
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "line.3.horizontal.decrease.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         button.addTarget(self, action: #selector(didTapFilter), for: .touchUpInside)
@@ -104,6 +106,7 @@ final class LogsFilterSortControlsView: HoundView {
             huggingPriority: LocalConstant.Priority.control,
             compressionResistancePriority: LocalConstant.Priority.control
         )
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "arrow.down.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
         button.addTarget(self, action: #selector(didTapSort), for: .touchUpInside)

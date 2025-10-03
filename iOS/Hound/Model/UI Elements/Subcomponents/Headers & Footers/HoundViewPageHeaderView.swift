@@ -30,6 +30,7 @@ final class HoundViewPageHeaderView: HoundView {
         button.applyStyle(.icon(tintColor: .label, backgroundCircleTintColor: .systemBackground))
 
         button.roundedCorners = .all
+        button.staticCornerRadius = nil
         button.shouldDismissParentViewController = true
         return button
     }()

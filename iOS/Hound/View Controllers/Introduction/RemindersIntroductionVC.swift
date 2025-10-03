@@ -26,6 +26,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
     private lazy var setUpRemindersButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
+        button.staticCornerRadius = nil
 
         button.setTitle("Use Recommended Setup", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
@@ -37,6 +38,7 @@ final class RemindersIntroductionVC: HoundViewController {
 
     private lazy var maybeLaterButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
 
         button.setTitle("Maybe Later", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

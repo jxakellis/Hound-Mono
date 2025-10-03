@@ -32,6 +32,7 @@ final class DogsAddContactVC: HoundScrollViewController {
 
     private lazy var saveButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "checkmark.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .systemBackground))
         button.applyFloatingActionShadow()
@@ -41,6 +42,7 @@ final class DogsAddContactVC: HoundScrollViewController {
 
     private lazy var backButton: HoundButton = {
         let button = HoundButton(huggingPriority: 340, compressionResistancePriority: 340)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "arrow.backward.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemGray2, backgroundCircleTintColor: .systemBackground))
         button.addTarget(self, action: #selector(didTouchUpInsideBack), for: .touchUpInside)

@@ -37,6 +37,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
 
     private lazy var addContactButton: HoundButton = {
         let button = HoundButton(huggingPriority: 350, compressionResistancePriority: 350)
+        button.staticCornerRadius = nil
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
         button.addTarget(self, action: #selector(didTouchUpInsideAddContact), for: .touchUpInside)

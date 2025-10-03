@@ -207,6 +207,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
 
     private lazy var likeButton: HoundButton = {
         let button = HoundButton(type: .system)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "heart"), for: .normal)
         button.setImage(UIImage(systemName: "heart.fill"), for: .selected)
         var configuration = UIButton.Configuration.plain()

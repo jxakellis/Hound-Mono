@@ -14,6 +14,7 @@ class LimitTooLowViewController: BluePawVC {
 
     private let bigBackButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Back", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

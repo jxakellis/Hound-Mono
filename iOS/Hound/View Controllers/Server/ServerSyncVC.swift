@@ -98,6 +98,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private let retryConnectionButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.isHidden = true
 
         button.setTitle("Retry Connection", for: .normal)
@@ -110,6 +111,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private let retryLoginButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.isHidden = true
 
         button.setTitle("Retry Login", for: .normal)
@@ -122,6 +124,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
     private let goToLoginPageButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
         button.isHidden = true
 
         button.setTitle("Go to Login Page", for: .normal)

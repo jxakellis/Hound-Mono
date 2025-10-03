@@ -885,6 +885,7 @@ final class LogsVC: HoundViewController,
 
     private lazy var addLogButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
 
         button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
@@ -944,6 +945,7 @@ final class LogsVC: HoundViewController,
 
     private lazy var displayModeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
         button.applyStyle(.buttonDefault)
         button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         button.shouldInsetText = true
@@ -961,6 +963,7 @@ final class LogsVC: HoundViewController,
 
     private lazy var recordingIndicatorButton: HoundButton = {
         let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
         button.isHidden = true

@@ -21,6 +21,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     private lazy var upgradeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 270, compressionResistancePriority: 270)
+        button.staticCornerRadius = nil
         button.setTitle(self.userPurchasedProductFromSubscriptionGroup20965379 ? "Upgrade" : "Start Free Trial", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonDefault)
@@ -30,6 +31,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
 
     private lazy var maybeLaterButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
         button.setTitle("Maybe Later", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton
         button.applyStyle(.buttonCancel)

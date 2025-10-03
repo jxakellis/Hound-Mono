@@ -51,6 +51,7 @@ class BluePawVC: HoundViewController {
         button.setImage(UIImage(systemName: "xmark.circle"), for: .normal)
         button.applyStyle(.icon(tintColor: .systemBackground, backgroundCircleTintColor: .systemBlue))
 
+        button.staticCornerRadius = nil
         button.shouldDismissParentViewController = true
         return button
     }()

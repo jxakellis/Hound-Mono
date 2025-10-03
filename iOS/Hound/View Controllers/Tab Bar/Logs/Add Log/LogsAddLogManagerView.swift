@@ -390,6 +390,7 @@ final class LogsAddLogManagerView: HoundView,
 
     private lazy var liveActivityStartButton: HoundButton = {
         let button = HoundButton(huggingPriority: 300, compressionResistancePriority: 300)
+        button.staticCornerRadius = nil
 
         // Configuration must be set before assigning an SF Symbol image so scaling logic in HoundButton can apply the correct
         // symbol size. Setting configuration afterward overrides the symbol configuration and causes oversized icons.

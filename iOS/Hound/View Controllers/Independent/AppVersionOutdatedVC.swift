@@ -14,6 +14,7 @@ class AppVersionOutdatedVC: BluePawVC {
 
     private let openAppStoreButton: HoundButton = {
         let button = HoundButton()
+        button.staticCornerRadius = nil
 
         button.setTitle("Update", for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.regularButton

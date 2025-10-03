@@ -57,6 +57,7 @@ final class DogsAddDogManagerView: HoundView,
 
     private lazy var dogIconButton: HoundButton = {
         let button = HoundButton(huggingPriority: 290, compressionResistancePriority: 290)
+        button.staticCornerRadius = nil
         button.setTitle("Choose", for: .normal)
         button.setTitleColor(.placeholderText, for: .normal)
         button.titleLabel?.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
