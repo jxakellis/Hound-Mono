@@ -253,6 +253,8 @@ extension Constant {
         case emoji
         case allowsCustom
         case supportsEndDate
+        case lightModeColorHex
+        case darkModeColorHex
 
         // MARK: MappingXXXType
 

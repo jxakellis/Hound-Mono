@@ -5,7 +5,9 @@ lat.readableValue,
 lat.emoji,
 lat.sortOrder,
 lat.allowsCustom,
-lat.supportsEndDate
+lat.supportsEndDate,
+lat.lightModeColorHex,
+lat.darkModeColorHex
 `;
 
 type LogActionTypeRow = {
@@ -17,6 +19,8 @@ type LogActionTypeRow = {
     sortOrder: number
     allowsCustom: number
     supportsEndDate: number
+    lightModeColorHex: string
+    darkModeColorHex: string
 };
 
 export {

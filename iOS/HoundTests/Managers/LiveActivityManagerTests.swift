@@ -178,7 +178,9 @@ final class LiveActivityManagerTests: XCTestCase {
             emoji: "🐾",
             sortOrder: id,
             allowsCustom: true,
-            supportsEndDate: true
+            supportsEndDate: true,
+            lightModeColorHex: "#123456",
+            darkModeColorHex: "#654321"
         )
     }
 

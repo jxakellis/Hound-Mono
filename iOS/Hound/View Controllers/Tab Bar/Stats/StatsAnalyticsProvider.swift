@@ -383,40 +383,6 @@ struct StatsAnalyticsProvider {
 // MARK: - StatsLogActionTypeColorProvider
 
 private enum StatsLogActionTypeColorProvider {
-    // TODO STATS me might want to add color as a property of the log action types in the future
-    private static let palette: [UIColor] = [
-        UIColor.systemBlue,
-        UIColor.systemGreen,
-        UIColor.systemOrange,
-        UIColor.systemPurple,
-        UIColor.systemTeal,
-        UIColor.systemPink,
-        UIColor.systemIndigo,
-        UIColor.systemBrown,
-        UIColor.systemRed,
-        UIColor.systemMint,
-        UIColor.systemCyan,
-        UIColor.systemYellow
-    ]
-
-    private static var cachedAssignments: [Int: UIColor] = [:]
-    private static var cachedIdentifiers: [Int] = []
-
-    static func color(for logActionTypeId: Int) -> UIColor {
-        let currentActionTypes = sortedLogActionTypes()
-        let identifiers = currentActionTypes.map(\.logActionTypeId)
-        if identifiers != cachedIdentifiers {
-            cachedIdentifiers = identifiers
-            cachedAssignments = [:]
-            for (index, actionType) in currentActionTypes.enumerated() {
-                let paletteIndex = index % palette.count
-                cachedAssignments[actionType.logActionTypeId] = palette[paletteIndex]
-            }
-        }
-
-        return cachedAssignments[logActionTypeId] ?? UIColor.systemGray
-    }
-
     static func sortedLogActionTypes() -> [LogActionType] {
         return GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
             if lhs.sortOrder != rhs.sortOrder {
@@ -431,6 +397,6 @@ private enum StatsLogActionTypeColorProvider {
 
 extension LogActionType {
     var statsColor: UIColor {
-        return StatsLogActionTypeColorProvider.color(for: logActionTypeId)
+        return displayColor
     }
 }
