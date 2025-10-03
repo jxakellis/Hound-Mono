@@ -15,6 +15,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
     private enum LocalConstant {
         enum Layout {
             static let minimumDateLabelHeight = Constant.Visual.Font.secondaryRegularLabel.lineHeight * 2.0
+            static let totalLabelSpacing = Constant.Constraint.Spacing.contentTightIntraVert
         }
     }
 
@@ -124,11 +125,18 @@ final class StatsDailyBarCell: UICollectionViewCell {
     private func setupLayout() {
         contentView.backgroundColor = UIColor.clear
 
+        contentView.addSubview(totalLabel)
         contentView.addSubview(barContainer)
         contentView.addSubview(dateLabel)
 
+        totalLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview()
+            make.leading.trailing.equalToSuperview()
+        }
+
         barContainer.snp.makeConstraints { make in
-            make.top.leading.trailing.equalToSuperview()
+            make.top.equalTo(totalLabel.snp.bottom).offset(LocalConstant.Layout.totalLabelSpacing)
+            make.leading.trailing.equalToSuperview()
             make.bottom.equalTo(dateLabel.snp.top).offset(-Constant.Constraint.Spacing.contentTightIntraVert)
         }
 
@@ -141,12 +149,6 @@ final class StatsDailyBarCell: UICollectionViewCell {
         barFillView.snp.makeConstraints { make in
             make.leading.trailing.bottom.equalToSuperview()
             make.height.equalTo(0.0)
-        }
-
-        barContainer.addSubview(totalLabel)
-        totalLabel.snp.makeConstraints { make in
-            make.top.equalToSuperview().inset(Constant.Constraint.Spacing.contentTightIntraVert)
-            make.leading.trailing.equalToSuperview()
         }
 
         dateLabel.snp.makeConstraints { make in
@@ -167,7 +169,6 @@ final class StatsDailyBarCell: UICollectionViewCell {
         let total = breakdown.totalCount
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         dateLabel.text = label.combinedText
-        barContainer.bringSubviewToFront(totalLabel)
         shouldAnimateNextUpdate = total > 0
 
         if total > 0 {
