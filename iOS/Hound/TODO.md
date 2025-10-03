@@ -40,6 +40,7 @@ NON-DOCU RELEASE FEATURES
  
 INTERNAL FEATURES
 - date range for generation manager
+- change a bunch of views/pages to use Houndxxx components instead of default UI components
 
 
 BUG FIXES

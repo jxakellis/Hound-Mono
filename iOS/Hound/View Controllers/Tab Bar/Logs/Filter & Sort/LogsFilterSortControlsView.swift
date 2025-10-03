@@ -19,7 +19,7 @@ final class LogsFilterSortControlsView: HoundView {
 
     private enum LocalConstant {
         enum Layout {
-            static let stackSpacing = Constant.Constraint.Spacing.contentTightIntraHori
+            static let buttonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
         }
 
         enum Priority {
@@ -60,19 +60,6 @@ final class LogsFilterSortControlsView: HoundView {
     private var isResetButtonVisible: Bool = false
 
     // MARK: - Elements
-
-    private let stackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = LocalConstant.Layout.stackSpacing
-        stack.setContentHuggingPriority(.required, for: .horizontal)
-        stack.setContentHuggingPriority(.required, for: .vertical)
-        stack.setContentCompressionResistancePriority(.required, for: .horizontal)
-        stack.setContentCompressionResistancePriority(.required, for: .vertical)
-        return stack
-    }()
 
     private lazy var resetButton: HoundButton = {
         let button = HoundButton(
@@ -129,26 +116,21 @@ final class LogsFilterSortControlsView: HoundView {
     override func addSubViews() {
         super.addSubViews()
 
-        addSubview(stackView)
-
-        stackView.addArrangedSubview(resetButton)
-        stackView.addArrangedSubview(filterButton)
-        stackView.addArrangedSubview(sortButton)
+        addSubview(filterButton)
+        addSubview(sortButton)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        stackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+        sortButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview()
+            make.centerY.equalToSuperview()
+            make.height.equalToSuperview()
+            make.width.equalTo(sortButton.snp.height)
         }
 
-        [resetButton, filterButton, sortButton].forEach { button in
-            button.snp.makeConstraints { make in
-                make.height.equalToSuperview()
-                make.width.equalTo(button.snp.height)
-            }
-        }
+        updateButtonLayout(resetVisible: false)
     }
 
     // MARK: - Configuration
@@ -269,15 +251,20 @@ final class LogsFilterSortControlsView: HoundView {
             hasShownResetButton = true
         }
 
-        let shouldHideCompletely = hasShownResetButton == false && shouldShow == false
-        resetButton.isHidden = shouldHideCompletely
-
         isResetButtonVisible = shouldShow
 
-        let isVisible = resetButton.alpha > LocalConstant.Alpha.hidden
-        guard shouldShow != isVisible else {
-            resetButton.isUserInteractionEnabled = shouldShow && isUserInteractionEnabled
-            resetButton.isAccessibilityElement = shouldShow && isUserInteractionEnabled
+        let shouldHideCompletely = hasShownResetButton == false && shouldShow == false
+
+        if shouldHideCompletely {
+            resetButton.alpha = LocalConstant.Alpha.hidden
+            removeResetButtonIfNeeded()
+            updateButtonLayout(resetVisible: false)
+            applyInteractivityState()
+            return
+        }
+
+        let isCurrentlyVisible = resetButton.superview != nil && resetButton.alpha > LocalConstant.Alpha.hidden
+        if shouldShow == isCurrentlyVisible {
             applyInteractivityState()
             return
         }
@@ -285,21 +272,28 @@ final class LogsFilterSortControlsView: HoundView {
         let shouldAnimate = animated && window != nil
 
         if shouldShow {
-            resetButton.isHidden = false
-            resetButton.isUserInteractionEnabled = isUserInteractionEnabled
-            resetButton.isAccessibilityElement = isUserInteractionEnabled
+            if shouldAnimate {
+                layoutIfNeeded()
+            }
+
+            addResetButtonIfNeeded()
+            updateButtonLayout(resetVisible: true)
 
             let showAnimations = {
                 self.resetButton.alpha = LocalConstant.Alpha.visible
+                self.layoutIfNeeded()
             }
 
             guard shouldAnimate else {
-                showAnimations()
+                resetButton.alpha = LocalConstant.Alpha.visible
                 applyInteractivityState()
                 return
             }
 
             resetButton.alpha = LocalConstant.Alpha.hidden
+            resetButton.isUserInteractionEnabled = false
+            resetButton.isAccessibilityElement = false
+
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0.0,
@@ -313,22 +307,37 @@ final class LogsFilterSortControlsView: HoundView {
             )
         }
         else {
+            guard resetButton.superview != nil else {
+                resetButton.alpha = LocalConstant.Alpha.hidden
+                resetButton.isUserInteractionEnabled = false
+                resetButton.isAccessibilityElement = false
+                applyInteractivityState()
+                return
+            }
+
             let finalizeHide: () -> Void = { [weak self] in
                 guard let self else { return }
+                self.resetButton.alpha = LocalConstant.Alpha.hidden
                 self.resetButton.isUserInteractionEnabled = false
                 self.resetButton.isAccessibilityElement = false
+                self.removeResetButtonIfNeeded()
             }
 
             let hideAnimations = {
                 self.resetButton.alpha = LocalConstant.Alpha.hidden
+                self.layoutIfNeeded()
             }
 
             guard shouldAnimate else {
+                updateButtonLayout(resetVisible: false)
                 hideAnimations()
                 finalizeHide()
                 applyInteractivityState()
                 return
             }
+
+            layoutIfNeeded()
+            updateButtonLayout(resetVisible: false)
 
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
@@ -358,6 +367,42 @@ final class LogsFilterSortControlsView: HoundView {
         else {
             resetButton.isUserInteractionEnabled = true
             resetButton.isAccessibilityElement = true
+        }
+    }
+
+    private func addResetButtonIfNeeded() {
+        guard resetButton.superview == nil else { return }
+
+        addSubview(resetButton)
+
+        resetButton.snp.makeConstraints { make in
+            make.leading.equalToSuperview()
+            make.centerY.equalToSuperview()
+            make.height.equalToSuperview()
+            make.width.equalTo(resetButton.snp.height)
+        }
+    }
+
+    private func removeResetButtonIfNeeded() {
+        guard resetButton.superview != nil else { return }
+
+        resetButton.alpha = LocalConstant.Alpha.hidden
+        resetButton.removeFromSuperview()
+    }
+
+    private func updateButtonLayout(resetVisible: Bool) {
+        filterButton.snp.remakeConstraints { make in
+            if resetVisible {
+                make.leading.equalTo(resetButton.snp.trailing).offset(LocalConstant.Layout.buttonSpacing)
+            }
+            else {
+                make.leading.equalToSuperview()
+            }
+
+            make.trailing.equalTo(sortButton.snp.leading).offset(-LocalConstant.Layout.buttonSpacing)
+            make.centerY.equalToSuperview()
+            make.height.equalToSuperview()
+            make.width.equalTo(filterButton.snp.height)
         }
     }
 }
