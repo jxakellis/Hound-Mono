@@ -17,6 +17,17 @@ final class StatsDailyBarCell: UICollectionViewCell {
             static let minimumDateLabelHeight = Constant.Visual.Font.secondaryRegularLabel.lineHeight * 2.0
             static let totalLabelSpacing = Constant.Constraint.Spacing.contentTightIntraVert
         }
+
+        enum EmojiLabel {
+            static let baseFont = Constant.Visual.Font.primaryRegularLabel
+            static let minimumScaleRelativeToBasePointSize: CGFloat = 0.4
+            static let heightToFontSizeScale: CGFloat = 0.9
+            static let verticalPadding = Constant.Constraint.Spacing.contentTightIntraVert / 2.0
+
+            static var minimumPointSize: CGFloat {
+                baseFont.pointSize * minimumScaleRelativeToBasePointSize
+            }
+        }
     }
 
     static let reuseIdentifier = "StatsDailyBarCell"
@@ -92,6 +103,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
     private var breakdown: StatsDailyBreakdown?
     private var segmentViews: [HoundView] = []
+    private var segmentLabelPairs: [(label: HoundLabel, container: HoundView)] = []
     private var currentBarFillRatio: CGFloat = 0.0
     private var shouldAnimateNextUpdate = false
 
@@ -112,6 +124,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         breakdown = nil
         segmentViews.forEach { $0.removeFromSuperview() }
         segmentViews = []
+        segmentLabelPairs = []
         updateBarFillHeight(ratio: 0.0, animated: false)
         barFillView.isHidden = true
         totalLabel.text = nil
@@ -165,6 +178,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
         segmentViews.forEach { $0.removeFromSuperview() }
         segmentViews = []
+        segmentLabelPairs = []
 
         let total = breakdown.totalCount
         totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
@@ -196,7 +210,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
                 let emojiLabel = HoundLabel()
                 emojiLabel.textAlignment = .center
-                emojiLabel.font = Constant.Visual.Font.regularButton
+                emojiLabel.font = LocalConstant.EmojiLabel.baseFont
                 emojiLabel.adjustsFontSizeToFitWidth = true
                 emojiLabel.minimumScaleFactor = 0.6
                 emojiLabel.text = segment.logActionType.emoji
@@ -207,6 +221,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
                 }
 
                 segmentViews.append(segmentView)
+                segmentLabelPairs.append((label: emojiLabel, container: segmentView))
                 previousSegment = segmentView
             }
 
@@ -218,6 +233,12 @@ final class StatsDailyBarCell: UICollectionViewCell {
         }
 
         updateMaximum(totalCount: maxVisibleTotal, animated: false)
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        updateSegmentLabelFonts()
     }
 
     func updateMaximum(totalCount: Int, animated: Bool) {
@@ -276,6 +297,34 @@ final class StatsDailyBarCell: UICollectionViewCell {
         }
         else {
             animations()
+        }
+    }
+
+    private func updateSegmentLabelFonts() {
+        guard !segmentLabelPairs.isEmpty else {
+            return
+        }
+
+        let baseFont = LocalConstant.EmojiLabel.baseFont
+        let basePointSize = baseFont.pointSize
+        let minimumPointSize = LocalConstant.EmojiLabel.minimumPointSize
+        let verticalPadding = LocalConstant.EmojiLabel.verticalPadding
+        let heightToFontSizeScale = LocalConstant.EmojiLabel.heightToFontSizeScale
+
+        for pair in segmentLabelPairs {
+            let availableHeight = max(pair.container.bounds.height - verticalPadding * 2.0, 0.0)
+
+            guard availableHeight > 0.0 else {
+                pair.label.font = baseFont.withSize(minimumPointSize)
+                continue
+            }
+
+            let scaledPointSize = availableHeight * heightToFontSizeScale
+            let boundedPointSize = min(basePointSize, min(max(scaledPointSize, minimumPointSize), availableHeight))
+
+            if abs(pair.label.font.pointSize - boundedPointSize) > .ulpOfOne {
+                pair.label.font = baseFont.withSize(boundedPointSize)
+            }
         }
     }
 }
