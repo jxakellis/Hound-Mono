@@ -32,7 +32,7 @@ final class StatsLegendView: HoundView {
     // MARK: - Properties
 
     private let scrollView: HoundScrollView = {
-        let scrollView = HoundScrollView()
+        let scrollView = HoundScrollView(huggingPriority: UILayoutPriority.defaultHigh.rawValue, compressionResistancePriority: UILayoutPriority.defaultHigh.rawValue)
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
         scrollView.showsVerticalScrollIndicator = false
@@ -40,7 +40,7 @@ final class StatsLegendView: HoundView {
     }()
 
     private let stackView: HoundStackView = {
-        let stack = HoundStackView()
+        let stack = HoundStackView(huggingPriority: UILayoutPriority.defaultHigh.rawValue, compressionResistancePriority: UILayoutPriority.defaultHigh.rawValue)
         stack.axis = .horizontal
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
         stack.alignment = .center
@@ -70,10 +70,6 @@ final class StatsLegendView: HoundView {
                 bottom: LocalConstant.Layout.verticalInset,
                 right: LocalConstant.Layout.horizontalInset
             ))
-        }
-
-        scrollView.contentLayoutGuide.snp.makeConstraints { make in
-            make.height.equalTo(scrollView.frameLayoutGuide)
         }
 
         snp.makeConstraints { make in
