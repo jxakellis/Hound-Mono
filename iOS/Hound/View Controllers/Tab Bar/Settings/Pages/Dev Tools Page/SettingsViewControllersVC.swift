@@ -12,6 +12,11 @@ import UIKit
 final class SettingsViewControllersVC: HoundScrollViewController {
     private enum LocalConstant {
         static let descriptionText = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states"
+        static let dismissAfterHeaderText = "Dismiss After"
+        static let dismissAfterPlaceholderText = "Seconds"
+        static let defaultDismissAfterSeconds: TimeInterval = 5.0
+        static let minimumDismissAfterSeconds: TimeInterval = 0.0
+        static let inactiveControlAlpha: CGFloat = 0.6
     }
 
     private struct ViewControllerEntry {
@@ -29,6 +34,33 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         return view
     }()
 
+    private let dismissAfterHeaderLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.font = Constant.Visual.Font.secondaryHeaderLabel
+        label.text = LocalConstant.dismissAfterHeaderText
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return label
+    }()
+
+    private lazy var dismissAfterSwitch: HoundSwitch = {
+        let uiSwitch = HoundSwitch(huggingPriority: 260, compressionResistancePriority: 260)
+        uiSwitch.isOn = false
+        uiSwitch.addTarget(self, action: #selector(didToggleDismissAfterSwitch(_:)), for: .valueChanged)
+        return uiSwitch
+    }()
+
+    private lazy var dismissAfterSecondsTextField: HoundTextField = {
+        let textField = HoundTextField()
+        textField.shouldInsetText = true
+        textField.backgroundColor = UIColor.systemBackground
+        textField.applyStyle(.borderThinGray)
+        textField.keyboardType = .decimalPad
+        textField.placeholder = LocalConstant.dismissAfterPlaceholderText
+        textField.delegate = self
+        textField.addTarget(self, action: #selector(didEndEditingDismissAfterSecondsTextField(_:)), for: .editingDidEnd)
+        return textField
+    }()
+
     private lazy var buttonStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
@@ -37,6 +69,17 @@ final class SettingsViewControllersVC: HoundScrollViewController {
     }()
 
     // MARK: - Properties
+
+    private let dismissAfterNumberFormatter: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 2
+        return formatter
+    }()
+
+    private var dismissAfterSeconds: TimeInterval = LocalConstant.defaultDismissAfterSeconds
+    private var dismissAfterWorkItem: DispatchWorkItem?
 
     private lazy var entries: [ViewControllerEntry] = {
         let entries: [ViewControllerEntry] = [
@@ -77,6 +120,8 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
         configureButtons()
+        updateDismissAfterSecondsTextFieldText()
+        refreshDismissAfterControls()
     }
 
     // MARK: - Functions
@@ -88,9 +133,9 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             button.setTitle(entry.title, for: .normal)
             button.titleLabel?.font = Constant.Visual.Font.regularButton
             button.applyStyle(.buttonDefault)
-            button.addAction(UIAction { _ in
-                let viewController = entry.build()
-                PresentationManager.enqueueViewController(viewController)
+            button.addAction(UIAction { [weak self] _ in
+                guard let self else { return }
+                self.present(entry: entry)
             }, for: .touchUpInside)
 
             buttonStack.addArrangedSubview(button)
@@ -104,6 +149,57 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         }
     }
 
+    private func present(entry: ViewControllerEntry) {
+        view.endEditing(true)
+
+        let viewController = entry.build()
+        PresentationManager.enqueueViewController(viewController)
+        handleDismissAfterIfNeeded(for: viewController)
+    }
+
+    private func handleDismissAfterIfNeeded(for viewController: UIViewController) {
+        guard dismissAfterSwitch.isOn else { return }
+
+        dismissAfterWorkItem?.cancel()
+
+        let delay = max(dismissAfterSeconds, LocalConstant.minimumDismissAfterSeconds)
+        let workItem = DispatchWorkItem { [weak self, weak viewController] in
+            guard let viewController else { return }
+            self?.dismissAfterWorkItem = nil
+            viewController.dismiss(animated: true)
+        }
+
+        dismissAfterWorkItem = workItem
+
+        if delay == 0.0 {
+            DispatchQueue.main.async(execute: workItem)
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
+    }
+
+    private func refreshDismissAfterControls() {
+        let alpha = dismissAfterSwitch.isOn ? 1.0 : LocalConstant.inactiveControlAlpha
+        dismissAfterSecondsTextField.alpha = alpha
+        dismissAfterSecondsTextField.isUserInteractionEnabled = true
+    }
+
+    private func updateDismissAfterSecondsTextFieldText() {
+        let number = NSNumber(value: dismissAfterSeconds)
+        let formatted = dismissAfterNumberFormatter.string(from: number) ?? String(dismissAfterSeconds)
+        dismissAfterSecondsTextField.text = formatted
+    }
+
+    private func normalizedDismissAfterSeconds(from text: String?) -> TimeInterval? {
+        guard let text else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty == false else { return nil }
+        guard let value = TimeInterval(trimmed) else { return nil }
+        guard value >= LocalConstant.minimumDismissAfterSeconds else { return nil }
+        return value
+    }
+
     // MARK: - Setup Elements
 
     override func setupGeneratedViews() {
@@ -113,15 +209,49 @@ final class SettingsViewControllersVC: HoundScrollViewController {
 
     override func addSubViews() {
         super.addSubViews()
+
         containerView.addSubview(pageHeaderView)
+
+        containerView.addSubview(dismissAfterHeaderLabel)
+        containerView.addSubview(dismissAfterSwitch)
+        containerView.addSubview(dismissAfterSecondsTextField)
+
         containerView.addSubview(buttonStack)
     }
 
     override func setupConstraints() {
         super.setupConstraints()
 
-        pageHeaderView.snp.makeConstraints { make in
+        dismissAfterHeaderLabel.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
+            make.leading.equalTo(containerView.snp.leading)
+                .offset(Constant.Constraint.Spacing.absoluteHoriInset)
+        }
+
+        dismissAfterSwitch.snp.makeConstraints { make in
+            make.centerY.equalTo(dismissAfterHeaderLabel.snp.centerY)
+            make.leading.equalTo(dismissAfterHeaderLabel.snp.trailing)
+                .offset(Constant.Constraint.Spacing.contentIntraHori)
+            make.trailing.equalTo(containerView.snp.trailing)
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
+        }
+
+        dismissAfterSecondsTextField.snp.makeConstraints { make in
+            make.top.equalTo(dismissAfterHeaderLabel.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.leading.equalTo(containerView.snp.leading)
+                .offset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.trailing.equalTo(containerView.snp.trailing)
+                .inset(Constant.Constraint.Spacing.absoluteHoriInset)
+            make.height.equalTo(view.snp.width)
+                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
+                .priority(.high)
+            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+        }
+
+        pageHeaderView.snp.makeConstraints { make in
+            make.top.equalTo(dismissAfterSecondsTextField.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
         }
 
@@ -133,6 +263,45 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             make.bottom.equalTo(containerView.snp.bottom)
                 .inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
+    }
+
+    @objc private func didToggleDismissAfterSwitch(_ sender: UISwitch) {
+        if sender.isOn == false {
+            dismissAfterWorkItem?.cancel()
+            dismissAfterWorkItem = nil
+        }
+        refreshDismissAfterControls()
+    }
+
+    @objc private func didEndEditingDismissAfterSecondsTextField(_ sender: UITextField) {
+        guard sender === dismissAfterSecondsTextField else { return }
+
+        let updatedSeconds = normalizedDismissAfterSeconds(from: sender.text) ?? LocalConstant.defaultDismissAfterSeconds
+        dismissAfterSeconds = updatedSeconds
+        updateDismissAfterSecondsTextFieldText()
+    }
+
+    deinit {
+        dismissAfterWorkItem?.cancel()
+    }
+}
+
+extension SettingsViewControllersVC: UITextFieldDelegate {
+    func textField(
+        _ textField: UITextField,
+        shouldChangeCharactersIn range: NSRange,
+        replacementString string: String
+    ) -> Bool {
+        guard textField === dismissAfterSecondsTextField else { return true }
+
+        guard string.isEmpty == false else { return true }
+
+        let allowedCharacters = CharacterSet(charactersIn: "0123456789.")
+        guard string.rangeOfCharacter(from: allowedCharacters.inverted) == nil else { return false }
+
+        let currentText = textField.text ?? ""
+        let prospectiveText = (currentText as NSString).replacingCharacters(in: range, with: string)
+        return prospectiveText.components(separatedBy: ".").count <= 2
     }
 }
 

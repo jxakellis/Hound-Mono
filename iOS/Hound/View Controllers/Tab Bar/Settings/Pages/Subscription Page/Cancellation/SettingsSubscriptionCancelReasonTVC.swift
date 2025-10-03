@@ -107,7 +107,7 @@ final class SettingsSubscriptionCancelReasonTVC: HoundTableViewCell {
 
         // cancellationReasonLabel
         cancellationReasonLabel.snp.makeConstraints { make in
-            make.verticalEdges.equalTo(containerView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset)
+            make.verticalEdges.equalTo(containerView.snp.verticalEdges).inset(Constant.Constraint.Spacing.absoluteVertInset * 1.5)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
         }
 
