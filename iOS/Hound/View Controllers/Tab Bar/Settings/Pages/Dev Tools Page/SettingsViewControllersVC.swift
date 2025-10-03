@@ -13,14 +13,14 @@ final class SettingsViewControllersVC: HoundScrollViewController {
     private enum LocalConstant {
         static let descriptionText = "Do NOT use Hound's Development Tools unless you are debugging Hound. These actions overwrite local data and can create unstable states"
     }
-    
+
     private struct ViewControllerEntry {
         let title: String
         let build: () -> UIViewController
     }
-    
+
     // MARK: - Elements
-    
+
     private let pageHeaderView: HoundViewPageHeaderView = {
         let view = HoundViewPageHeaderView()
         view.pageHeaderLabel.text = "View Controllers"
@@ -28,16 +28,16 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         view.pageDescriptionLabel.text = LocalConstant.descriptionText
         return view
     }()
-    
+
     private lazy var buttonStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
         stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
         return stack
     }()
-    
+
     // MARK: - Properties
-    
+
     private lazy var entries: [ViewControllerEntry] = {
         let entries: [ViewControllerEntry] = [
             .init(title: String(describing: AppVersionOutdatedVC.self), build: { AppVersionOutdatedVC() }),
@@ -60,27 +60,27 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         ]
         return entries.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }()
-    
+
     // MARK: - Main
-    
+
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
         modalPresentationStyle = .pageSheet
     }
-    
+
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     required init?(coder _: NSCoder) {
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
-    
+
     override func viewDidLoad() {
         super.viewDidLoad()
         eligibleForGlobalPresenter = true
         configureButtons()
     }
-    
+
     // MARK: - Functions
-    
+
     private func configureButtons() {
         for entry in entries {
             let button = HoundButton()
@@ -92,9 +92,9 @@ final class SettingsViewControllersVC: HoundScrollViewController {
                 let viewController = entry.build()
                 PresentationManager.enqueueViewController(viewController)
             }, for: .touchUpInside)
-            
+
             buttonStack.addArrangedSubview(button)
-            
+
             button.snp.makeConstraints { make in
                 make.height.equalTo(view.snp.width)
                     .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
@@ -103,28 +103,28 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             }
         }
     }
-    
+
     // MARK: - Setup Elements
-    
+
     override func setupGeneratedViews() {
         view.backgroundColor = UIColor.systemBackground
         super.setupGeneratedViews()
     }
-    
+
     override func addSubViews() {
         super.addSubViews()
         containerView.addSubview(pageHeaderView)
         containerView.addSubview(buttonStack)
     }
-    
+
     override func setupConstraints() {
         super.setupConstraints()
-        
+
         pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
         }
-        
+
         buttonStack.snp.makeConstraints { make in
             make.top.equalTo(pageHeaderView.snp.bottom)
                 .offset(Constant.Constraint.Spacing.contentTallIntraVert)

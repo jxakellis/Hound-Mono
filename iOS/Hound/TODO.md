@@ -52,13 +52,13 @@ BUG FIXES
 
 - dev page to open "independent" vcs
 
-## WIP
+- hex colors for all log types
 
 - log filter / sort independent component
     - make sure works for regular logs
     - switch between chrono/week/month and it should clear date range
     - make sure works for analytics
-
+    
 - stats page
     - day by day bar graph
         - for this given day, have a vertical bar
@@ -73,10 +73,9 @@ BUG FIXES
         - have the filter button on both logs and analytics page, then apply those filters to the analytics
         - have defined colors for every log type
 
+## WIP
+
 - lock screen widget
-
-
-
 
 ## QUEUE
 
