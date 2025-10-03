@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-// TODO TEST legend still reserves height even when no items
+// TODO STATS TEST legend still reserves height even when no items
 final class StatsLegendView: HoundView {
     // MARK: - Entry
 

@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-// TODO TEST make sure using short hand for all day/week text
+// TODO STATS TEST make sure using short hand for all day/week text
 
 final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - View Model

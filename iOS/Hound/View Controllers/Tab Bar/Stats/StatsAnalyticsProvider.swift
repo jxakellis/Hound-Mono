@@ -14,7 +14,7 @@ enum StatsConstant {
     }
 }
 
-// TODO TEST that logs from future dates are included and shown
+// TODO STATS TEST that logs from future dates are included and shown
 
 // MARK: - StatsDailyBreakdown
 

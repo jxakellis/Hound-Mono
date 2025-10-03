@@ -43,7 +43,7 @@ INTERNAL FEATURES
 
 
 BUG FIXES
-
+- 
 
 ## TEST
 
@@ -71,6 +71,8 @@ BUG FIXES
         - have defined colors for every log type
 
 - lock screen widget
+
+- dev page to open "independent" vcs
 
 
 ## QUEUE
