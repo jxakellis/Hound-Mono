@@ -128,16 +128,23 @@ final class TouchIndicatorWindow: UIWindow {
 
 // MARK: - TouchIndicatorContainerView
 
-private final class TouchIndicatorContainerView: UIView {
+private final class TouchIndicatorContainerView: HoundView {
     override init(frame: CGRect) {
         super.init(frame: frame)
-        isUserInteractionEnabled = false
-        backgroundColor = UIColor.clear
-        isOpaque = false
+        applyDefaultConfiguration()
     }
 
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
+    override init() {
+        super.init()
+        applyDefaultConfiguration()
+    }
+
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    }
+
+    private func applyDefaultConfiguration() {
         isUserInteractionEnabled = false
         backgroundColor = UIColor.clear
         isOpaque = false
@@ -150,8 +157,8 @@ private final class TouchIndicatorContainerView: UIView {
 
 // MARK: - TouchIndicatorView
 
-private final class TouchIndicatorView: UIView {
-    private let ringView = UIView()
+private final class TouchIndicatorView: HoundView {
+    private let ringView = HoundView()
 
     private var animator: UIViewPropertyAnimator?
 

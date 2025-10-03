@@ -44,8 +44,8 @@ final class HoundTableViewCellSelectionAnimator {
     }
 
     private weak var displayView: UIView?
-    private let overlayView: UIView = {
-        let view = UIView()
+    private let overlayView: HoundView = {
+        let view = HoundView()
         view.isUserInteractionEnabled = false
         return view
     }()

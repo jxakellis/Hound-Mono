@@ -935,9 +935,8 @@ final class LogsVC: HoundViewController,
         return stack
     }()
 
-    private let topControlsSpacerView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
+    private let topControlsSpacerView: HoundView = {
+        let view = HoundView()
         view.setContentHuggingPriority(.defaultLow, for: .horizontal)
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return view

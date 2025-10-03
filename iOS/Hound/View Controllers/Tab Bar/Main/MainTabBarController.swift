@@ -108,7 +108,7 @@ class MainTabBarController: HoundTabBarController,
     private let dogsViewController = DogsVC()
     private let settingsPagesTableViewController = SettingsPagesTableVC(style: .grouped)
 
-    var tabBarUpperLineView: UIView?
+    var tabBarUpperLineView: HoundView?
 
     /// Returns true if this controller is currently in the view hierarchy
     static var isInViewHierarchy: Bool {
@@ -335,7 +335,7 @@ class MainTabBarController: HoundTabBarController,
             width: tabView.frame.width - (inset * 2),
             height: 2.0
         )
-        let line = UIView(frame: lineFrame)
+        let line = HoundView(frame: lineFrame)
         line.backgroundColor = UIColor.systemBlue
         tabBar.addSubview(line)
         tabBarUpperLineView = line

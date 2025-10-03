@@ -24,7 +24,7 @@ private final class LogLikeSpacerCVC: UICollectionViewCell {
         isUserInteractionEnabled = false
         contentView.alpha = 0
 
-        let spacerView = UIView()
+        let spacerView = HoundView()
         spacerView.isUserInteractionEnabled = false
         spacerView.alpha = 0
         contentView.addSubview(spacerView)

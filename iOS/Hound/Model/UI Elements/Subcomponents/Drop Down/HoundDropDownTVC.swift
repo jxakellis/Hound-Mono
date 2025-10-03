@@ -38,8 +38,8 @@ class HoundDropDownTVC: HoundTableViewCell {
         return label
     }()
 
-    private let separatorView: UIView = {
-        let view = UIView()
+    private let separatorView: HoundView = {
+        let view = HoundView()
         view.isHidden = true
         return view
     }()

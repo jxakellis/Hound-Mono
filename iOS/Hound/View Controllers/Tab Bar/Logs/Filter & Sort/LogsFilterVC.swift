@@ -143,9 +143,8 @@ class LogsFilterVC: HoundScrollViewController,
         return uiSwitch
     }()
 
-    private let onlyShowMyLikesSpacerView: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
+    private let onlyShowMyLikesSpacerView: HoundView = {
+        let view = HoundView()
         view.setContentHuggingPriority(.defaultLow, for: .horizontal)
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return view

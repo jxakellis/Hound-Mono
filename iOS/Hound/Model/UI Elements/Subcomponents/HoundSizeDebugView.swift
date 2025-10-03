@@ -13,7 +13,7 @@ final class HoundSizeDebugView: UIView {
 
     private weak var targetView: UIView?
     private weak var targetVC: UIViewController?
-    private let label = UILabel()
+    private let label = HoundLabel()
     private var cleanupTimer: Timer?
 
     /// If true, all overlays are permanently disabled and will never reappear.
