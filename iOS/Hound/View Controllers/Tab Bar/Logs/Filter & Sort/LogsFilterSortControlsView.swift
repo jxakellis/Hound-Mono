@@ -58,6 +58,24 @@ final class LogsFilterSortControlsView: HoundView {
 
     private var isResetButtonVisible: Bool = false
 
+    // MARK: - Main
+
+    override init(huggingPriority: Float = UILayoutPriority.required.rawValue,
+                  compressionResistancePriority: Float = UILayoutPriority.required.rawValue) {
+        super.init(huggingPriority: huggingPriority,
+                   compressionResistancePriority: compressionResistancePriority)
+    }
+
+    override init() {
+        super.init(huggingPriority: UILayoutPriority.required.rawValue,
+                   compressionResistancePriority: UILayoutPriority.required.rawValue)
+    }
+
+    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    required init?(coder _: NSCoder) {
+        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
+    }
+
     // MARK: - Elements
 
     private lazy var resetButton: HoundButton = {
@@ -102,11 +120,6 @@ final class LogsFilterSortControlsView: HoundView {
     // MARK: - Setup Elements
 
     override func setupGeneratedViews() {
-        setContentHuggingPriority(.required, for: .horizontal)
-        setContentHuggingPriority(.required, for: .vertical)
-        setContentCompressionResistancePriority(.required, for: .horizontal)
-        setContentCompressionResistancePriority(.required, for: .vertical)
-
         super.setupGeneratedViews()
 
         applyInteractivityState()

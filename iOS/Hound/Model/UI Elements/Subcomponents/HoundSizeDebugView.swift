@@ -23,7 +23,7 @@ final class HoundSizeDebugView: UIView {
 
     private static let overlays = NSHashTable<HoundSizeDebugView>.weakObjects()
     private static var highlightsVisible = false
-    private static var highlightBoxes: [UIView] = []
+    private static var highlightBoxes: [HoundView] = []
 
     // MARK: - Main
 
@@ -105,9 +105,10 @@ final class HoundSizeDebugView: UIView {
             else { continue }
 
             let boxFrame = tgt.convert(tgt.bounds, to: container)
-            let box = UIView(frame: boxFrame)
-            box.layer.borderWidth = HoundBorderStyle.borderRed.borderWidth
-            box.layer.borderColor = HoundBorderStyle.borderRed.borderColor.cgColor
+            let box = HoundView(frame: boxFrame)
+            box.borderWidth = HoundBorderStyle.borderRed.borderWidth
+            box.borderColor = HoundBorderStyle.borderRed.borderColor
+            box.roundedCorners = .noCorners
             box.layer.zPosition = CGFloat(Float.greatestFiniteMagnitude)
             box.isUserInteractionEnabled = false
             container.addSubview(box)

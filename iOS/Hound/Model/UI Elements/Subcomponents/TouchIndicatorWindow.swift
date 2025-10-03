@@ -162,18 +162,21 @@ private final class TouchIndicatorView: HoundView {
 
     private var animator: UIViewPropertyAnimator?
 
+    var shouldMaskRoundedCorners: Bool { false }
+
     init(configuration: TouchIndicatorWindow.Configuration) {
         let size = CGSize(width: configuration.indicatorDiameter, height: configuration.indicatorDiameter)
         super.init(frame: CGRect(origin: .zero, size: size))
         isUserInteractionEnabled = false
         backgroundColor = UIColor.clear
-        layer.cornerRadius = configuration.indicatorDiameter / 2
-        layer.borderWidth = 0
-        layer.borderColor = UIColor.clear.cgColor
-        layer.shadowColor = configuration.indicatorBorderColor.withAlphaComponent(LocalConstant.indicatorShadowColorAlpha).cgColor
-        layer.shadowOpacity = LocalConstant.indicatorShadowOpacity
-        layer.shadowRadius = LocalConstant.indicatorShadowRadius
-        layer.shadowOffset = LocalConstant.indicatorShadowOffset
+        staticCornerRadius = nil
+        roundedCorners = .all
+        borderWidth = 0
+        borderColor = UIColor.clear
+        shadowColor = configuration.indicatorBorderColor.withAlphaComponent(LocalConstant.indicatorShadowColorAlpha)
+        shadowOpacity = LocalConstant.indicatorShadowOpacity
+        shadowRadius = LocalConstant.indicatorShadowRadius
+        shadowOffset = LocalConstant.indicatorShadowOffset
         clipsToBounds = false
 
         setupRingView(configuration: configuration)
@@ -192,7 +195,7 @@ private final class TouchIndicatorView: HoundView {
         animator?.stopAnimation(true)
 
         alpha = 1
-        layer.shadowOpacity = LocalConstant.indicatorShadowOpacity
+        shadowOpacity = LocalConstant.indicatorShadowOpacity
         ringView.alpha = LocalConstant.ringInitialAlpha
         ringView.transform = .identity
 
@@ -200,7 +203,7 @@ private final class TouchIndicatorView: HoundView {
                                               dampingRatio: LocalConstant.indicatorAnimationDampingRatio) {
             self.alpha = 0
             self.transform = CGAffineTransform(scaleX: finalScale, y: finalScale)
-            self.layer.shadowOpacity = 0
+            self.shadowOpacity = 0
             self.ringView.alpha = LocalConstant.ringFinalAlpha
         }
         animator.addCompletion { [weak self] _ in
@@ -213,16 +216,15 @@ private final class TouchIndicatorView: HoundView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        layer.cornerRadius = bounds.width / 2
         layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: bounds.width / 2).cgPath
-        ringView.layer.cornerRadius = ringView.bounds.width / 2
     }
 
     private func setupRingView(configuration: TouchIndicatorWindow.Configuration) {
         ringView.backgroundColor = configuration.indicatorFillColor
-        ringView.layer.cornerRadius = configuration.indicatorDiameter / 2
-        ringView.layer.borderWidth = configuration.indicatorBorderWidth
-        ringView.layer.borderColor = configuration.indicatorBorderColor.cgColor
+        ringView.staticCornerRadius = nil
+        ringView.roundedCorners = .all
+        ringView.borderWidth = Double(configuration.indicatorBorderWidth)
+        ringView.borderColor = configuration.indicatorBorderColor
         ringView.clipsToBounds = true
 
         addSubview(ringView)

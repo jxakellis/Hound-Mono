@@ -27,8 +27,8 @@ final class HoundIntroductionView: HoundView {
     let whiteBackgroundView: HoundView = {
         let view = HoundView(huggingPriority: 290, compressionResistancePriority: 290)
         view.backgroundColor = UIColor.systemBackground
-        view.layer.cornerRadius = Constant.Visual.Layer.imageCoveringViewCornerRadius
-        view.layer.cornerCurve = .continuous
+        view.staticCornerRadius = Constant.Visual.Layer.imageCoveringViewCornerRadius
+        view.roundedCorners = .all
         return view
     }()
 

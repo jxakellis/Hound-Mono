@@ -67,10 +67,6 @@ final class HoundTableViewCellSelectionAnimator {
         overlayView.backgroundColor = configuration.highlightColor
         overlayView.translatesAutoresizingMaskIntoConstraints = false
 
-        if configuration.usesContinuousCorners {
-            overlayView.layer.cornerCurve = .continuous
-        }
-
         displayView.insertSubview(overlayView, at: 0)
         overlayView.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(configuration.overlayInsets)
@@ -98,8 +94,9 @@ final class HoundTableViewCellSelectionAnimator {
         guard let displayView else { return }
 
         let targetCornerRadius = configuration.cornerRadius ?? displayView.layer.cornerRadius
-        overlayView.layer.cornerRadius = targetCornerRadius
-        overlayView.layer.masksToBounds = true
+        overlayView.staticCornerRadius = targetCornerRadius
+        overlayView.roundedCorners = targetCornerRadius > 0 ? .all : .noCorners
+        overlayView.layer.cornerCurve = configuration.usesContinuousCorners ? .continuous : .circular
     }
 
     func setHighlighted(_ highlighted: Bool, animated: Bool) {

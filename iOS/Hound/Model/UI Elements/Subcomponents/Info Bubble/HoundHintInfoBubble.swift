@@ -68,6 +68,8 @@ final class HoundHintBubble: HoundView {
     private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
                                                    height: Constant.Visual.Layer.defaultCornerRadius * 2) }
 
+    var shouldMaskRoundedCorners: Bool { false }
+
     /// Positions the arrow view relative to the bubble for the provided direction.
     /// The arrow slightly overlaps the bubble by the border width so that there
     /// is no visible gap between the two layers.
@@ -106,8 +108,8 @@ final class HoundHintBubble: HoundView {
         backgroundColor = style.backgroundColor
         borderWidth = HoundBorderStyle.borderLabel.borderWidth
         borderColor = style.borderColor
-        layer.cornerRadius = Constant.Visual.Layer.defaultCornerRadius
-        layer.cornerCurve = .continuous
+        staticCornerRadius = Constant.Visual.Layer.defaultCornerRadius
+        roundedCorners = .all
         clipsToBounds = false
         textLabel.text = text
         textLabel.textColor = style.textColor
