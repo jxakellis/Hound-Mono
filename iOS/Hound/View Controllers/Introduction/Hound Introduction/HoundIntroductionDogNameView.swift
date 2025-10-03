@@ -68,7 +68,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         return button
     }()
 
-    private var mainStack: UIStackView!
+    private var mainStack: HoundStackView!
 
     // MARK: - Properties
 
@@ -129,7 +129,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         super.addSubViews()
         addSubview(introductionView)
 
-        mainStack = UIStackView(arrangedSubviews: [dogNameTextField, continueButton])
+        mainStack = HoundStackView(arrangedSubviews: [dogNameTextField, continueButton])
         mainStack.axis = .vertical
         mainStack.spacing = Constant.Constraint.Spacing.contentSectionVert
 

@@ -40,7 +40,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
     }()
 
     /// Stack view containing both buttons
-    private var buttonStack: UIStackView!
+    private var buttonStack: HoundStackView!
 
     // MARK: - Properties
 
@@ -132,7 +132,7 @@ final class FamilyUpgradeIntroductionVC: HoundViewController {
         super.addSubViews()
         view.addSubview(introductionView)
 
-        buttonStack = UIStackView(arrangedSubviews: [upgradeButton, maybeLaterButton])
+        buttonStack = HoundStackView(arrangedSubviews: [upgradeButton, maybeLaterButton])
         buttonStack.axis = .vertical
         buttonStack.spacing = Constant.Constraint.Spacing.contentSectionVert
 

@@ -128,7 +128,6 @@ final class LogsTimelineSelectorView: HoundView {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.emphasizedPrimaryRegularLabel
         label.textAlignment = .center
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         label.numberOfLines = 1
         label.textColor = LocalConstant.Style.headerTitleColor
         label.isUserInteractionEnabled = true

@@ -57,12 +57,17 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
     private lazy var fiveStarButton: HoundButton = makeStarButton()
 
     /// Stack view containing all star rating buttons
-    private lazy var starsStackView: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [oneStarButton, twoStarButton, threeStarButton, fourStarButton, fiveStarButton])
+    private lazy var starsStackView: HoundStackView = {
+        let stackView = HoundStackView(arrangedSubviews: [
+            oneStarButton,
+            twoStarButton,
+            threeStarButton,
+            fourStarButton,
+            fiveStarButton
+        ])
         stackView.axis = .horizontal
         stackView.alignment = .center
         stackView.distribution = .equalSpacing
-        stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
 

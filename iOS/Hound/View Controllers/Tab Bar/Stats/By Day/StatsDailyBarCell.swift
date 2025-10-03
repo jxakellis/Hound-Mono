@@ -76,15 +76,16 @@ final class StatsDailyBarCell: UICollectionViewCell {
     }()
 
     private let dateLabel: HoundLabel = {
-        let label = HoundLabel()
+        let label = HoundLabel(
+            huggingPriority: UILayoutPriority.defaultHigh.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label
         label.numberOfLines = 2
         label.minimumScaleFactor = 0.75
         label.adjustsFontSizeToFitWidth = true
-        label.setContentCompressionResistancePriority(.required, for: .vertical)
-        label.setContentHuggingPriority(.defaultHigh, for: .vertical)
         return label
     }()
 

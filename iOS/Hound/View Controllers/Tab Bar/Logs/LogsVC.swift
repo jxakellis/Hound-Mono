@@ -914,33 +914,30 @@ final class LogsVC: HoundViewController,
     }()
 
     private let leftControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        stack.setContentHuggingPriority(.required, for: .horizontal)
-        stack.setContentCompressionResistancePriority(.required, for: .horizontal)
         return stack
     }()
 
     private let rightControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
-        stack.setContentHuggingPriority(.required, for: .horizontal)
-        stack.setContentCompressionResistancePriority(.required, for: .horizontal)
         return stack
     }()
 
-    private let topControlsSpacerView: HoundView = {
-        let view = HoundView()
-        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        return view
-    }()
+    private let topControlsSpacerView = HoundView()
 
     private lazy var displayModeButton: HoundButton = {
         let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
@@ -989,7 +986,10 @@ final class LogsVC: HoundViewController,
     private var sortConfiguration: LogsSortConfiguration = .default
 
     private lazy var filterSortControlsView: LogsFilterSortControlsView = {
-        let view = LogsFilterSortControlsView()
+        let view = LogsFilterSortControlsView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
         view.delegate = self
         view.updateConfigurations(
             filterConfiguration: filterConfiguration,

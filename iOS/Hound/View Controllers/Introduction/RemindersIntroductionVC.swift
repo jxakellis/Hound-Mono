@@ -49,7 +49,7 @@ final class RemindersIntroductionVC: HoundViewController {
     }()
 
     /// Stack view containing the two buttons
-    private var buttonStack: UIStackView!
+    private var buttonStack: HoundStackView!
 
     // MARK: - Properties
 
@@ -195,7 +195,7 @@ final class RemindersIntroductionVC: HoundViewController {
         super.addSubViews()
         view.addSubview(introductionView)
 
-        buttonStack = UIStackView(arrangedSubviews: [setUpRemindersButton, maybeLaterButton])
+        buttonStack = HoundStackView(arrangedSubviews: [setUpRemindersButton, maybeLaterButton])
         buttonStack.axis = .vertical
         buttonStack.spacing = Constant.Constraint.Spacing.contentSectionVert
 

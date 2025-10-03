@@ -48,7 +48,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         return button
     }()
 
-    private var mainStack: UIStackView!
+    private var mainStack: HoundStackView!
 
     // MARK: - Properties
 
@@ -96,7 +96,7 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
         super.addSubViews()
         addSubview(introductionView)
 
-        mainStack = UIStackView(arrangedSubviews: [dogIconButton, finishButton])
+        mainStack = HoundStackView(arrangedSubviews: [dogIconButton, finishButton])
         mainStack.axis = .vertical
         mainStack.spacing = Constant.Constraint.Spacing.contentSectionVert
         mainStack.alignment = .center

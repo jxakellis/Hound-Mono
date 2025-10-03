@@ -8,10 +8,27 @@
 
 import UIKit
 
-final class HoundProgressView: UIProgressView, HoundUIProtocol {
+final class HoundProgressView: UIProgressView, HoundUIProtocol, HoundDynamicCorners {
     // MARK: - HoundUIProtocol
 
     var properties: JSONRequestBody = [:]
+
+    // MARK: - HoundDynamicCorners
+
+    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
+    var roundedCorners: HoundCornerRounding? {
+        didSet {
+            updateCornerRounding()
+        }
+    }
+
+    // MARK: - Override Properties
+
+    override var bounds: CGRect {
+        didSet {
+            updateCornerRounding()
+        }
+    }
 
     // MARK: - Main
 
@@ -47,6 +64,7 @@ final class HoundProgressView: UIProgressView, HoundUIProtocol {
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
+        updateCornerRounding()
     }
 
     // MARK: - Override Functions
@@ -56,5 +74,7 @@ final class HoundProgressView: UIProgressView, HoundUIProtocol {
         translatesAutoresizingMaskIntoConstraints = false
 
         HoundSizeDebugView.install(on: self)
+
+        updateCornerRounding()
     }
 }

@@ -176,13 +176,12 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         return button
     }()
 
-    private lazy var redeemRestoreButtonStack: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [redeemButton, restoreButton])
+    private lazy var redeemRestoreButtonStack: HoundStackView = {
+        let stackView = HoundStackView(arrangedSubviews: [redeemButton, restoreButton])
         stackView.axis = .horizontal
         stackView.alignment = .fill
         stackView.distribution = .fillEqually
         stackView.spacing = Constant.Constraint.Spacing.contentIntraHori
-        stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
 

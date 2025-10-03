@@ -44,8 +44,8 @@ final class StatsHourlyBinCell: HoundTableViewCell {
         let view = HoundProgressView()
         view.progressTintColor = UIColor.systemBlue
         view.trackTintColor = UIColor.systemGray5
-        view.layer.cornerRadius = LocalConstant.Layout.progressHeight / 2.0
-        view.clipsToBounds = true
+        view.staticCornerRadius = LocalConstant.Layout.progressHeight / 2.0
+        view.roundedCorners = .all
         return view
     }()
 

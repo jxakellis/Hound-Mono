@@ -58,7 +58,7 @@ final class StatsManagerView: HoundView,
         return stack
     }()
 
-    private let headerContainer = UIView()
+    private let headerContainer = HoundView()
 
     private let headerStack: HoundStackView = {
         let stack = HoundStackView()
@@ -101,20 +101,18 @@ final class StatsManagerView: HoundView,
         return label
     }()
 
-    private let rangeDescriptionLabel: UILabel = {
-        let label = UILabel()
+    private let rangeDescriptionLabel: HoundLabel = {
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.tertiaryRegularLabel
         label.textColor = UIColor.secondaryLabel
         label.numberOfLines = 0
         return label
     }()
 
-    private let legendView: StatsLegendView = {
-        let view = StatsLegendView()
-        view.setContentCompressionResistancePriority(.required, for: .vertical)
-        view.setContentHuggingPriority(.required, for: .vertical)
-        return view
-    }()
+    private let legendView = StatsLegendView(
+        huggingPriority: UILayoutPriority.required.rawValue,
+        compressionResistancePriority: UILayoutPriority.required.rawValue
+    )
     private let aggregatedCountsView = StatsDailyCountsView()
 
     // MARK: - Overrides

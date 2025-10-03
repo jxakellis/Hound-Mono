@@ -45,13 +45,12 @@ final class SettingsSubscriptionTierTVC: HoundTableViewCell {
         return label
     }()
 
-    private lazy var priceStack: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [totalPriceLabel, monthlyPriceLabel])
+    private lazy var priceStack: HoundStackView = {
+        let stackView = HoundStackView(arrangedSubviews: [totalPriceLabel, monthlyPriceLabel])
         stackView.axis = .vertical
         stackView.alignment = .leading
         stackView.distribution = .fillProportionally
         stackView.spacing = Constant.Constraint.Spacing.contentIntraVert
-        stackView.translatesAutoresizingMaskIntoConstraints = false
         return stackView
     }()
 
