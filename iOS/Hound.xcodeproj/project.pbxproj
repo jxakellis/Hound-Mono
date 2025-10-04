@@ -42,6 +42,7 @@
 		A212C3152E6361430004557A /* HoundButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A212C3142E63613F0004557A /* HoundButtonStyle.swift */; };
 		A212C3172E6366600004557A /* HoundFetchingAlertController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */; };
 		A213FF4F2B68D70600AB43C3 /* SettingsSubscriptionCancelSuggestionsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A213FF4E2B68D70600AB43C3 /* SettingsSubscriptionCancelSuggestionsVC.swift */; };
+		A21710FC2E909C8400916983 /* LogsFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A21710FB2E909C8300916983 /* LogsFilterTests.swift */; };
 		A2173DAA2B07E64D0000C08A /* TimeQuickSelect.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2173DA92B07E64D0000C08A /* TimeQuickSelect.swift */; };
 		A2173DAE2B095CE90000C08A /* LogTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2173DAD2B095CE90000C08A /* LogTVC.swift */; };
 		A2173DB22B0970150000C08A /* TimeIntervalExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2173DB12B0970150000C08A /* TimeIntervalExtension.swift */; };
@@ -420,6 +421,7 @@
 		A212C3142E63613F0004557A /* HoundButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundButtonStyle.swift; sourceTree = "<group>"; };
 		A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoundFetchingAlertController.swift; sourceTree = "<group>"; };
 		A213FF4E2B68D70600AB43C3 /* SettingsSubscriptionCancelSuggestionsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSubscriptionCancelSuggestionsVC.swift; sourceTree = "<group>"; };
+		A21710FB2E909C8300916983 /* LogsFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterTests.swift; sourceTree = "<group>"; };
 		A2173DA92B07E64D0000C08A /* TimeQuickSelect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeQuickSelect.swift; sourceTree = "<group>"; };
 		A2173DAD2B095CE90000C08A /* LogTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTVC.swift; sourceTree = "<group>"; };
 		A2173DB12B0970150000C08A /* TimeIntervalExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeIntervalExtension.swift; sourceTree = "<group>"; };
@@ -905,6 +907,14 @@
 				A212C3162E63665C0004557A /* HoundFetchingAlertController.swift */,
 			);
 			path = "Alert Controller";
+			sourceTree = "<group>";
+		};
+		A21710FA2E909C7E00916983 /* Logs */ = {
+			isa = PBXGroup;
+			children = (
+				A21710FB2E909C8300916983 /* LogsFilterTests.swift */,
+			);
+			path = Logs;
 			sourceTree = "<group>";
 		};
 		A21AAF1F2DECDA170077C89D /* Types */ = {
@@ -1519,6 +1529,7 @@
 		A2BA2B222E79C6BC007E342C /* Dog */ = {
 			isa = PBXGroup;
 			children = (
+				A21710FA2E909C7E00916983 /* Logs */,
 				A20EEB142E35C74B00958592 /* Reminders */,
 				A2EFABD42E36AB3C006AC481 /* Trigger */,
 			);
@@ -2122,6 +2133,7 @@
 				A26C35C42E75F25D00077448 /* NSCoderExtensionTests.swift in Sources */,
 				A2BD344F2E80DD9B005FC1A7 /* DiskStorageManagerTests.swift in Sources */,
 				A2EFABC92E36A1A8006AC481 /* WeeklyComponentTests.swift in Sources */,
+				A21710FC2E909C8400916983 /* LogsFilterTests.swift in Sources */,
 				A2EFABD12E36A9D7006AC481 /* CountdownComponentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
