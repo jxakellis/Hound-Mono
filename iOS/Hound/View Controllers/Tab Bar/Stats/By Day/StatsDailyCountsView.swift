@@ -229,7 +229,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         let previousOffset = collectionView.contentOffset
         let layoutSpacing = (collectionView.collectionViewLayout as? UICollectionViewFlowLayout)?.minimumLineSpacing ?? 0.0
-        let indexPaths = sanitizedBreakdowns.enumerated().map { IndexPath(item: $0.offset, section: 0) }
+        let indexPaths = sanitizedBreakdowns.indices.map { IndexPath(item: $0, section: 0) }
 
         collectionView.performBatchUpdates {
             collectionView.insertItems(at: indexPaths)
