@@ -103,6 +103,57 @@ final class LogsFilterConfigurationTests: XCTestCase {
         XCTAssertEqual(original.timeRangeField, .createdDate)
     }
 
+    func testSanitizedCopyResetsDisabledFieldsToDefaults() {
+        let configuration = LogsFilterConfiguration(enabledFields: [.dogs])
+        let original = makePopulatedFilter()
+        let defaultFilter = makeFilter()
+
+        let sanitized = configuration.sanitizedCopy(from: original)
+
+        XCTAssertEqual(sanitized.filteredDogsUUIDs, [TestConstant.dogUUID])
+        XCTAssertEqual(sanitized.searchText, defaultFilter.searchText)
+        XCTAssertEqual(sanitized.filteredLogActionActionTypeIds, defaultFilter.filteredLogActionActionTypeIds)
+        XCTAssertEqual(sanitized.filteredFamilyMemberUserIds, defaultFilter.filteredFamilyMemberUserIds)
+        XCTAssertEqual(sanitized.onlyShowMyLikes, defaultFilter.onlyShowMyLikes)
+        XCTAssertNil(sanitized.timeRangeField)
+        XCTAssertEqual(sanitized.timeRangeFromDate, defaultFilter.timeRangeFromDate)
+        XCTAssertEqual(sanitized.timeRangeToDate, defaultFilter.timeRangeToDate)
+    }
+
+    func testSanitizedCopyFallsBackWhenCopyReturnsUnexpectedType() {
+        final class CopyFailingLogsFilter: LogsFilter {
+            override func copy(with _: NSZone? = nil) -> Any {
+                return NSObject()
+            }
+        }
+
+        let configuration = LogsFilterConfiguration(enabledFields: [])
+        let dogManager = DogManager()
+        let original = CopyFailingLogsFilter(dogManagerForDogUUIDs: dogManager)
+        original.searchText = TestConstant.searchText
+        original.filteredDogsUUIDs = [TestConstant.dogUUID]
+        original.filteredLogActionActionTypeIds = [TestConstant.actionId]
+        original.filteredFamilyMemberUserIds = [TestConstant.familyMemberId]
+        original.onlyShowMyLikes = true
+        original.timeRangeField = .createdDate
+        original.setTimeRangeFromDate(TestConstant.timeRangeFromDate)
+        original.setTimeRangeToDate(TestConstant.timeRangeToDate)
+
+        let baseline = LogsFilter(dogManagerForDogUUIDs: dogManager)
+
+        let sanitized = configuration.sanitizedCopy(from: original)
+
+        XCTAssertFalse(original === sanitized)
+        XCTAssertEqual(sanitized.searchText, baseline.searchText)
+        XCTAssertEqual(sanitized.filteredDogsUUIDs, baseline.filteredDogsUUIDs)
+        XCTAssertEqual(sanitized.filteredLogActionActionTypeIds, baseline.filteredLogActionActionTypeIds)
+        XCTAssertEqual(sanitized.filteredFamilyMemberUserIds, baseline.filteredFamilyMemberUserIds)
+        XCTAssertEqual(sanitized.onlyShowMyLikes, baseline.onlyShowMyLikes)
+        XCTAssertNil(sanitized.timeRangeField)
+        XCTAssertEqual(sanitized.timeRangeFromDate, baseline.timeRangeFromDate)
+        XCTAssertEqual(sanitized.timeRangeToDate, baseline.timeRangeToDate)
+    }
+
     private func makeFilter() -> LogsFilter {
         return LogsFilter(dogManagerForDogUUIDs: DogManager())
     }
@@ -195,5 +246,25 @@ final class LogsSortConfigurationTests: XCTestCase {
         let baseline = LogsSortConfiguration()
 
         XCTAssertEqual(LogsSortConfiguration.default, baseline)
+    }
+
+    func testSanitizedCopyFallsBackWhenCopyReturnsUnexpectedType() {
+        final class CopyFailingLogsSort: LogsSort {
+            override func copy(with _: NSZone? = nil) -> Any {
+                return NSObject()
+            }
+        }
+
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [.createdDate],
+            availableDirections: [.descending]
+        )
+        let original = CopyFailingLogsSort(dateType: .modifiedDate, sortDirection: .ascending)
+
+        let sanitized = configuration.sanitizedCopy(from: original)
+
+        XCTAssertFalse(original === sanitized)
+        XCTAssertEqual(sanitized.dateType, .createdDate)
+        XCTAssertEqual(sanitized.sortDirection, .descending)
     }
 }
