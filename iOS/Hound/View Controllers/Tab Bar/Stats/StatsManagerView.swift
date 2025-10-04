@@ -30,11 +30,7 @@ final class StatsManagerView: HoundView,
         }
 
         enum Animation {
-            static let rangeSpringOptions: UIView.AnimationOptions = [
-                .allowUserInteraction,
-                .beginFromCurrentState,
-                .curveEaseInOut
-            ]
+            static let rangeDampingRatio: CGFloat = Constant.Visual.Animation.defaultSpringDamping
         }
 
         enum Alpha {
@@ -51,7 +47,7 @@ final class StatsManagerView: HoundView,
     var onVisibleBreakdownsChange: (([StatsDailyBreakdown]) -> Void)?
 
     private let binSizes: [StatsBinSize] = StatsBinSize.allCases
-    private var selectedBinSize: StatsBinSize = .daily
+    private var selectedBinSize: StatsBinSize = .hourly
     private var availableRanges: [StatsTimeRange] = StatsTimeRange.allCases
     private var selectedRange: StatsTimeRange = .pastWeek
     private var selectedRangeTotalLogs: Int = 0
@@ -149,6 +145,8 @@ final class StatsManagerView: HoundView,
         stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
         return stack
     }()
+    private var rangeCollapsedConstraint: Constraint?
+    private var rangeVisibilityAnimator: UIViewPropertyAnimator?
 
     private lazy var rangeLabel: HoundLabel = {
         let label = HoundLabel()
@@ -242,7 +240,10 @@ final class StatsManagerView: HoundView,
 
         rangeContainer.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
+            rangeCollapsedConstraint = make.height.equalTo(0.0).constraint
         }
+
+        rangeCollapsedConstraint?.deactivate()
 
         rangeStack.snp.makeConstraints { make in
             make.edges.equalToSuperview().inset(UIEdgeInsets(
@@ -275,6 +276,7 @@ final class StatsManagerView: HoundView,
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
 
+        rangeContainer.clipsToBounds = true
         updateBinSizeButtonTitle(animated: false)
 
         rangeLabel.text = selectedRange.displayName
@@ -380,84 +382,116 @@ final class StatsManagerView: HoundView,
 
     private func updateRangeVisibility(animated: Bool) {
         let shouldShowRange = selectedBinSize == .hourly
-        let isCurrentlyVisible = rangeContainer.isHidden == false
-        guard shouldShowRange != isCurrentlyVisible else {
-            rangeContainer.alpha = shouldShowRange ? LocalConstant.Alpha.visible : LocalConstant.Alpha.hidden
-            rangeContainer.transform = .identity
-            if shouldShowRange == false {
-                dropDownManager.hide(identifier: .range, animated: false)
-            }
-            return
-        }
-
+        let isCurrentlyExpanded = rangeContainer.isHidden == false && (rangeCollapsedConstraint?.isActive == false)
         let shouldAnimate = animated && window != nil
 
+        rangeVisibilityAnimator?.stopAnimation(true)
+        rangeVisibilityAnimator = nil
+
         if shouldShowRange {
-            rangeContainer.isHidden = false
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
-            rangeContainer.transform = CGAffineTransform(scaleX: 0.95, y: 0.85)
-
-            let animations = { [weak self] in
-                guard let self else { return }
+            guard isCurrentlyExpanded == false else {
+                rangeCollapsedConstraint?.deactivate()
+                rangeContainer.isHidden = false
                 rangeContainer.alpha = LocalConstant.Alpha.visible
-                rangeContainer.transform = .identity
-                layoutIfNeeded()
-            }
-
-            guard shouldAnimate else {
-                animations()
                 return
             }
 
+            rangeContainer.isHidden = false
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            rangeCollapsedConstraint?.activate()
             layoutIfNeeded()
-            UIView.animate(
-                withDuration: Constant.Visual.Animation.moveMultipleElements,
-                delay: 0.0,
-                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: LocalConstant.Animation.rangeSpringOptions,
-                animations: animations,
-                completion: nil
-            )
-            return
-        }
+            rangeCollapsedConstraint?.deactivate()
 
-        let snapshot = shouldAnimate ? rangeContainer.snapshotView(afterScreenUpdates: false) : nil
-        if let snapshot {
-            snapshot.frame = rangeContainer.convert(rangeContainer.bounds, to: self)
-            snapshot.layer.cornerRadius = rangeContainer.layer.cornerRadius
-            snapshot.layer.masksToBounds = true
-            addSubview(snapshot)
-        }
-
-        rangeContainer.isHidden = true
-        rangeContainer.alpha = LocalConstant.Alpha.hidden
-        rangeContainer.transform = .identity
-        dropDownManager.hide(identifier: .range, animated: false)
-
-        guard shouldAnimate, let snapshot else {
-            layoutIfNeeded()
-            snapshot?.removeFromSuperview()
-            return
-        }
-
-        layoutIfNeeded()
-        UIView.animate(
-            withDuration: Constant.Visual.Animation.moveMultipleElements,
-            delay: 0.0,
-            usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-            initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-            options: LocalConstant.Animation.rangeSpringOptions,
-            animations: { [weak self, weak snapshot] in
-                guard let self else { return }
-                snapshot?.alpha = LocalConstant.Alpha.hidden
-                snapshot?.transform = CGAffineTransform(scaleX: 0.9, y: 0.7)
+            guard shouldAnimate else {
+                rangeContainer.alpha = LocalConstant.Alpha.visible
                 layoutIfNeeded()
-            },
-            completion: { [weak snapshot] _ in
-                snapshot?.removeFromSuperview()
+                return
             }
+
+            let animator = UIViewPropertyAnimator(
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                dampingRatio: LocalConstant.Animation.rangeDampingRatio
+            )
+
+            animator.addAnimations { [weak self] in
+                guard let self else { return }
+                rangeContainer.alpha = LocalConstant.Alpha.visible
+                layoutIfNeeded()
+            }
+
+            animator.addCompletion { [weak self] _ in
+                guard let self else { return }
+                rangeVisibilityAnimator = nil
+                if selectedBinSize == .hourly {
+                    rangeCollapsedConstraint?.deactivate()
+                    rangeContainer.isHidden = false
+                    rangeContainer.alpha = LocalConstant.Alpha.visible
+                }
+                else {
+                    rangeCollapsedConstraint?.activate()
+                    rangeContainer.isHidden = true
+                    rangeContainer.alpha = LocalConstant.Alpha.hidden
+                    dropDownManager.hide(identifier: .range, animated: false)
+                }
+            }
+
+            rangeVisibilityAnimator = animator
+            animator.startAnimation()
+            return
+        }
+
+        guard isCurrentlyExpanded else {
+            dropDownManager.hide(identifier: .range, animated: false)
+            rangeCollapsedConstraint?.activate()
+            rangeContainer.isHidden = true
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            return
+        }
+
+        dropDownManager.hide(identifier: .range, animated: false)
+        rangeContainer.isHidden = false
+        rangeContainer.alpha = LocalConstant.Alpha.visible
+        rangeCollapsedConstraint?.deactivate()
+        layoutIfNeeded()
+
+        guard shouldAnimate else {
+            rangeCollapsedConstraint?.activate()
+            layoutIfNeeded()
+            rangeContainer.isHidden = true
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            return
+        }
+
+        let animator = UIViewPropertyAnimator(
+            duration: Constant.Visual.Animation.moveMultipleElements,
+            dampingRatio: LocalConstant.Animation.rangeDampingRatio
         )
+
+        animator.addAnimations { [weak self] in
+            guard let self else { return }
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            rangeCollapsedConstraint?.activate()
+            layoutIfNeeded()
+        }
+
+        animator.addCompletion { [weak self] _ in
+            guard let self else { return }
+            rangeVisibilityAnimator = nil
+            if selectedBinSize == .hourly {
+                rangeCollapsedConstraint?.deactivate()
+                rangeContainer.isHidden = false
+                rangeContainer.alpha = LocalConstant.Alpha.visible
+            }
+            else {
+                rangeCollapsedConstraint?.activate()
+                rangeContainer.isHidden = true
+                rangeContainer.alpha = LocalConstant.Alpha.hidden
+                dropDownManager.hide(identifier: .range, animated: false)
+            }
+        }
+
+        rangeVisibilityAnimator = animator
+        animator.startAnimation()
     }
 
     private func updateBinSizeButtonTitle(animated: Bool) {

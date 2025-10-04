@@ -69,6 +69,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
     private weak var transitionSnapshotView: UIView?
+    private var suppressVisibleMaximumAnimations = false
 
     private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -136,6 +137,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     func update(viewModel incomingViewModel: ViewModel, animated: Bool = false) {
         transitionSnapshotView?.removeFromSuperview()
         transitionSnapshotView = nil
+        suppressVisibleMaximumAnimations = false
 
         let shouldAnimateTransition = animated && window != nil && bounds.width > .ulpOfOne
         var snapshot: UIView?
@@ -148,6 +150,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                 snapshot = generatedSnapshot
             }
         }
+
+        suppressVisibleMaximumAnimations = shouldAnimateTransition
 
         var sanitizedViewModel = incomingViewModel
         sanitizedViewModel.breakdowns = sanitizedBreakdowns(
@@ -177,7 +181,10 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             self?.setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
         }
 
-        guard shouldAnimateTransition, let snapshot else { return }
+        guard shouldAnimateTransition, let snapshot else {
+            suppressVisibleMaximumAnimations = false
+            return
+        }
 
         layoutIfNeeded()
         bringSubviewToFront(snapshot)
@@ -204,6 +211,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                 self.transitionSnapshotView = nil
                 self.transform = .identity
                 self.alpha = 1.0
+                self.suppressVisibleMaximumAnimations = false
             }
         )
     }
@@ -322,16 +330,17 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     // MARK: - Helpers
 
     private func setNeedsVisibleMaximumUpdate(animated: Bool, deferIfScrolling: Bool, forceDefer: Bool = false) {
+        let shouldAnimateUpdate = animated && suppressVisibleMaximumAnimations == false
         let isScrolling = collectionView.isDragging || collectionView.isDecelerating
         if forceDefer || (deferIfScrolling && isScrolling) {
             pendingVisibleMaximumUpdate = true
-            if animated {
+            if shouldAnimateUpdate {
                 shouldAnimatePendingVisibleMaximumUpdate = true
             }
             return
         }
 
-        performVisibleMaximumUpdate(animated: animated)
+        performVisibleMaximumUpdate(animated: shouldAnimateUpdate)
     }
 
     private func handleScrollCompletion() {
@@ -356,7 +365,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
             .max() ?? 0
 
-        let shouldAnimateUpdate = animated && maxCount != currentMaxVisibleCount
+        let shouldAnimateUpdate = animated && suppressVisibleMaximumAnimations == false && maxCount != currentMaxVisibleCount
         currentMaxVisibleCount = maxCount
 
         for indexPath in visibleIndexPaths {
