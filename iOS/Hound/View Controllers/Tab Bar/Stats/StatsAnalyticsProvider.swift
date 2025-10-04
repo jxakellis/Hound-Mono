@@ -95,29 +95,14 @@ enum StatsTimeRange: CaseIterable {
 
         switch self {
         case .pastDay:
-            // Option 1: Showing \(formattedTotal) logs from the past 24 hours.
-            // Option 2: Viewing \(formattedTotal) logs recorded during the last 24 hours.
-            // Option 3: Tracking \(formattedTotal) logs captured within the past 24 hours.
             return "Showing \(formattedTotal) logs from the past 24 hours"
         case .pastWeek:
-            // Option 1: Showing \(formattedTotal) logs from the past 7 days.
-            // Option 2: Viewing \(formattedTotal) logs recorded over the last 7 days.
-            // Option 3: Tracking \(formattedTotal) logs captured within the past 7 days.
             return "Showing \(formattedTotal) logs from the past 7 days"
         case .pastTwoWeeks:
-            // Option 1: Showing \(formattedTotal) logs from the past 14 days.
-            // Option 2: Viewing \(formattedTotal) logs recorded over the last 14 days.
-            // Option 3: Tracking \(formattedTotal) logs captured within the past 14 days.
             return "Showing \(formattedTotal) logs from the past 14 days"
         case .pastMonth:
-            // Option 1: Showing \(formattedTotal) logs from the past month.
-            // Option 2: Viewing \(formattedTotal) logs recorded over the last month.
-            // Option 3: Tracking \(formattedTotal) logs captured within the past month.
             return "Showing \(formattedTotal) logs from the past month"
         case .pastThreeMonths:
-            // Option 1: Showing \(formattedTotal) logs from the past 3 months.
-            // Option 2: Viewing \(formattedTotal) logs recorded over the last 3 months.
-            // Option 3: Tracking \(formattedTotal) logs captured within the past 3 months.
             return "Showing \(formattedTotal) logs from the past 3 months"
         }
     }
@@ -171,20 +156,10 @@ struct StatsAnalyticsProvider {
             evaluator: evaluator
         )
 
-        var earliestDate: Date?
-        for sequence in sequences {
-            for log in sequence.logs {
-                let logDate = log.logStartDate
-                if let existingDate = earliestDate {
-                    earliestDate = min(existingDate, logDate)
-                }
-                else {
-                    earliestDate = logDate
-                }
-            }
-        }
-
-        return earliestDate
+        return sequences
+            .flatMap { $0.logs }
+            .map { $0.logStartDate }
+            .min()
     }
 
     // MARK: - Daily Analytics
@@ -195,44 +170,28 @@ struct StatsAnalyticsProvider {
         let referenceDayStart = calendar.startOfDay(for: referenceDate)
         let earliestDayStart = calendar.date(byAdding: .day, value: -(numberOfDays - 1), to: referenceDayStart) ?? referenceDayStart
 
-        var dayStarts: [Date] = []
-        var countsByDay: [Date: [Int: Int]] = [:]
-        var includedDayStarts: Set<Date> = []
-
-        func ensureDayStart(_ dayStart: Date) {
-            if includedDayStarts.contains(dayStart) == false {
-                includedDayStarts.insert(dayStart)
-                dayStarts.append(dayStart)
+        let orderedDayStarts = (0 ..< numberOfDays)
+            .compactMap { offset -> Date? in
+                calendar.date(byAdding: .day, value: offset, to: earliestDayStart)
             }
+            .map { calendar.startOfDay(for: $0) }
 
-            if countsByDay[dayStart] == nil {
-                countsByDay[dayStart] = [:]
-            }
-        }
-
-        for offset in 0 ..< numberOfDays {
-            if let date = calendar.date(byAdding: .day, value: offset, to: earliestDayStart) {
-                let normalizedDay = calendar.startOfDay(for: date)
-                ensureDayStart(normalizedDay)
-            }
-        }
+        var countsByDay = Dictionary(uniqueKeysWithValues: orderedDayStarts.map { ($0, [Int: Int]()) })
         let sequences = filteredSequences(startDate: earliestDayStart, endDate: referenceDate)
 
         for sequence in sequences {
             for log in sequence.logs {
                 let logDate = log.logStartDate
                 guard logDate >= earliestDayStart else { continue }
+
                 let dayStart = calendar.startOfDay(for: logDate)
-                ensureDayStart(dayStart)
                 countsByDay[dayStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
         let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
 
-        dayStarts.sort()
-
-        return dayStarts.map { dayStart -> StatsDailyBreakdown in
+        return orderedDayStarts.map { dayStart -> StatsDailyBreakdown in
             let dayCounts = countsByDay[dayStart] ?? [:]
             let segments = makeSegments(from: dayCounts, using: sortedLogActionTypes)
             let total = dayCounts.values.reduce(0, +)
@@ -257,11 +216,7 @@ struct StatsAnalyticsProvider {
 
     func hourlyBreakdowns(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
         let startOfReferenceDay = calendar.startOfDay(for: referenceDate)
-        var countsByHour: [Int: [Int: Int]] = [:]
-
-        for hour in 0 ..< 24 {
-            countsByHour[hour] = [:]
-        }
+        var countsByHour = Dictionary(uniqueKeysWithValues: (0 ..< 24).map { ($0, [Int: Int]()) })
 
         let rangeStartDate = range.startDate(using: calendar, referenceDate: referenceDate)
         let sequences = filteredSequences(startDate: rangeStartDate, endDate: referenceDate)
@@ -309,45 +264,28 @@ struct StatsAnalyticsProvider {
             return []
         }
 
-        var weekStarts: [Date] = []
-        var countsByWeek: [Date: [Int: Int]] = [:]
-        var includedWeekStarts: Set<Date> = []
-
-        func ensureWeekStart(_ weekStart: Date) {
-            if includedWeekStarts.contains(weekStart) == false {
-                includedWeekStarts.insert(weekStart)
-                weekStarts.append(weekStart)
+        let weekAnchors = (0 ..< numberOfWeeks)
+            .compactMap { offset -> Date? in
+                calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart)
             }
+            .map { weekStart(for: $0) }
 
-            if countsByWeek[weekStart] == nil {
-                countsByWeek[weekStart] = [:]
-            }
-        }
-
-        for offset in 0 ..< numberOfWeeks {
-            if let start = calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart) {
-                let normalizedWeekStart = weekStart(for: start)
-                ensureWeekStart(normalizedWeekStart)
-            }
-        }
-
+        var countsByWeek = Dictionary(uniqueKeysWithValues: weekAnchors.map { ($0, [Int: Int]()) })
         let sequences = filteredSequences(startDate: earliestWeekStart, endDate: referenceDate)
 
         for sequence in sequences {
             for log in sequence.logs {
                 let logDate = log.logStartDate
                 guard logDate >= earliestWeekStart else { continue }
+
                 let logWeekStart = weekStart(for: logDate)
-                ensureWeekStart(logWeekStart)
                 countsByWeek[logWeekStart, default: [:]][log.logActionTypeId, default: 0] += 1
             }
         }
 
         let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
 
-        weekStarts.sort()
-
-        return weekStarts.map { start -> StatsDailyBreakdown in
+        return weekAnchors.map { start -> StatsDailyBreakdown in
             let counts = countsByWeek[start] ?? [:]
             let segments = makeSegments(from: counts, using: sortedLogActionTypes)
             let total = counts.values.reduce(0, +)
@@ -356,7 +294,7 @@ struct StatsAnalyticsProvider {
     }
 
     private func filteredSequences(startDate: Date, endDate: Date) -> [DogManager.FilteredLogSequence] {
-        return dogManager.filteredLogSequences(
+        dogManager.filteredLogSequences(
             filter: filter,
             sort: sort,
             limitPerDog: nil,
@@ -366,13 +304,16 @@ struct StatsAnalyticsProvider {
                 if logDate < startDate {
                     return sort.sortDirection == .descending ? .excludeAndStop : .excludeAndContinue
                 }
+                if logDate > endDate {
+                    return sort.sortDirection == .ascending ? .excludeAndStop : .excludeAndContinue
+                }
                 return .include
             }
         )
     }
 
     private func makeSegments(from counts: [Int: Int], using actionTypes: [LogActionType]) -> [StatsDailyBreakdown.Segment] {
-        return actionTypes.compactMap { actionType in
+        actionTypes.compactMap { actionType in
             let count = counts[actionType.logActionTypeId] ?? 0
             guard count > 0 else { return nil }
             return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
@@ -384,7 +325,7 @@ struct StatsAnalyticsProvider {
 
 private enum StatsLogActionTypeColorProvider {
     static func sortedLogActionTypes() -> [LogActionType] {
-        return GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
+        GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
             if lhs.sortOrder != rhs.sortOrder {
                 return lhs.sortOrder < rhs.sortOrder
             }
@@ -397,6 +338,6 @@ private enum StatsLogActionTypeColorProvider {
 
 extension LogActionType {
     var statsColor: UIColor {
-        return displayColor
+        displayColor
     }
 }

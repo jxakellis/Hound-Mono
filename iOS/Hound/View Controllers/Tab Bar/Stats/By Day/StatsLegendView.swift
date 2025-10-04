@@ -104,9 +104,8 @@ final class StatsLegendView: HoundView {
 
                 let colorView: HoundView = {
                     let view = HoundView()
-                    view.staticCornerRadius = nil
                     view.backgroundColor = entry.color
-                    view.staticCornerRadius = nil
+                    view.staticCornerRadius = LocalConstant.Layout.colorDiameter / 2.0
                     view.roundedCorners = .all
                     return view
                 }()

@@ -45,6 +45,10 @@ final class StatsHourlyBinsView: HoundView,
         enum Style {
             static let emptyMessage = "No logs match this range yet"
         }
+
+        enum DropDown {
+            static let maximumVisibleRows: CGFloat = 6.5
+        }
     }
 
     // MARK: - Properties
@@ -200,7 +204,7 @@ final class StatsHourlyBinsView: HoundView,
     func willShowDropDown(_ identifier: any HoundDropDownType, animated: Bool) {
         guard let type = identifier as? StatsHourlyBinsDropDownType else { return }
 
-        let rowsToShow = min(CGFloat(availableRanges.count), 6.5)
+        let rowsToShow = min(CGFloat(availableRanges.count), LocalConstant.DropDown.maximumVisibleRows)
         dropDownManager.show(identifier: type, numberOfRowsToShow: rowsToShow, animated: animated)
     }
 
