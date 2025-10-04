@@ -204,8 +204,6 @@ extension UIView {
             guard let self, let badge else { return }
 
             self.layoutIfNeeded()
-            badge.superview?.layoutIfNeeded()
-            badge.layoutIfNeeded()
 
             guard badge.bounds.height > .zero else { return }
 
@@ -217,8 +215,6 @@ extension UIView {
         }
         else {
             setNeedsLayout()
-            badge.setNeedsLayout()
-            badge.superview?.setNeedsLayout()
 
             DispatchQueue.main.async(execute: updateCornerRoundingIfPossible)
         }
