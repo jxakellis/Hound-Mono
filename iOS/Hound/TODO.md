@@ -44,14 +44,13 @@ INTERNAL FEATURES
 - date range for generation manager
 - change a bunch of views/pages to use Houndxxx components instead of default UI components
 - dev page to open "independent" vcs
+- logsfilter, logssort, logsfiltersortconfiguration, & dogmanager tests
 
 
 BUG FIXES
 - 
 
 ## TEST
-
-- logsfilter, logssort, dogmanager tests
 
 - log filter / sort independent component
     - make sure works for regular logs
