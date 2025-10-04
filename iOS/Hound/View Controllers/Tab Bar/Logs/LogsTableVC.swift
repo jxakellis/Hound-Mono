@@ -542,7 +542,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
         deleteAction.image = UIImage(systemName: "trash")
 
-        let configuration = UISwipeActionsConfiguration(actions: [deleteAction, likeAction, editAction])
+        let configuration = UISwipeActionsConfiguration(actions: [deleteAction, editAction, likeAction])
         configuration.performsFirstActionWithFullSwipe = false
         return configuration
     }
