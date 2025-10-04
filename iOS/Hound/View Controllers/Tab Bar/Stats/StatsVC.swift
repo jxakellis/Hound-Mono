@@ -9,6 +9,9 @@
 import SnapKit
 import UIKit
 
+// TODO BUG if end scrolling when half on a vertical bar, then that bar doesnt animate to new size (it just gets set to it)
+// TODO BUG the aggregatedCountsView doesn't use the full vertical height. it only uses a small bit at the bottom
+
 protocol StatsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
