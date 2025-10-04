@@ -200,10 +200,15 @@ extension UIView {
     }
 
     private func refreshBadgeCornerRounding(for badge: HoundBadgeLabel) {
-        let updateCornerRoundingIfPossible = { [weak badge] in
-            guard let badge else { return }
+        let updateCornerRoundingIfPossible = { [weak self, weak badge] in
+            guard let self, let badge else { return }
+
+            self.layoutIfNeeded()
+            badge.superview?.layoutIfNeeded()
             badge.layoutIfNeeded()
+
             guard badge.bounds.height > .zero else { return }
+
             badge.updateCornerRounding()
         }
 
@@ -211,7 +216,10 @@ extension UIView {
             updateCornerRoundingIfPossible()
         }
         else {
+            setNeedsLayout()
             badge.setNeedsLayout()
+            badge.superview?.setNeedsLayout()
+
             DispatchQueue.main.async(execute: updateCornerRoundingIfPossible)
         }
     }

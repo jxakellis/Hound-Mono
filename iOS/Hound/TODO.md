@@ -36,11 +36,14 @@ DOCU RELEASE FEATURES
 
 NON-DOCU RELEASE FEATURES
 - fixed presentation bug where if queue multiple simultaneously, then it tried to present them all (aka multiple alarms at once, one 1 alert/vc appears)
+- LogTVC 3 actions for swipe right
+- hex colors for all log types
 
  
 INTERNAL FEATURES
 - date range for generation manager
 - change a bunch of views/pages to use Houndxxx components instead of default UI components
+- dev page to open "independent" vcs
 
 
 BUG FIXES
@@ -48,11 +51,7 @@ BUG FIXES
 
 ## TEST
 
-- LogTVC 3 actions for swipe right
-
-- dev page to open "independent" vcs
-
-- hex colors for all log types
+- logsfilter, logssort, dogmanager tests
 
 - log filter / sort independent component
     - make sure works for regular logs

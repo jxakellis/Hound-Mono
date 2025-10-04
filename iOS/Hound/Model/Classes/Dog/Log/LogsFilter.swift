@@ -8,8 +8,6 @@
 
 import Foundation
 
-// TODO TESTS write tests for this
-
 final class LogsFilter: NSObject, NSCopying {
     // MARK: - NSCopying
 

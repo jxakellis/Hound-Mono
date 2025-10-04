@@ -8,8 +8,6 @@
 
 import Foundation
 
-// TODO TESTS write tets for this
-
 enum LogsDateType: CaseIterable {
     case logStartDate
     case logEndDate

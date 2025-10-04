@@ -8,8 +8,6 @@
 
 import UIKit
 
-// TODO TESTS write test for this
-
 final class DogManager: NSObject, NSCoding, NSCopying {
     // MARK: - NSCopying
 
