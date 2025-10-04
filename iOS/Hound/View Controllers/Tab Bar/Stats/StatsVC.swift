@@ -11,6 +11,7 @@ import UIKit
 
 // TODO BUG if end scrolling when half on a vertical bar, then that bar doesnt animate to new size (it just gets set to it)
 // TODO BUG the aggregatedCountsView doesn't use the full vertical height. it only uses a small bit at the bottom
+// TODO BUG if you apply/change a filter, the animation i weird. after the data is changed, it is like every row begins at te full vertical height, then it animates down to the correct size (if it doesnt use rte full vertical bar)
 
 protocol StatsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
