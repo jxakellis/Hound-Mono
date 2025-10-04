@@ -65,6 +65,7 @@ enum StatsTimeRange: CaseIterable {
     case pastTwoWeeks
     case pastMonth
     case pastThreeMonths
+    case pastYear
 
     private static let numberFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
@@ -84,6 +85,8 @@ enum StatsTimeRange: CaseIterable {
             return "Past Month"
         case .pastThreeMonths:
             return "Past 3 Months"
+        case .pastYear:
+            return "Past Year"
         }
     }
 
@@ -102,6 +105,8 @@ enum StatsTimeRange: CaseIterable {
             return "Showing \(formattedTotal) logs from the past month"
         case .pastThreeMonths:
             return "Showing \(formattedTotal) logs from the past 3 months"
+        case .pastYear:
+            return "Showing \(formattedTotal) logs from the past year"
         }
     }
 
@@ -117,6 +122,8 @@ enum StatsTimeRange: CaseIterable {
             return calendar.date(byAdding: .month, value: -1, to: referenceDate) ?? referenceDate
         case .pastThreeMonths:
             return calendar.date(byAdding: .month, value: -3, to: referenceDate) ?? referenceDate
+        case .pastYear:
+            return calendar.date(byAdding: .year, value: -1, to: referenceDate) ?? referenceDate
         }
     }
 }
