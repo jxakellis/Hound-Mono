@@ -45,17 +45,13 @@ INTERNAL FEATURES
 - change a bunch of views/pages to use Houndxxx components instead of default UI components
 - dev page to open "independent" vcs
 - logsfilter, logssort, logsfiltersortconfiguration, & dogmanager tests
+- log filter / sort independent component
 
 
 BUG FIXES
 - 
 
 ## TEST
-
-- log filter / sort independent component
-    - make sure works for regular logs
-    - switch between chrono/week/month and it should clear date range
-    - make sure works for analytics
     
 - stats page
     - day by day bar graph
