@@ -38,7 +38,6 @@ final class SettingsViewControllersVC: HoundScrollViewController {
         let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryHeaderLabel
         label.text = LocalConstant.dismissAfterHeaderText
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return label
     }()
 
