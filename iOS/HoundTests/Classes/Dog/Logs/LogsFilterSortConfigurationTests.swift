@@ -1,0 +1,199 @@
+//
+//  LogsFilterSortConfigurationTests.swift
+//  Hound
+//
+//  Created by Jonathan Xakellis on 10/3/25.
+//  Copyright © 2025 Jonathan Xakellis. All rights reserved.
+//
+
+@testable import Hound
+import XCTest
+
+final class LogsFilterConfigurationTests: XCTestCase {
+    private enum TestConstant {
+        static let searchText = "treats"
+        static let dogUUID = UUID(uuidString: "00000000-0000-0000-0000-0000000000d4")!
+        static let actionId = 201
+        static let familyMemberId = "family"
+        static let timeRangeFromDate = Date(timeIntervalSince1970: 1_000)
+        static let timeRangeToDate = Date(timeIntervalSince1970: 2_000)
+    }
+
+    func testDefaultConfigurationEnablesAllFields() {
+        let configuration = LogsFilterConfiguration()
+
+        XCTAssertEqual(configuration.enabledFields, Set(LogsFilterField.allCases))
+        XCTAssertTrue(LogsFilterConfiguration.chronological.isEnabled(.timeRange))
+        XCTAssertTrue(LogsFilterConfiguration.chronological.isEnabled(.searchText))
+    }
+
+    func testWithoutTimeRangeConfigurationDisablesOnlyTimeRange() {
+        let configuration = LogsFilterConfiguration.withoutTimeRange
+
+        XCTAssertFalse(configuration.isEnabled(.timeRange))
+        let remainingFields = LogsFilterField.allCases.filter { $0 != .timeRange }
+        for field in remainingFields {
+            XCTAssertTrue(configuration.isEnabled(field))
+        }
+    }
+
+    func testRemovingFieldDisablesSpecifiedField() {
+        let configuration = LogsFilterConfiguration().removing(.searchText)
+
+        XCTAssertFalse(configuration.isEnabled(.searchText))
+        XCTAssertTrue(configuration.isEnabled(.timeRange))
+        XCTAssertTrue(configuration.isEnabled(.dogs))
+    }
+
+    func testApplyResetsDisabledFieldsToDefaults() {
+        let defaultFilter = makeFilter()
+        let filter = makePopulatedFilter()
+        let configuration = LogsFilterConfiguration(
+            enabledFields: [.searchText]
+        )
+
+        configuration.apply(to: filter)
+
+        XCTAssertEqual(filter.searchText, TestConstant.searchText)
+        XCTAssertTrue(filter.filteredDogsUUIDs.isEmpty)
+        XCTAssertTrue(filter.filteredLogActionActionTypeIds.isEmpty)
+        XCTAssertTrue(filter.filteredFamilyMemberUserIds.isEmpty)
+        XCTAssertFalse(filter.onlyShowMyLikes)
+        XCTAssertNil(filter.timeRangeField)
+        XCTAssertEqual(filter.timeRangeFromDate, defaultFilter.timeRangeFromDate)
+        XCTAssertEqual(filter.timeRangeToDate, defaultFilter.timeRangeToDate)
+    }
+
+    func testApplyDoesNotMutateEnabledFields() {
+        let filter = makePopulatedFilter()
+        let configuration = LogsFilterConfiguration(
+            enabledFields: [.searchText, .dogs, .logActions, .familyMembers, .onlyShowMyLikes, .timeRange]
+        )
+
+        configuration.apply(to: filter)
+
+        XCTAssertEqual(filter.searchText, TestConstant.searchText)
+        XCTAssertEqual(filter.filteredDogsUUIDs, [TestConstant.dogUUID])
+        XCTAssertEqual(filter.filteredLogActionActionTypeIds, [TestConstant.actionId])
+        XCTAssertEqual(filter.filteredFamilyMemberUserIds, [TestConstant.familyMemberId])
+        XCTAssertTrue(filter.onlyShowMyLikes)
+        XCTAssertEqual(filter.timeRangeField, .createdDate)
+        XCTAssertEqual(filter.timeRangeFromDate, TestConstant.timeRangeFromDate)
+        XCTAssertEqual(filter.timeRangeToDate, TestConstant.timeRangeToDate)
+    }
+
+    func testSanitizedCopyReturnsNewSanitizedInstance() {
+        let original = makePopulatedFilter()
+        let configuration = LogsFilterConfiguration(enabledFields: [.searchText])
+
+        let sanitized = configuration.sanitizedCopy(from: original)
+
+        XCTAssertFalse(original === sanitized)
+        XCTAssertEqual(sanitized.searchText, TestConstant.searchText)
+        XCTAssertTrue(sanitized.filteredDogsUUIDs.isEmpty)
+        XCTAssertTrue(sanitized.filteredLogActionActionTypeIds.isEmpty)
+        XCTAssertTrue(sanitized.filteredFamilyMemberUserIds.isEmpty)
+        XCTAssertFalse(sanitized.onlyShowMyLikes)
+        XCTAssertNil(sanitized.timeRangeField)
+
+        XCTAssertEqual(original.filteredDogsUUIDs, [TestConstant.dogUUID])
+        XCTAssertEqual(original.filteredLogActionActionTypeIds, [TestConstant.actionId])
+        XCTAssertEqual(original.filteredFamilyMemberUserIds, [TestConstant.familyMemberId])
+        XCTAssertTrue(original.onlyShowMyLikes)
+        XCTAssertEqual(original.timeRangeField, .createdDate)
+    }
+
+    private func makeFilter() -> LogsFilter {
+        return LogsFilter(dogManagerForDogUUIDs: DogManager())
+    }
+
+    private func makePopulatedFilter() -> LogsFilter {
+        let filter = LogsFilter(dogManagerForDogUUIDs: DogManager())
+        filter.searchText = TestConstant.searchText
+        filter.filteredDogsUUIDs = [TestConstant.dogUUID]
+        filter.filteredLogActionActionTypeIds = [TestConstant.actionId]
+        filter.filteredFamilyMemberUserIds = [TestConstant.familyMemberId]
+        filter.onlyShowMyLikes = true
+        filter.timeRangeField = .createdDate
+        filter.setTimeRangeFromDate(TestConstant.timeRangeFromDate)
+        filter.setTimeRangeToDate(TestConstant.timeRangeToDate)
+        return filter
+    }
+}
+
+final class LogsSortConfigurationTests: XCTestCase {
+    func testDefaultConfigurationUsesAllCases() {
+        let configuration = LogsSortConfiguration()
+
+        XCTAssertEqual(configuration.availableDateTypes, LogsDateType.allCases)
+        XCTAssertEqual(configuration.availableDirections, LogsSortDirection.allCases)
+    }
+
+    func testInitializerNormalizesEmptyArraysToDefaults() {
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [],
+            availableDirections: []
+        )
+
+        XCTAssertEqual(configuration.availableDateTypes, [LogsDateType.defaultDateType])
+        XCTAssertEqual(configuration.availableDirections, [LogsSortDirection.defaultSortDirection])
+    }
+
+    func testInitializerRemovesDuplicatesPreservingOrder() {
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [.createdDate, .createdDate, .logStartDate],
+            availableDirections: [.ascending, .ascending, .descending]
+        )
+
+        XCTAssertEqual(configuration.availableDateTypes, [.createdDate, .logStartDate])
+        XCTAssertEqual(configuration.availableDirections, [.ascending, .descending])
+    }
+
+    func testApplyReplacesUnsupportedValuesWithFirstAvailableOption() {
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [.modifiedDate],
+            availableDirections: [.ascending]
+        )
+        let sort = LogsSort(dateType: .logEndDate, sortDirection: .descending)
+
+        configuration.apply(to: sort)
+
+        XCTAssertEqual(sort.dateType, .modifiedDate)
+        XCTAssertEqual(sort.sortDirection, .ascending)
+    }
+
+    func testApplyPreservesSupportedValues() {
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [.createdDate, .modifiedDate],
+            availableDirections: [.ascending, .descending]
+        )
+        let sort = LogsSort(dateType: .createdDate, sortDirection: .descending)
+
+        configuration.apply(to: sort)
+
+        XCTAssertEqual(sort.dateType, .createdDate)
+        XCTAssertEqual(sort.sortDirection, .descending)
+    }
+
+    func testSanitizedCopyReturnsIndependentInstance() {
+        let configuration = LogsSortConfiguration(
+            availableDateTypes: [.logEndDate],
+            availableDirections: [.ascending]
+        )
+        let original = LogsSort(dateType: .modifiedDate, sortDirection: .descending)
+
+        let sanitized = configuration.sanitizedCopy(from: original)
+
+        XCTAssertFalse(original === sanitized)
+        XCTAssertEqual(sanitized.dateType, .logEndDate)
+        XCTAssertEqual(sanitized.sortDirection, .ascending)
+        XCTAssertEqual(original.dateType, .modifiedDate)
+        XCTAssertEqual(original.sortDirection, .descending)
+    }
+
+    func testDefaultSortConfigurationConstantMatchesInitializer() {
+        let baseline = LogsSortConfiguration()
+
+        XCTAssertEqual(LogsSortConfiguration.default, baseline)
+    }
+}

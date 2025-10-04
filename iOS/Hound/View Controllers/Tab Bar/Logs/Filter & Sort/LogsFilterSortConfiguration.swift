@@ -75,10 +75,6 @@ extension LogsFilterConfiguration {
     )
 }
 
-extension LogsSortConfiguration {
-    static let `default`: LogsSortConfiguration = .init()
-}
-
 struct LogsSortConfiguration: Equatable {
     let availableDateTypes: [LogsDateType]
     let availableDirections: [LogsSortDirection]
@@ -117,4 +113,8 @@ struct LogsSortConfiguration: Equatable {
         apply(to: copy)
         return copy
     }
+}
+
+extension LogsSortConfiguration {
+    static let `default`: LogsSortConfiguration = .init()
 }
