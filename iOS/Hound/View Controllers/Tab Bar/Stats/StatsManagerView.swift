@@ -28,7 +28,9 @@ final class StatsManagerView: HoundView,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
             static let contentStackSpacing = Constant.Constraint.Spacing.contentTallIntraVert
-            static let collapsedContentSpacing: CGFloat = 0.0
+            static let collapsedContentSpacing = Constant.Constraint.Spacing.contentTallIntraVert
+            static let rangeStackSpacing = Constant.Constraint.Spacing.contentTightIntraVert
+            static let collapsedRangeStackSpacing: CGFloat = 0.0
         }
 
         enum Animation {
@@ -148,7 +150,7 @@ final class StatsManagerView: HoundView,
     private let rangeStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraVert
+        stack.spacing = LocalConstant.Layout.rangeStackSpacing
         return stack
     }()
     private var rangeCollapsedConstraint: Constraint?
@@ -510,8 +512,11 @@ final class StatsManagerView: HoundView,
     }
 
     private func updateRangeSpacing(collapsed: Bool) {
-        let targetSpacing = collapsed ? LocalConstant.Layout.collapsedContentSpacing : LocalConstant.Layout.contentStackSpacing
-        contentStack.setCustomSpacing(targetSpacing, after: topControlsContainer)
+        let targetContentSpacing = collapsed ? LocalConstant.Layout.collapsedContentSpacing : LocalConstant.Layout.contentStackSpacing
+        contentStack.setCustomSpacing(targetContentSpacing, after: topControlsContainer)
+
+        let targetRangeStackSpacing = collapsed ? LocalConstant.Layout.collapsedRangeStackSpacing : LocalConstant.Layout.rangeStackSpacing
+        rangeStack.spacing = targetRangeStackSpacing
     }
 
     private func updateBinSizeButtonTitle(animated: Bool) {
