@@ -15,9 +15,12 @@ final class StatsHourlyBinCell: HoundTableViewCell {
     static let reuseIdentifier = "StatsHourlyBinCell"
 
     private enum LocalConstant {
-        // TODO STATS this should probably by dynamic
         enum Layout {
-            static let progressHeight: CGFloat = 6.0
+            private static let heightToLineHeightRatio: CGFloat = 0.35
+
+            static var progressHeight: CGFloat {
+                Constant.Visual.Font.secondaryRegularLabel.lineHeight * heightToLineHeightRatio
+            }
         }
     }
 

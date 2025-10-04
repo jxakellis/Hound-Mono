@@ -283,7 +283,13 @@ final class StatsVC: HoundViewController {
         shouldScroll: Bool,
         animated: Bool
     ) {
-        let state = ensureAggregatedState(for: binSize, provider: provider, referenceDate: referenceDate)
+        let futureCount = futurePlaceholderCount(for: binSize)
+        let state = ensureAggregatedState(
+            for: binSize,
+            provider: provider,
+            referenceDate: referenceDate,
+            futureCount: futureCount
+        )
         let viewModel = StatsDailyCountsView.ViewModel(
             breakdowns: state.breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
@@ -338,7 +344,12 @@ final class StatsVC: HoundViewController {
         defer { isLoadingOlderAggregated = false }
 
         let referenceDate = previousReferenceDate(for: selectedBinSize, before: earliestBreakdown.date)
-        let newBreakdowns = provider.aggregatedBreakdowns(binSize: selectedBinSize, count: additionalCount, referenceDate: referenceDate)
+        let newBreakdowns = provider.aggregatedBreakdowns(
+            binSize: selectedBinSize,
+            count: additionalCount,
+            referenceDate: referenceDate,
+            futureBinCount: 0
+        )
         guard newBreakdowns.isEmpty == false else {
             managerView.completeAggregatedLoad(hasMore: false)
             return
@@ -359,7 +370,12 @@ final class StatsVC: HoundViewController {
 
     // MARK: - Helpers
 
-    private func ensureAggregatedState(for binSize: StatsBinSize, provider: StatsAnalyticsProvider, referenceDate: Date) -> AggregatedState {
+    private func ensureAggregatedState(
+        for binSize: StatsBinSize,
+        provider: StatsAnalyticsProvider,
+        referenceDate: Date,
+        futureCount: Int
+    ) -> AggregatedState {
         let anchorDate = normalizedAnchorDate(for: binSize, referenceDate: referenceDate)
 
         if var state = aggregatedStates[binSize] {
@@ -372,7 +388,12 @@ final class StatsVC: HoundViewController {
         }
 
         let count = initialAggregatedCount(for: binSize)
-        var breakdowns = provider.aggregatedBreakdowns(binSize: binSize, count: count, referenceDate: referenceDate)
+        var breakdowns = provider.aggregatedBreakdowns(
+            binSize: binSize,
+            count: count,
+            referenceDate: referenceDate,
+            futureBinCount: futureCount
+        )
         breakdowns = extendBreakdownsWithFuturePlaceholders(breakdowns, binSize: binSize, activeDate: anchorDate)
         let state = AggregatedState(breakdowns: breakdowns, activeDate: anchorDate)
         aggregatedStates[binSize] = state

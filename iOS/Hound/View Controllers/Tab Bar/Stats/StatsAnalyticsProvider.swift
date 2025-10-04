@@ -14,8 +14,6 @@ enum StatsConstant {
     }
 }
 
-// TODO STATS TEST that logs from future dates are included and shown
-
 // MARK: - StatsDailyBreakdown
 
 struct StatsDailyBreakdown {
@@ -164,20 +162,34 @@ struct StatsAnalyticsProvider {
 
     // MARK: - Daily Analytics
 
-    func dailyBreakdowns(last numberOfDays: Int, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
+    func dailyBreakdowns(
+        last numberOfDays: Int,
+        referenceDate: Date = Date(),
+        futureCount: Int = 0
+    ) -> [StatsDailyBreakdown] {
         guard numberOfDays > 0 else { return [] }
 
+        let normalizedFutureCount = max(futureCount, 0)
         let referenceDayStart = calendar.startOfDay(for: referenceDate)
         let earliestDayStart = calendar.date(byAdding: .day, value: -(numberOfDays - 1), to: referenceDayStart) ?? referenceDayStart
+        let finalDayStart = calendar.date(byAdding: .day, value: normalizedFutureCount, to: referenceDayStart) ?? referenceDayStart
+        let inclusiveEndDate: Date
+        if normalizedFutureCount > 0 {
+            inclusiveEndDate = calendar.date(byAdding: .day, value: 1, to: finalDayStart) ?? finalDayStart
+        }
+        else {
+            inclusiveEndDate = referenceDate
+        }
 
-        let orderedDayStarts = (0 ..< numberOfDays)
+        let totalDays = numberOfDays + normalizedFutureCount
+        let orderedDayStarts = (0 ..< totalDays)
             .compactMap { offset -> Date? in
                 calendar.date(byAdding: .day, value: offset, to: earliestDayStart)
             }
             .map { calendar.startOfDay(for: $0) }
 
         var countsByDay = Dictionary(uniqueKeysWithValues: orderedDayStarts.map { ($0, [Int: Int]()) })
-        let sequences = filteredSequences(startDate: earliestDayStart, endDate: referenceDate)
+        let sequences = filteredSequences(startDate: earliestDayStart, endDate: inclusiveEndDate)
 
         for sequence in sequences {
             for log in sequence.logs {
@@ -199,16 +211,21 @@ struct StatsAnalyticsProvider {
         }
     }
 
-    func aggregatedBreakdowns(binSize: StatsBinSize, count: Int, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
+    func aggregatedBreakdowns(
+        binSize: StatsBinSize,
+        count: Int,
+        referenceDate: Date = Date(),
+        futureBinCount: Int = 0
+    ) -> [StatsDailyBreakdown] {
         guard count > 0 else { return [] }
 
         switch binSize {
         case .hourly:
             return []
         case .daily:
-            return dailyBreakdowns(last: count, referenceDate: referenceDate)
+            return dailyBreakdowns(last: count, referenceDate: referenceDate, futureCount: futureBinCount)
         case .weekly:
-            return weeklyBreakdowns(last: count, referenceDate: referenceDate)
+            return weeklyBreakdowns(last: count, referenceDate: referenceDate, futureCount: futureBinCount)
         }
     }
 
@@ -256,22 +273,37 @@ struct StatsAnalyticsProvider {
         return calendar.date(byAdding: .day, value: -distance, to: normalizedReference) ?? normalizedReference
     }
 
-    private func weeklyBreakdowns(last numberOfWeeks: Int, referenceDate: Date) -> [StatsDailyBreakdown] {
+    private func weeklyBreakdowns(
+        last numberOfWeeks: Int,
+        referenceDate: Date,
+        futureCount: Int = 0
+    ) -> [StatsDailyBreakdown] {
         guard numberOfWeeks > 0 else { return [] }
 
+        let normalizedFutureCount = max(futureCount, 0)
         let referenceWeekStart = weekStart(for: referenceDate)
         guard let earliestWeekStart = calendar.date(byAdding: .weekOfYear, value: -(numberOfWeeks - 1), to: referenceWeekStart) else {
             return []
         }
 
-        let weekAnchors = (0 ..< numberOfWeeks)
+        let lastWeekStart = calendar.date(byAdding: .weekOfYear, value: normalizedFutureCount, to: referenceWeekStart) ?? referenceWeekStart
+        let inclusiveEndDate: Date
+        if normalizedFutureCount > 0 {
+            inclusiveEndDate = calendar.date(byAdding: .weekOfYear, value: 1, to: lastWeekStart) ?? lastWeekStart
+        }
+        else {
+            inclusiveEndDate = referenceDate
+        }
+
+        let totalWeeks = numberOfWeeks + normalizedFutureCount
+        let weekAnchors = (0 ..< totalWeeks)
             .compactMap { offset -> Date? in
                 calendar.date(byAdding: .weekOfYear, value: offset, to: earliestWeekStart)
             }
             .map { weekStart(for: $0) }
 
         var countsByWeek = Dictionary(uniqueKeysWithValues: weekAnchors.map { ($0, [Int: Int]()) })
-        let sequences = filteredSequences(startDate: earliestWeekStart, endDate: referenceDate)
+        let sequences = filteredSequences(startDate: earliestWeekStart, endDate: inclusiveEndDate)
 
         for sequence in sequences {
             for log in sequence.logs {
