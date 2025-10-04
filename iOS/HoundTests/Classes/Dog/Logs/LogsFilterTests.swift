@@ -283,7 +283,8 @@ final class LogsFilterTests: XCTestCase {
         let wrongSearchLog = makeLog(uuid: Fixture.logUUIDFour,
                                      startDate: Fixture.timeRangeStart.addingTimeInterval(900),
                                      likedBy: Set([Fixture.currentUserId]),
-                                     note: Fixture.mismatchedNote)
+                                     note: Fixture.mismatchedNote,
+                                     customActionName: Fixture.mismatchedActionName)
         XCTAssertFalse(evaluator.matches(wrongSearchLog))
 
         let unlikedLog = makeLog(uuid: Fixture.logUUIDFive,
@@ -322,6 +323,39 @@ final class LogsFilterTests: XCTestCase {
 
         let after = makeLog(uuid: Fixture.logUUIDTen, startDate: Fixture.timeRangeEnd.addingTimeInterval(60))
         XCTAssertFalse(evaluator.matches(after))
+    }
+
+    func testEvaluatorUsesSelectedLogDateField() {
+        let filter = makeFilter()
+        filter.timeRangeField = .logEndDate
+        filter.setTimeRangeFromDate(Fixture.timeRangeStart)
+        filter.setTimeRangeToDate(Fixture.timeRangeEnd)
+
+        let evaluator = filter.makeEvaluator()
+
+        let withoutEndDate = makeLog(uuid: Fixture.logUUIDEleven,
+                                     startDate: Fixture.timeRangeStart.addingTimeInterval(900))
+        XCTAssertTrue(evaluator.matches(withoutEndDate))
+
+        let matchingEndDate = makeLog(uuid: Fixture.logUUIDTwelve,
+                                      startDate: Fixture.timeRangeStart.addingTimeInterval(300),
+                                      endDate: Fixture.timeRangeMid)
+        XCTAssertTrue(evaluator.matches(matchingEndDate))
+
+        let startBeforeEndInside = makeLog(uuid: Fixture.logUUIDThirteen,
+                                           startDate: Fixture.timeRangeStart.addingTimeInterval(-600),
+                                           endDate: Fixture.timeRangeMid)
+        XCTAssertTrue(evaluator.matches(startBeforeEndInside))
+
+        let endDateBeforeRange = makeLog(uuid: Fixture.logUUIDFourteen,
+                                         startDate: Fixture.timeRangeStart.addingTimeInterval(600),
+                                         endDate: Fixture.timeRangeStart.addingTimeInterval(-120))
+        XCTAssertFalse(evaluator.matches(endDateBeforeRange))
+
+        let endDateAfterRange = makeLog(uuid: Fixture.logUUIDFifteen,
+                                        startDate: Fixture.timeRangeStart.addingTimeInterval(600),
+                                        endDate: Fixture.timeRangeEnd.addingTimeInterval(120))
+        XCTAssertFalse(evaluator.matches(endDateAfterRange))
     }
 
     private func configureFamilyForTests() {
@@ -374,15 +408,18 @@ final class LogsFilterTests: XCTestCase {
         uuid: UUID,
         actionId: Int = Fixture.logActionTypeId,
         startDate: Date,
+        endDate: Date? = nil,
         createdBy: String = Fixture.familyHeadUserId,
         likedBy: Set<String> = [],
-        note: String = Fixture.matchNote
+        note: String = Fixture.matchNote,
+        customActionName: String = Fixture.searchText.capitalized
     ) -> Log {
         return Log(
             logUUID: uuid,
             logActionTypeId: actionId,
-            logCustomActionName: Fixture.searchText.capitalized,
+            logCustomActionName: customActionName,
             logStartDate: startDate,
+            logEndDate: endDate,
             logNote: note,
             logCreatedBy: createdBy,
             likedByUserIds: likedBy
@@ -463,9 +500,11 @@ private enum Fixture {
     static let whitespaceSearch = "   "
     static let matchNote = "Evening walk around the block"
     static let mismatchedNote = "Morning run around the block"
+    static let mismatchedActionName = "Hydration Reminder"
 
     static let timeRangeStart = TestHelper.Time.Date.iso8601("2024-05-20T18:00:00Z")
     static let timeRangeEnd = TestHelper.Time.Date.iso8601("2024-05-20T20:00:00Z")
+    static let timeRangeMid = TestHelper.Time.Date.iso8601("2024-05-20T19:00:00Z")
     static let earlierDate = TestHelper.Time.Date.iso8601("2024-05-20T17:00:00Z")
     static let laterDate = TestHelper.Time.Date.iso8601("2024-05-20T21:00:00Z")
 
@@ -479,4 +518,9 @@ private enum Fixture {
     static let logUUIDEight = UUID(uuidString: "33333333-3333-3333-3333-333333333338")!
     static let logUUIDNine = UUID(uuidString: "33333333-3333-3333-3333-333333333339")!
     static let logUUIDTen = UUID(uuidString: "33333333-3333-3333-3333-333333333340")!
+    static let logUUIDEleven = UUID(uuidString: "33333333-3333-3333-3333-333333333341")!
+    static let logUUIDTwelve = UUID(uuidString: "33333333-3333-3333-3333-333333333342")!
+    static let logUUIDThirteen = UUID(uuidString: "33333333-3333-3333-3333-333333333343")!
+    static let logUUIDFourteen = UUID(uuidString: "33333333-3333-3333-3333-333333333344")!
+    static let logUUIDFifteen = UUID(uuidString: "33333333-3333-3333-3333-333333333345")!
 }

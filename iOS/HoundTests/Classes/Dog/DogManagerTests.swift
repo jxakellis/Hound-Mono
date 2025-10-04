@@ -25,8 +25,10 @@ final class DogManagerTests: XCTestCase {
         static let january1Morning = TestHelper.Time.Date.iso8601("2024-01-01T09:00:00Z")
         static let january1Evening = TestHelper.Time.Date.iso8601("2024-01-01T18:00:00Z")
         static let january2Morning = TestHelper.Time.Date.iso8601("2024-01-02T09:30:00Z")
+        static let january2Evening = TestHelper.Time.Date.iso8601("2024-01-02T20:00:00Z")
         static let january2Cutoff = TestHelper.Time.Date.iso8601("2024-01-02T00:00:00Z")
         static let january3Morning = TestHelper.Time.Date.iso8601("2024-01-03T09:30:00Z")
+        static let january4Morning = TestHelper.Time.Date.iso8601("2024-01-04T09:30:00Z")
 
         static let logLimit = 4
         static let reducedLogLimit = 3
@@ -36,6 +38,7 @@ final class DogManagerTests: XCTestCase {
         static let dogUUIDCharlie = UUID(uuidString: "CCCCCCCC-CCCC-CCCC-CCCC-CCCCCCCCCCCC")!
 
         static let logUUIDAlphaRecent = UUID(uuidString: "11111111-1111-1111-1111-111111111111")!
+        static let logUUIDAlphaMid = UUID(uuidString: "88888888-8888-8888-8888-888888888888")!
         static let logUUIDAlphaOld = UUID(uuidString: "22222222-2222-2222-2222-222222222222")!
         static let logUUIDBravoRecent = UUID(uuidString: "33333333-3333-3333-3333-333333333333")!
         static let logUUIDBravoOld = UUID(uuidString: "44444444-4444-4444-4444-444444444444")!
@@ -43,6 +46,9 @@ final class DogManagerTests: XCTestCase {
         static let reminderUUIDOne = UUID(uuidString: "55555555-5555-5555-5555-555555555555")!
         static let reminderUUIDTwo = UUID(uuidString: "66666666-6666-6666-6666-666666666666")!
         static let reminderUUIDThree = UUID(uuidString: "77777777-7777-7777-7777-777777777777")!
+        static let reminderUUIDFour = UUID(uuidString: "88888888-4444-4444-4444-444444444444")!
+        static let reminderUUIDFive = UUID(uuidString: "99999999-5555-5555-5555-555555555555")!
+        static let reminderUUIDSix = UUID(uuidString: "AAAAAAAA-6666-6666-6666-666666666666")!
 
         static let reminderBasis = TestHelper.Time.Date.iso8601("2024-06-01T00:00:00Z")
     }
@@ -227,6 +233,21 @@ final class DogManagerTests: XCTestCase {
         XCTAssertTrue(grouped.isEmpty)
     }
 
+    func testAllLogsGroupedByDateRestrictToSpecificDayWithoutLogsReturnsEmpty() {
+        let environment = makeSampleEnvironment()
+        let filter = LogsFilter(dogManagerForDogUUIDs: environment.manager)
+        let sort = LogsSort(dateType: .logStartDate, sortDirection: .descending)
+
+        let restricted = environment.manager.allLogsGroupedByDate(
+            filter: filter,
+            sort: sort,
+            limit: TestConstant.logLimit,
+            restrictToDay: TestConstant.january4Morning
+        )
+
+        XCTAssertTrue(restricted.isEmpty)
+    }
+
     func testLogCountsByDayAggregatesNormalizedDays() {
         let environment = makeSampleEnvironment()
         let filter = LogsFilter(dogManagerForDogUUIDs: environment.manager)
@@ -302,6 +323,52 @@ final class DogManagerTests: XCTestCase {
 
         XCTAssertEqual(alphaSequence?.logs.map(\.logUUID), [TestConstant.logUUIDAlphaRecent])
         XCTAssertEqual(bravoSequence?.logs.map(\.logUUID), [TestConstant.logUUIDBravoRecent])
+    }
+
+    func testFilteredLogSequencesTreatsZeroLimitAsUnlimitedAndContinuesAfterSkippingLog() {
+        let logRecent = makeLog(
+            uuid: TestConstant.logUUIDAlphaRecent,
+            startDate: TestConstant.january3Morning,
+            actionTypeId: TestConstant.primaryActionTypeId
+        )
+        let logMid = makeLog(
+            uuid: TestConstant.logUUIDAlphaMid,
+            startDate: TestConstant.january2Evening,
+            actionTypeId: TestConstant.primaryActionTypeId
+        )
+        let logOld = makeLog(
+            uuid: TestConstant.logUUIDAlphaOld,
+            startDate: TestConstant.january1Morning,
+            actionTypeId: TestConstant.secondaryActionTypeId
+        )
+        let dog = makeDog(
+            uuid: TestConstant.dogUUIDAlpha,
+            name: TestConstant.dogNameAlpha,
+            logs: [logRecent, logMid, logOld]
+        )
+
+        let manager = DogManager()
+        manager.addDog(dog: dog)
+
+        let filter = LogsFilter(dogManagerForDogUUIDs: manager)
+        filter.filteredDogsUUIDs = [dog.dogUUID]
+        let sort = LogsSort(dateType: .logStartDate, sortDirection: .descending)
+
+        let sequences = manager.filteredLogSequences(
+            filter: filter,
+            sort: sort,
+            limitPerDog: 0,
+            evaluator: filter.makeEvaluator(),
+            additionalFilter: { log in
+                return log.logUUID == TestConstant.logUUIDAlphaMid ? .excludeAndContinue : .include
+            }
+        )
+
+        XCTAssertEqual(sequences.count, 1)
+        XCTAssertEqual(
+            sequences.first?.logs.map(\.logUUID),
+            [TestConstant.logUUIDAlphaRecent, TestConstant.logUUIDAlphaOld]
+        )
     }
 
     func testMatchingRemindersReturnsEarliestEnabledReminderAcrossDogs() {
@@ -405,6 +472,119 @@ final class DogManagerTests: XCTestCase {
             logCustomActionName: nil
         )
         XCTAssertTrue(missing.isEmpty)
+    }
+
+    func testMatchingRemindersOnlyIncludesRequestedDogs() {
+        guard
+            let globalTypes = GlobalTypes.shared,
+            let mapping = globalTypes.mappingLogActionTypeReminderActionTypes.first,
+            let logActionType = globalTypes.logActionTypes.first(where: { $0.logActionTypeId == mapping.logActionTypeId })
+        else {
+            return XCTFail("Missing global type mapping for reminders")
+        }
+
+        let reminderActionTypeId = mapping.reminderActionTypeId
+        let alphaReminder = makeReminder(
+            uuid: TestConstant.reminderUUIDFour,
+            basis: TestConstant.reminderBasis,
+            interval: 120,
+            actionTypeId: reminderActionTypeId
+        )
+        let bravoReminder = makeReminder(
+            uuid: TestConstant.reminderUUIDFive,
+            basis: TestConstant.reminderBasis,
+            interval: 180,
+            actionTypeId: reminderActionTypeId
+        )
+
+        let dogAlpha = makeDog(
+            uuid: TestConstant.dogUUIDAlpha,
+            name: TestConstant.dogNameAlpha,
+            reminders: [alphaReminder]
+        )
+        let dogBravo = makeDog(
+            uuid: TestConstant.dogUUIDBravo,
+            name: TestConstant.dogNameBravo,
+            reminders: [bravoReminder]
+        )
+
+        let manager = DogManager()
+        manager.addDogs(dogs: [dogAlpha, dogBravo])
+
+        let matches = manager.matchingReminders(
+            dogUUIDs: [dogAlpha.dogUUID],
+            logActionType: logActionType,
+            logCustomActionName: nil
+        )
+
+        XCTAssertEqual(matches.count, 1)
+        XCTAssertEqual(matches.first?.0, dogAlpha.dogUUID)
+        XCTAssertEqual(matches.first?.1.reminderUUID, alphaReminder.reminderUUID)
+    }
+
+    func testMatchingRemindersReturnsEarliestReminderPerDog() {
+        guard
+            let globalTypes = GlobalTypes.shared,
+            let mapping = globalTypes.mappingLogActionTypeReminderActionTypes.first,
+            let logActionType = globalTypes.logActionTypes.first(where: { $0.logActionTypeId == mapping.logActionTypeId })
+        else {
+            return XCTFail("Missing global type mapping for reminders")
+        }
+
+        let reminderActionTypeId = mapping.reminderActionTypeId
+        let alphaEarly = makeReminder(
+            uuid: TestConstant.reminderUUIDFour,
+            basis: TestConstant.reminderBasis,
+            interval: 120,
+            actionTypeId: reminderActionTypeId
+        )
+        let alphaLate = makeReminder(
+            uuid: TestConstant.reminderUUIDFive,
+            basis: TestConstant.reminderBasis,
+            interval: 600,
+            actionTypeId: reminderActionTypeId
+        )
+        let bravoEarly = makeReminder(
+            uuid: TestConstant.reminderUUIDSix,
+            basis: TestConstant.reminderBasis,
+            interval: 90,
+            actionTypeId: reminderActionTypeId
+        )
+        let bravoLate = makeReminder(
+            uuid: TestConstant.reminderUUIDThree,
+            basis: TestConstant.reminderBasis,
+            interval: 300,
+            actionTypeId: reminderActionTypeId
+        )
+
+        let dogAlpha = makeDog(
+            uuid: TestConstant.dogUUIDAlpha,
+            name: TestConstant.dogNameAlpha,
+            reminders: [alphaLate, alphaEarly]
+        )
+        let dogBravo = makeDog(
+            uuid: TestConstant.dogUUIDBravo,
+            name: TestConstant.dogNameBravo,
+            reminders: [bravoLate, bravoEarly]
+        )
+
+        let manager = DogManager()
+        manager.addDogs(dogs: [dogAlpha, dogBravo])
+
+        let matches = manager.matchingReminders(
+            dogUUIDs: [dogAlpha.dogUUID, dogBravo.dogUUID],
+            logActionType: logActionType,
+            logCustomActionName: nil
+        )
+
+        XCTAssertEqual(matches.count, 2)
+
+        let matchDictionary = Dictionary(uniqueKeysWithValues: matches.map { (uuid, reminder) in
+            return (uuid, reminder.reminderUUID)
+        })
+
+        XCTAssertEqual(matchDictionary[dogAlpha.dogUUID], alphaEarly.reminderUUID)
+        XCTAssertEqual(matchDictionary[dogBravo.dogUUID], bravoEarly.reminderUUID)
     }
 
     func testMatchingRemindersReturnsEmptyWhenNoAssociatedReminderTypeExists() {

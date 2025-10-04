@@ -14,14 +14,17 @@ final class LogsSortTests: XCTestCase {
         static let logIdAlpha = 101
         static let logIdBeta = 102
         static let logIdGamma = 103
+        static let logIdDelta = 104
 
         static let logUUIDAlpha = UUID(uuidString: "00000000-0000-0000-0000-0000000000a1")!
         static let logUUIDBeta = UUID(uuidString: "00000000-0000-0000-0000-0000000000b2")!
         static let logUUIDGamma = UUID(uuidString: "00000000-0000-0000-0000-0000000000c3")!
+        static let logUUIDDelta = UUID(uuidString: "00000000-0000-0000-0000-0000000000d4")!
 
         static let createdEarly = Date(timeIntervalSince1970: 1_000)
         static let createdMiddle = Date(timeIntervalSince1970: 2_000)
         static let createdLate = Date(timeIntervalSince1970: 3_000)
+        static let createdShared = Date(timeIntervalSince1970: 4_500)
 
         static let modifiedEarly = Date(timeIntervalSince1970: 1_500)
         static let modifiedLate = Date(timeIntervalSince1970: 3_500)
@@ -29,9 +32,25 @@ final class LogsSortTests: XCTestCase {
         static let startEarly = Date(timeIntervalSince1970: 4_000)
         static let startMiddle = Date(timeIntervalSince1970: 5_000)
         static let startLate = Date(timeIntervalSince1970: 6_000)
+        static let startShared = Date(timeIntervalSince1970: 9_000)
 
         static let endEarly = Date(timeIntervalSince1970: 7_000)
         static let endLate = Date(timeIntervalSince1970: 8_000)
+        static let endShared = Date(timeIntervalSince1970: 9_500)
+
+        static let logActionTypeId = 1
+
+        static let expectedDateTypes: [LogsDateType] = [
+            .logStartDate,
+            .logEndDate,
+            .createdDate,
+            .modifiedDate,
+        ]
+
+        static let expectedSortDirections: [LogsSortDirection] = [
+            .descending,
+            .ascending,
+        ]
 
         static let creatorId = "creator"
     }
@@ -60,6 +79,14 @@ final class LogsSortTests: XCTestCase {
         XCTAssertTrue(sort.hasActiveSort)
     }
 
+    func testHasActiveSortWhenDateTypeDiffersFromDefault() {
+        let sort = LogsSort(dateType: .createdDate)
+
+        XCTAssertEqual(sort.dateType, .createdDate)
+        XCTAssertEqual(sort.sortDirection, .defaultSortDirection)
+        XCTAssertTrue(sort.hasActiveSort)
+    }
+
     func testCopyProducesEquivalentValue() {
         let original = LogsSort(dateType: .logEndDate, sortDirection: .ascending)
 
@@ -72,6 +99,23 @@ final class LogsSortTests: XCTestCase {
         XCTAssertEqual(clone.dateType, .logEndDate)
         XCTAssertEqual(clone.sortDirection, .ascending)
         XCTAssertTrue(clone.isEqual(original))
+    }
+
+    func testCopyProducesIndependentInstance() {
+        let original = LogsSort(dateType: .logEndDate, sortDirection: .ascending)
+
+        guard let clone = original.copy() as? LogsSort else {
+            XCTFail("Copy should return LogsSort")
+            return
+        }
+
+        clone.dateType = .createdDate
+        clone.sortDirection = .descending
+
+        XCTAssertEqual(original.dateType, .logEndDate)
+        XCTAssertEqual(original.sortDirection, .ascending)
+        XCTAssertEqual(clone.dateType, .createdDate)
+        XCTAssertEqual(clone.sortDirection, .descending)
     }
 
     func testIsEqualMatchesStoredProperties() {
@@ -98,13 +142,13 @@ final class LogsSortTests: XCTestCase {
     func testAvailableFieldsMatchesDateTypes() {
         let sort = LogsSort()
 
-        XCTAssertEqual(sort.availableFields, LogsDateType.allCases)
+        XCTAssertEqual(sort.availableFields, TestConstant.expectedDateTypes)
     }
 
     func testAvailableDirectionsMatchesSortDirections() {
         let sort = LogsSort()
 
-        XCTAssertEqual(sort.availableDirections, LogsSortDirection.allCases)
+        XCTAssertEqual(sort.availableDirections, TestConstant.expectedSortDirections)
     }
 
     func testSortDescendingByStartDate() {
@@ -130,6 +174,27 @@ final class LogsSortTests: XCTestCase {
         XCTAssertEqual(sortedIdentifiers, [TestConstant.logIdBeta, TestConstant.logIdAlpha, TestConstant.logIdGamma])
     }
 
+    func testSortMaintainsInputOrderWhenDatesMatch() {
+        let logs = makeLogsWithIdenticalStartDates()
+        let sort = LogsSort(dateType: .logStartDate, sortDirection: .descending)
+
+        let sortedIdentifiers = sort.sort(logs).compactMap(\.logId)
+
+        XCTAssertEqual(sortedIdentifiers, [TestConstant.logIdGamma, TestConstant.logIdDelta])
+    }
+
+    func testInstanceSortMatchesStaticSort() {
+        let logs = makeLogs()
+        let sort = LogsSort(dateType: .logStartDate, sortDirection: .ascending)
+
+        let instanceSortedIdentifiers = sort.sort(logs).compactMap(\.logId)
+        let staticSortedIdentifiers = LogsSort
+            .sort(logs, dateType: .logStartDate, sortDirection: .ascending)
+            .compactMap(\.logId)
+
+        XCTAssertEqual(instanceSortedIdentifiers, staticSortedIdentifiers)
+    }
+
     private func makeLogs() -> [Log] {
         let alpha = Log(
             logId: TestConstant.logIdAlpha,
@@ -137,7 +202,7 @@ final class LogsSortTests: XCTestCase {
             logCreated: TestConstant.createdMiddle,
             logCreatedBy: TestConstant.creatorId,
             logLastModified: nil,
-            logActionTypeId: 1,
+            logActionTypeId: TestConstant.logActionTypeId,
             logStartDate: TestConstant.startEarly,
             logEndDate: nil
         )
@@ -148,7 +213,7 @@ final class LogsSortTests: XCTestCase {
             logCreated: TestConstant.createdLate,
             logCreatedBy: TestConstant.creatorId,
             logLastModified: TestConstant.modifiedLate,
-            logActionTypeId: 1,
+            logActionTypeId: TestConstant.logActionTypeId,
             logStartDate: TestConstant.startLate,
             logEndDate: TestConstant.endLate
         )
@@ -159,11 +224,37 @@ final class LogsSortTests: XCTestCase {
             logCreated: TestConstant.createdEarly,
             logCreatedBy: TestConstant.creatorId,
             logLastModified: TestConstant.modifiedEarly,
-            logActionTypeId: 1,
+            logActionTypeId: TestConstant.logActionTypeId,
             logStartDate: TestConstant.startMiddle,
             logEndDate: TestConstant.endEarly
         )
 
         return [alpha, beta, gamma]
+    }
+
+    private func makeLogsWithIdenticalStartDates() -> [Log] {
+        let gamma = Log(
+            logId: TestConstant.logIdGamma,
+            logUUID: TestConstant.logUUIDGamma,
+            logCreated: TestConstant.createdShared,
+            logCreatedBy: TestConstant.creatorId,
+            logLastModified: TestConstant.modifiedEarly,
+            logActionTypeId: TestConstant.logActionTypeId,
+            logStartDate: TestConstant.startShared,
+            logEndDate: TestConstant.endShared
+        )
+
+        let delta = Log(
+            logId: TestConstant.logIdDelta,
+            logUUID: TestConstant.logUUIDDelta,
+            logCreated: TestConstant.createdShared,
+            logCreatedBy: TestConstant.creatorId,
+            logLastModified: TestConstant.modifiedLate,
+            logActionTypeId: TestConstant.logActionTypeId,
+            logStartDate: TestConstant.startShared,
+            logEndDate: TestConstant.endShared
+        )
+
+        return [gamma, delta]
     }
 }
