@@ -284,6 +284,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
         let animations = {
             self.contentView.layoutIfNeeded()
+            self.updateSegmentLabelFonts()
         }
 
         if animated {

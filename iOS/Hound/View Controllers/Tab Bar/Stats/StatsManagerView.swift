@@ -27,6 +27,8 @@ final class StatsManagerView: HoundView,
                 bottom: Constant.Constraint.Spacing.absoluteVertInset,
                 right: Constant.Constraint.Spacing.absoluteHoriInset
             )
+            static let contentStackSpacing = Constant.Constraint.Spacing.contentTallIntraVert
+            static let collapsedContentSpacing: CGFloat = 0.0
         }
 
         enum Animation {
@@ -65,7 +67,7 @@ final class StatsManagerView: HoundView,
     private let contentStack: HoundStackView = {
         let stack = HoundStackView()
         stack.axis = .vertical
-        stack.spacing = Constant.Constraint.Spacing.contentTallIntraVert
+        stack.spacing = LocalConstant.Layout.contentStackSpacing
         stack.isLayoutMarginsRelativeArrangement = true
         stack.layoutMargins = .zero
         return stack
@@ -159,6 +161,8 @@ final class StatsManagerView: HoundView,
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.textColor = UIColor.label
         label.isUserInteractionEnabled = true
+        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        label.setContentHuggingPriority(.defaultLow, for: .vertical)
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .range, delegate: self))
         dropDownManager.register(identifier: .range, label: label, direction: .down, autoscroll: .always)
         return label
@@ -169,6 +173,8 @@ final class StatsManagerView: HoundView,
         label.font = Constant.Visual.Font.tertiaryRegularLabel
         label.textColor = UIColor.secondaryLabel
         label.numberOfLines = 0
+        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        label.setContentHuggingPriority(.defaultLow, for: .vertical)
         return label
     }()
 
@@ -281,6 +287,7 @@ final class StatsManagerView: HoundView,
         super.setupGeneratedViews()
 
         rangeContainer.clipsToBounds = true
+        updateRangeSpacing(collapsed: selectedBinSize != .hourly)
         updateBinSizeButtonTitle(animated: false)
 
         rangeLabel.text = selectedRange.displayName
@@ -393,10 +400,11 @@ final class StatsManagerView: HoundView,
         rangeVisibilityAnimator = nil
 
         if shouldShowRange {
+            updateRangeSpacing(collapsed: false)
+
             guard isCurrentlyExpanded == false else {
-                rangeCollapsedConstraint?.deactivate()
-                rangeContainer.isHidden = false
-                rangeContainer.alpha = LocalConstant.Alpha.visible
+                applyExpandedRangeState()
+                layoutIfNeeded()
                 return
             }
 
@@ -407,7 +415,7 @@ final class StatsManagerView: HoundView,
             rangeCollapsedConstraint?.deactivate()
 
             guard shouldAnimate else {
-                rangeContainer.alpha = LocalConstant.Alpha.visible
+                applyExpandedRangeState()
                 layoutIfNeeded()
                 return
             }
@@ -427,15 +435,10 @@ final class StatsManagerView: HoundView,
                 guard let self else { return }
                 rangeVisibilityAnimator = nil
                 if selectedBinSize == .hourly {
-                    rangeCollapsedConstraint?.deactivate()
-                    rangeContainer.isHidden = false
-                    rangeContainer.alpha = LocalConstant.Alpha.visible
+                    applyExpandedRangeState()
                 }
                 else {
-                    rangeCollapsedConstraint?.activate()
-                    rangeContainer.isHidden = true
-                    rangeContainer.alpha = LocalConstant.Alpha.hidden
-                    dropDownManager.hide(identifier: .range, animated: false)
+                    applyCollapsedRangeState()
                 }
             }
 
@@ -444,25 +447,23 @@ final class StatsManagerView: HoundView,
             return
         }
 
+        dropDownManager.hide(identifier: .range, animated: false)
+        updateRangeSpacing(collapsed: true)
+
         guard isCurrentlyExpanded else {
-            dropDownManager.hide(identifier: .range, animated: false)
-            rangeCollapsedConstraint?.activate()
-            rangeContainer.isHidden = true
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            applyCollapsedRangeState()
+            layoutIfNeeded()
             return
         }
 
-        dropDownManager.hide(identifier: .range, animated: false)
         rangeContainer.isHidden = false
         rangeContainer.alpha = LocalConstant.Alpha.visible
         rangeCollapsedConstraint?.deactivate()
         layoutIfNeeded()
 
         guard shouldAnimate else {
-            rangeCollapsedConstraint?.activate()
+            applyCollapsedRangeState()
             layoutIfNeeded()
-            rangeContainer.isHidden = true
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
             return
         }
 
@@ -482,20 +483,35 @@ final class StatsManagerView: HoundView,
             guard let self else { return }
             rangeVisibilityAnimator = nil
             if selectedBinSize == .hourly {
-                rangeCollapsedConstraint?.deactivate()
-                rangeContainer.isHidden = false
-                rangeContainer.alpha = LocalConstant.Alpha.visible
+                applyExpandedRangeState()
             }
             else {
-                rangeCollapsedConstraint?.activate()
-                rangeContainer.isHidden = true
-                rangeContainer.alpha = LocalConstant.Alpha.hidden
-                dropDownManager.hide(identifier: .range, animated: false)
+                applyCollapsedRangeState()
             }
         }
 
         rangeVisibilityAnimator = animator
         animator.startAnimation()
+    }
+
+    private func applyExpandedRangeState() {
+        updateRangeSpacing(collapsed: false)
+        rangeCollapsedConstraint?.deactivate()
+        rangeContainer.isHidden = false
+        rangeContainer.alpha = LocalConstant.Alpha.visible
+    }
+
+    private func applyCollapsedRangeState() {
+        updateRangeSpacing(collapsed: true)
+        rangeCollapsedConstraint?.activate()
+        rangeContainer.isHidden = true
+        rangeContainer.alpha = LocalConstant.Alpha.hidden
+        dropDownManager.hide(identifier: .range, animated: false)
+    }
+
+    private func updateRangeSpacing(collapsed: Bool) {
+        let targetSpacing = collapsed ? LocalConstant.Layout.collapsedContentSpacing : LocalConstant.Layout.contentStackSpacing
+        contentStack.setCustomSpacing(targetSpacing, after: topControlsContainer)
     }
 
     private func updateBinSizeButtonTitle(animated: Bool) {

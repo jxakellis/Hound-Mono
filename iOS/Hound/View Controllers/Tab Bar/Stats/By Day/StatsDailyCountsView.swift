@@ -139,12 +139,15 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         let shouldAnimateTransition = animated && window != nil && bounds.width > .ulpOfOne
         var snapshot: UIView?
-        if shouldAnimateTransition {
+        if shouldAnimateTransition, let superview {
             layoutIfNeeded()
+            superview.layoutIfNeeded()
             if let generatedSnapshot = snapshotView(afterScreenUpdates: false) {
-                generatedSnapshot.frame = bounds
+                generatedSnapshot.frame = convert(bounds, to: superview)
                 generatedSnapshot.isUserInteractionEnabled = false
-                addSubview(generatedSnapshot)
+                superview.addSubview(generatedSnapshot)
+                superview.bringSubviewToFront(generatedSnapshot)
+                generatedSnapshot.transform = .identity
                 snapshot = generatedSnapshot
             }
         }
@@ -185,7 +188,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
 
         layoutIfNeeded()
-        bringSubviewToFront(snapshot)
         transitionSnapshotView = snapshot
 
         let translation = bounds.width
