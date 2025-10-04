@@ -29,6 +29,7 @@ final class StatsManagerView: HoundView,
             )
             static let contentStackSpacing = Constant.Constraint.Spacing.contentTallIntraVert
             static let collapsedContentSpacing = Constant.Constraint.Spacing.contentTallIntraVert
+            static let collapsedTransitionContentSpacing: CGFloat = 0.0
             static let rangeStackSpacing = Constant.Constraint.Spacing.contentTightIntraVert
             static let collapsedRangeStackSpacing: CGFloat = 0.0
         }
@@ -151,6 +152,8 @@ final class StatsManagerView: HoundView,
         let stack = HoundStackView()
         stack.axis = .vertical
         stack.spacing = LocalConstant.Layout.rangeStackSpacing
+        stack.setContentHuggingPriority(.fittingSizeLevel, for: .vertical)
+        stack.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
         return stack
     }()
     private var rangeCollapsedConstraint: Constraint?
@@ -184,7 +187,12 @@ final class StatsManagerView: HoundView,
         huggingPriority: UILayoutPriority.required.rawValue,
         compressionResistancePriority: UILayoutPriority.required.rawValue
     )
-    private let aggregatedCountsView = StatsDailyCountsView()
+    private let aggregatedCountsView: StatsDailyCountsView = {
+        let view = StatsDailyCountsView()
+        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        view.setContentHuggingPriority(.fittingSizeLevel, for: .vertical)
+        return view
+    }()
 
     // MARK: - Overrides
 
@@ -258,12 +266,10 @@ final class StatsManagerView: HoundView,
         rangeCollapsedConstraint?.deactivate()
 
         rangeStack.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(UIEdgeInsets(
-                top: 0.0,
-                left: LocalConstant.Layout.contentInsets.left,
-                bottom: 0.0,
-                right: LocalConstant.Layout.contentInsets.right
-            ))
+            make.top.equalToSuperview().priority(.high)
+            make.bottom.equalToSuperview().priority(.high)
+            make.leading.equalToSuperview().offset(LocalConstant.Layout.contentInsets.left)
+            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
         }
 
         rangeLabel.snp.makeConstraints { make in
@@ -289,7 +295,7 @@ final class StatsManagerView: HoundView,
         super.setupGeneratedViews()
 
         rangeContainer.clipsToBounds = true
-        updateRangeSpacing(collapsed: selectedBinSize != .hourly)
+        updateRangeSpacing(collapsed: selectedBinSize != .hourly, isTransitioning: false)
         updateBinSizeButtonTitle(animated: false)
 
         rangeLabel.text = selectedRange.displayName
@@ -402,7 +408,7 @@ final class StatsManagerView: HoundView,
         rangeVisibilityAnimator = nil
 
         if shouldShowRange {
-            updateRangeSpacing(collapsed: false)
+            updateRangeSpacing(collapsed: false, isTransitioning: false)
 
             guard isCurrentlyExpanded == false else {
                 applyExpandedRangeState()
@@ -450,7 +456,7 @@ final class StatsManagerView: HoundView,
         }
 
         dropDownManager.hide(identifier: .range, animated: false)
-        updateRangeSpacing(collapsed: true)
+        updateRangeSpacing(collapsed: true, isTransitioning: rangeContainer.isHidden == false)
 
         guard isCurrentlyExpanded else {
             applyCollapsedRangeState()
@@ -497,22 +503,28 @@ final class StatsManagerView: HoundView,
     }
 
     private func applyExpandedRangeState() {
-        updateRangeSpacing(collapsed: false)
+        updateRangeSpacing(collapsed: false, isTransitioning: false)
         rangeCollapsedConstraint?.deactivate()
         rangeContainer.isHidden = false
         rangeContainer.alpha = LocalConstant.Alpha.visible
     }
 
     private func applyCollapsedRangeState() {
-        updateRangeSpacing(collapsed: true)
+        updateRangeSpacing(collapsed: true, isTransitioning: false)
         rangeCollapsedConstraint?.activate()
         rangeContainer.isHidden = true
         rangeContainer.alpha = LocalConstant.Alpha.hidden
         dropDownManager.hide(identifier: .range, animated: false)
     }
 
-    private func updateRangeSpacing(collapsed: Bool) {
-        let targetContentSpacing = collapsed ? LocalConstant.Layout.collapsedContentSpacing : LocalConstant.Layout.contentStackSpacing
+    private func updateRangeSpacing(collapsed: Bool, isTransitioning: Bool) {
+        let targetContentSpacing: CGFloat
+        if collapsed {
+            targetContentSpacing = isTransitioning ? LocalConstant.Layout.collapsedTransitionContentSpacing : LocalConstant.Layout.collapsedContentSpacing
+        }
+        else {
+            targetContentSpacing = LocalConstant.Layout.contentStackSpacing
+        }
         contentStack.setCustomSpacing(targetContentSpacing, after: topControlsContainer)
 
         let targetRangeStackSpacing = collapsed ? LocalConstant.Layout.collapsedRangeStackSpacing : LocalConstant.Layout.rangeStackSpacing
