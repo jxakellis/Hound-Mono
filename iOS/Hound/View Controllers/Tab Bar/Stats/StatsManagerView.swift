@@ -116,9 +116,10 @@ final class StatsManagerView: HoundView,
     }()
 
     private let topControlsSpacerView: HoundView = {
-        let view = HoundView()
-        view.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        view.setContentCompressionResistancePriority(.fittingSizeLevel, for: .horizontal)
+        let view = HoundView(
+                    huggingPriority: UILayoutPriority.defaultLow.rawValue,
+                    compressionResistancePriority: UILayoutPriority.fittingSizeLevel.rawValue
+                )
         return view
     }()
 
@@ -166,8 +167,6 @@ final class StatsManagerView: HoundView,
         label.font = Constant.Visual.Font.primaryRegularLabel
         label.textColor = UIColor.label
         label.isUserInteractionEnabled = true
-        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        label.setContentHuggingPriority(.defaultLow, for: .vertical)
         label.addGestureRecognizer(dropDownManager.showHideDropDownGesture(identifier: .range, delegate: self))
         dropDownManager.register(identifier: .range, label: label, direction: .down, autoscroll: .always)
         return label
@@ -178,8 +177,6 @@ final class StatsManagerView: HoundView,
         label.font = Constant.Visual.Font.tertiaryRegularLabel
         label.textColor = UIColor.secondaryLabel
         label.numberOfLines = 0
-        label.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        label.setContentHuggingPriority(.defaultLow, for: .vertical)
         return label
     }()
 
