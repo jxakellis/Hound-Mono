@@ -34,6 +34,10 @@ final class LogsTimelineSelectorView: HoundView {
             static let weekdayAlpha: CGFloat = 0.75
         }
 
+        enum Header {
+            static let arrowHeightMultiplier: CGFloat = 1.25
+        }
+
         enum Animation {
             static let duration = Constant.Visual.Animation.moveMultipleElements
             static let curve: UIView.AnimationOptions = .curveEaseInOut
@@ -222,13 +226,23 @@ final class LogsTimelineSelectorView: HoundView {
         }
 
         previousButton.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: self) * 1.25)
+            make.height.equalTo(
+                Constant.Constraint.Button.chevronHeight(
+                    for: self,
+                    multiplier: LocalConstant.Header.arrowHeightMultiplier
+                )
+            )
             make.width.equalTo(previousButton.snp.height)
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
 
         nextButton.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: self) * 1.25)
+            make.height.equalTo(
+                Constant.Constraint.Button.chevronHeight(
+                    for: self,
+                    multiplier: LocalConstant.Header.arrowHeightMultiplier
+                )
+            )
             make.width.equalTo(nextButton.snp.height)
                 .multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }

@@ -15,6 +15,10 @@ protocol DogsAddDogReminderTVCDelegate: AnyObject {
 }
 
 final class DogsAddDogReminderTVC: HoundTableViewCell {
+    private enum LocalConstant {
+        static let triggerIndicatorHeightMultiplier: CGFloat = 2.0 / 3.0
+    }
+
     // MARK: - Elements
 
     let containerView: HoundView = {
@@ -255,7 +259,12 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         }
 
         triggerResultIndicatorImageView.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: contentView) / 1.5)
+            make.height.equalTo(
+                Constant.Constraint.Button.regularHeight(
+                    for: contentView,
+                    multiplier: LocalConstant.triggerIndicatorHeightMultiplier
+                )
+            )
             make.width.equalTo(triggerResultIndicatorImageView.snp.height)
         }
 

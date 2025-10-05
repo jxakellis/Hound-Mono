@@ -57,7 +57,7 @@ final class SettingsFamilyHeadTVC: HoundTableViewCell {
         super.setupConstraints()
 
         let inset: CGFloat = 5
-        let iconSize: CGFloat = 50
+        let iconHeight = Constant.Constraint.Button.smallHeight(for: containerView)
 
         containerView.snp.makeConstraints { make in
             make.edges.equalTo(contentView)
@@ -67,7 +67,7 @@ final class SettingsFamilyHeadTVC: HoundTableViewCell {
             make.verticalEdges.equalTo(containerView).inset(inset)
             make.leading.equalTo(containerView).offset(inset)
             make.width.equalTo(iconView.snp.height)
-            make.height.equalTo(iconSize)
+            make.height.equalTo(iconHeight)
         }
 
         displayFullNameLabel.snp.makeConstraints { make in

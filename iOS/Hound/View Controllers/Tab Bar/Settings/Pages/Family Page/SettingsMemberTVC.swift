@@ -90,7 +90,7 @@ final class SettingsFamilyMemberTVC: HoundTableViewCell {
     override func setupConstraints() {
         super.setupConstraints()
 
-        let iconSize: CGFloat = 30
+        let iconHeight = Constant.Constraint.Button.miniHeight(for: containerView)
 
         // containerView
         containerView.snp.makeConstraints { make in
@@ -102,7 +102,7 @@ final class SettingsFamilyMemberTVC: HoundTableViewCell {
             make.verticalEdges.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.width.equalTo(iconView.snp.height)
-            make.height.equalTo(iconSize)
+            make.height.equalTo(iconHeight)
         }
 
         // displayFullNameLabel

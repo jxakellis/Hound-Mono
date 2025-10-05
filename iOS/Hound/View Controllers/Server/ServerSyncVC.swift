@@ -54,6 +54,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         static let familyFetchingLabel = "Fetching Family..."
         static let dogsLogsRemindersFetchingLabel = "Fetching Pets, Logs, and Reminders..."
         static let finalSyncFetchingLabel = "Syncing Offline Changes..."
+        static let progressHeightMultiplier: CGFloat = 0.1
     }
 
     // MARK: - ServerFamilyIntroductionVCDelegate
@@ -618,7 +619,12 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         getRequestsProgressView.snp.makeConstraints { make in
             make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view) * 0.1)
+            make.height.equalTo(
+                Constant.Constraint.Button.regularHeight(
+                    for: view,
+                    multiplier: LocalConstant.progressHeightMultiplier
+                )
+            )
         }
 
         buttonStack.snp.makeConstraints { make in

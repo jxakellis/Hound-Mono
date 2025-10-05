@@ -39,9 +39,12 @@ private struct AdaptiveConstraintDimension {
     }
 
     @MainActor
-    func height(for view: UIView? = nil) -> CGFloat {
+    func height(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+        guard multiplier > 0.0 else { return 0.0 }
+
         let layoutWidth = ConstraintWidthResolver.resolvedWidth(for: view)
-        return baseHeight * ConstraintWidthResolver.scaleFactor(for: layoutWidth)
+        let scaleFactor = ConstraintWidthResolver.scaleFactor(for: layoutWidth)
+        return baseHeight * multiplier * scaleFactor
     }
 }
 
@@ -146,38 +149,38 @@ extension Constant {
             public static let chevronAspectRatio: CGFloat = 65.0 / 100.0
 
             @MainActor
-            public static func megaHeight(for view: UIView? = nil) -> CGFloat {
-                megaDimension.height(for: view)
+            public static func megaHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                megaDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func largeHeight(for view: UIView? = nil) -> CGFloat {
-                largeDimension.height(for: view)
+            public static func largeHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                largeDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func regularHeight(for view: UIView? = nil) -> CGFloat {
-                regularDimension.height(for: view)
+            public static func regularHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                regularDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func smallHeight(for view: UIView? = nil) -> CGFloat {
-                smallDimension.height(for: view)
+            public static func smallHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                smallDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func miniHeight(for view: UIView? = nil) -> CGFloat {
-                miniDimension.height(for: view)
+            public static func miniHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                miniDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func tinyHeight(for view: UIView? = nil) -> CGFloat {
-                tinyDimension.height(for: view)
+            public static func tinyHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                tinyDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func chevronHeight(for view: UIView? = nil) -> CGFloat {
-                chevronDimension.height(for: view)
+            public static func chevronHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                chevronDimension.height(for: view, multiplier: multiplier)
             }
         }
 
@@ -189,28 +192,28 @@ extension Constant {
             private static let megaDatePickerDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.megaDatePicker)
 
             @MainActor
-            public static func textFieldHeight(for view: UIView? = nil) -> CGFloat {
-                textFieldDimension.height(for: view)
+            public static func textFieldHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                textFieldDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func textViewHeight(for view: UIView? = nil) -> CGFloat {
-                textViewDimension.height(for: view)
+            public static func textViewHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                textViewDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func segmentedHeight(for view: UIView? = nil) -> CGFloat {
-                segmentedDimension.height(for: view)
+            public static func segmentedHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                segmentedDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func datePickerHeight(for view: UIView? = nil) -> CGFloat {
-                datePickerDimension.height(for: view)
+            public static func datePickerHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                datePickerDimension.height(for: view, multiplier: multiplier)
             }
 
             @MainActor
-            public static func megaDatePickerHeight(for view: UIView? = nil) -> CGFloat {
-                megaDatePickerDimension.height(for: view)
+            public static func megaDatePickerHeight(for view: UIView? = nil, multiplier: CGFloat = 1.0) -> CGFloat {
+                megaDatePickerDimension.height(for: view, multiplier: multiplier)
             }
         }
 

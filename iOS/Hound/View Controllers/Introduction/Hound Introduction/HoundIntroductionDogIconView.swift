@@ -14,6 +14,10 @@ protocol HoundIntroductionDogIconViewDelegate: AnyObject {
 }
 
 final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+    private enum LocalConstant {
+        static let dogIconHeightMultiplier: CGFloat = 1.25
+    }
+
     // MARK: - UIImagePickerControllerDelegate
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
@@ -122,7 +126,12 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
 
         dogIconButton.snp.makeConstraints { make in
             make.width.equalTo(dogIconButton.snp.height)
-            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: self) * 1.25)
+            make.height.equalTo(
+                Constant.Constraint.Button.largeHeight(
+                    for: self,
+                    multiplier: LocalConstant.dogIconHeightMultiplier
+                )
+            )
         }
 
         finishButton.snp.makeConstraints { make in
