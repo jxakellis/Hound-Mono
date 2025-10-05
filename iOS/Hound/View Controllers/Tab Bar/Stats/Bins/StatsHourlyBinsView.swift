@@ -39,6 +39,7 @@ final class StatsHourlyBinsView: HoundView,
 
     private enum LocalConstant {
         enum Layout {
+            // TODO STATS get rid of this height constraint
             static let tableRowHeight: CGFloat = 56.0
         }
 

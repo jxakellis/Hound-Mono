@@ -150,8 +150,6 @@ final class StatsManagerView: HoundView,
         let stack = HoundStackView()
         stack.axis = .vertical
         stack.spacing = LocalConstant.Layout.rangeStackSpacing
-        stack.setContentHuggingPriority(.fittingSizeLevel, for: .vertical)
-        stack.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
         return stack
     }()
     private var rangeCollapsedConstraint: Constraint?
@@ -181,12 +179,7 @@ final class StatsManagerView: HoundView,
         huggingPriority: UILayoutPriority.required.rawValue,
         compressionResistancePriority: UILayoutPriority.required.rawValue
     )
-    private let aggregatedCountsView: StatsDailyCountsView = {
-        let view = StatsDailyCountsView()
-        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
-        view.setContentHuggingPriority(.fittingSizeLevel, for: .vertical)
-        return view
-    }()
+    private let aggregatedCountsView: StatsDailyCountsView = StatsDailyCountsView(huggingPriority: UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: UILayoutPriority.defaultLow.rawValue)
 
     // MARK: - Overrides
 

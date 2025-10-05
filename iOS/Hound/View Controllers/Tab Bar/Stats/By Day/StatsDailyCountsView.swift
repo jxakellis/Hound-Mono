@@ -25,10 +25,12 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     enum LocalConstant {
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
+            // TODO STATS this is messy. think of a better way
             static let referenceWidth: CGFloat = 375.0
             static let referenceItemWidth: CGFloat = 68.0
             static let minimumItemWidth: CGFloat = 52.0
             static let maximumItemWidth: CGFloat = 110.0
+
             static let loadTriggerContentOffsetBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
             static let loadTriggerVisibleItemBufferCount = 6
         }
@@ -64,6 +66,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
     private var cachedCollectionWidth: CGFloat = 0.0
+    private var cachedCollectionHeight: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
     private weak var transitionSnapshotView: UIView?
@@ -115,7 +118,6 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
-            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumHeight)
         }
 
         noDataLabel.snp.makeConstraints { make in
@@ -127,6 +129,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     override func layoutSubviews() {
         super.layoutSubviews()
         updateItemWidthIfNeeded()
+        updateItemHeightIfNeeded()
         performPendingActiveScrollIfNeeded()
     }
 
@@ -293,8 +296,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         if abs(width - currentItemWidth) > .ulpOfOne {
             currentItemWidth = width
         }
-        let height = max(collectionView.bounds.height, LocalConstant.Layout.minimumHeight)
-        return CGSize(width: currentItemWidth, height: height)
+        // Use the actual available height; do not clamp here
+        return CGSize(width: currentItemWidth, height: collectionView.bounds.height)
     }
 
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
@@ -415,6 +418,14 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                 collectionView.collectionViewLayout.invalidateLayout()
             }
         }
+    }
+
+    private func updateItemHeightIfNeeded() {
+        let boundsHeight = collectionView.bounds.height
+            if abs(boundsHeight - cachedCollectionHeight) > .ulpOfOne {
+                cachedCollectionHeight = boundsHeight
+                collectionView.collectionViewLayout.invalidateLayout()
+            }
     }
 
     private func activeIndexPath() -> IndexPath? {
