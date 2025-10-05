@@ -39,6 +39,7 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         enum Format {
             static let weekdayTemplate = "EEE"
             static let numericMonthDayTemplate = "Md"
+            static let numericMonthDayYearTemplate = "Mdyy"
             static let weekRangeSeparator = " - "
             static let weekRangeEndOffsetDays = 6
         }
@@ -406,10 +407,10 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
 
     private func updateItemHeightIfNeeded() {
         let boundsHeight = collectionView.bounds.height
-            if abs(boundsHeight - cachedCollectionHeight) > .ulpOfOne {
-                cachedCollectionHeight = boundsHeight
-                collectionView.collectionViewLayout.invalidateLayout()
-            }
+        if abs(boundsHeight - cachedCollectionHeight) > .ulpOfOne {
+            cachedCollectionHeight = boundsHeight
+            collectionView.collectionViewLayout.invalidateLayout()
+        }
     }
 
     private func activeIndexPath() -> IndexPath? {
@@ -731,13 +732,24 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
                 return StatsBinBarCell.Label(topText: "This", bottomText: "Week")
             }
 
-            let startText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
+            let weekStart = calendar.startOfDay(for: breakdown.date)
+            let startText = formatted(weekStart, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
             let endDate = calendar.date(
                 byAdding: .day,
                 value: LocalConstant.Format.weekRangeEndOffsetDays,
-                to: breakdown.date
-            ) ?? breakdown.date
-            let endText = formatted(endDate, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
+                to: weekStart
+            ) ?? weekStart
+
+            let yearsWithinWeek: Set<Int> = [
+                calendar.component(.year, from: weekStart),
+                calendar.component(.year, from: endDate)
+            ]
+            let currentYear = calendar.component(.year, from: Date())
+            let shouldAppendYear = yearsWithinWeek.contains { $0 != currentYear }
+            let endTemplate = shouldAppendYear
+            ? LocalConstant.Format.numericMonthDayYearTemplate
+            : LocalConstant.Format.numericMonthDayTemplate
+            let endText = formatted(endDate, template: endTemplate, timeZone: displayTimeZone)
             let rangeText = startText + LocalConstant.Format.weekRangeSeparator + endText
             return StatsBinBarCell.Label(topText: rangeText, bottomText: "")
         }
