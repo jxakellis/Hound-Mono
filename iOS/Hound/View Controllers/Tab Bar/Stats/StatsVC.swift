@@ -417,22 +417,31 @@ final class StatsVC: HoundViewController {
             return
         }
 
-        var uniqueActionTypes: [Int: LogActionType] = [:]
+        var countsByActionType: [Int: (type: LogActionType, count: Int)] = [:]
         for segment in segments {
-            uniqueActionTypes[segment.logActionType.logActionTypeId] = segment.logActionType
-        }
+            let typeId = segment.logActionType.logActionTypeId
+            let sanitizedCount = max(segment.count, 0)
 
-        let sortedActionTypes = uniqueActionTypes.values.sorted { lhs, rhs in
-            if lhs.sortOrder != rhs.sortOrder {
-                return lhs.sortOrder < rhs.sortOrder
+            if let existing = countsByActionType[typeId] {
+                countsByActionType[typeId] = (existing.type, existing.count + sanitizedCount)
             }
-            return lhs.logActionTypeId < rhs.logActionTypeId
+            else {
+                countsByActionType[typeId] = (segment.logActionType, sanitizedCount)
+            }
         }
 
-        let entries = sortedActionTypes.map { type in
+        let sortedTypeCounts = countsByActionType.values.sorted { lhs, rhs in
+            if lhs.type.sortOrder != rhs.type.sortOrder {
+                return lhs.type.sortOrder < rhs.type.sortOrder
+            }
+            return lhs.type.logActionTypeId < rhs.type.logActionTypeId
+        }
+
+        let entries = sortedTypeCounts.map { item in
             StatsLegendView.Entry(
-                title: type.convertToReadableName(customActionName: nil, includeMatchingEmoji: true),
-                color: type.statsColor
+                title: item.type.convertToReadableName(customActionName: nil, includeMatchingEmoji: true),
+                color: item.type.statsColor,
+                count: item.count
             )
         }
 

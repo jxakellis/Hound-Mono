@@ -15,6 +15,7 @@ final class StatsLegendView: HoundView {
     struct Entry {
         let title: String
         let color: UIColor
+        let count: Int
     }
 
     // MARK: - Local Constant
@@ -25,6 +26,7 @@ final class StatsLegendView: HoundView {
             static let verticalInset = Constant.Constraint.Spacing.contentTightIntraVert
             static let colorDiameter = Constant.Visual.Font.tertiaryRegularLabel.lineHeight
             static let minimumHeight = colorDiameter + (verticalInset * 2.0)
+            static let countInset = Constant.Constraint.Spacing.contentTightIntraVert / 2.0
         }
 
         enum Animation {
@@ -33,6 +35,12 @@ final class StatsLegendView: HoundView {
                 .beginFromCurrentState,
                 .allowAnimatedContent
             ]
+        }
+
+        enum Style {
+            static let countFont = Constant.Visual.Font.emphasizedTertiaryRegularLabel
+            static let overflowThreshold: Int = 99
+            static let overflowText = "99+"
         }
     }
 
@@ -113,6 +121,26 @@ final class StatsLegendView: HoundView {
                     make.width.height.equalTo(LocalConstant.Layout.colorDiameter)
                 }
 
+                let countLabel: HoundLabel = {
+                    let label = HoundLabel()
+                    label.font = LocalConstant.Style.countFont
+                    label.textAlignment = .center
+                    label.adjustsFontSizeToFitWidth = true
+                    label.minimumScaleFactor = 0.0
+                    label.textColor = .systemBackground
+                    label.text = self.formattedCountText(for: entry.count)
+                    label.numberOfLines = 1
+                    return label
+                }()
+                colorView.addSubview(countLabel)
+                countLabel.snp.makeConstraints { make in
+                    make.center.equalToSuperview()
+                    make.leading.greaterThanOrEqualToSuperview().offset(LocalConstant.Layout.countInset)
+                    make.trailing.lessThanOrEqualToSuperview().inset(LocalConstant.Layout.countInset)
+                    make.top.greaterThanOrEqualToSuperview().offset(LocalConstant.Layout.countInset)
+                    make.bottom.lessThanOrEqualToSuperview().inset(LocalConstant.Layout.countInset)
+                }
+
                 let label = HoundLabel()
                 label.font = Constant.Visual.Font.tertiaryRegularLabel
                 label.textColor = UIColor.secondaryLabel
@@ -139,5 +167,15 @@ final class StatsLegendView: HoundView {
         else {
             updateContent()
         }
+    }
+
+    // MARK: - Helpers
+
+    private func formattedCountText(for count: Int) -> String {
+        let sanitizedCount = max(count, 0)
+        guard sanitizedCount > LocalConstant.Style.overflowThreshold else {
+            return "\(sanitizedCount)"
+        }
+        return LocalConstant.Style.overflowText
     }
 }
