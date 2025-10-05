@@ -1079,8 +1079,7 @@ final class DogsAddReminderManagerView: HoundView,
     private func remakeCustomActionNameConstraints() {
         reminderCustomActionNameTextField.snp.makeConstraints { make in
             if !reminderCustomActionNameTextField.isHidden {
-                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -1113,8 +1112,7 @@ final class DogsAddReminderManagerView: HoundView,
 
         timeZoneLabel.snp.remakeConstraints { make in
             if !shouldHideTimeZone {
-                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -1141,8 +1139,7 @@ final class DogsAddReminderManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset * 2.0)
         }
         reminderActionLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
         remakeCustomActionNameConstraints()
 
@@ -1152,8 +1149,7 @@ final class DogsAddReminderManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         reminderRecipientsLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         reminderTypeStack.snp.makeConstraints { make in
@@ -1162,8 +1158,7 @@ final class DogsAddReminderManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         reminderTypeLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         remakeTimeZoneConstraints()

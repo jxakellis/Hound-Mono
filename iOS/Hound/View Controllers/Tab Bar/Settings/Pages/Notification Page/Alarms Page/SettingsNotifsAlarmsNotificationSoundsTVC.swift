@@ -93,10 +93,7 @@ final class SettingsNotifsAlarmsNotificationSoundsTVC: HoundTableViewCell {
             make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(contentView.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: contentView))
         }
 
         descriptionLabel.snp.makeConstraints { make in

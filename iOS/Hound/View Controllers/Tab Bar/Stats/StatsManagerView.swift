@@ -230,10 +230,7 @@ final class StatsManagerView: HoundView,
         }
 
         binSizeButton.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             // Keep the control at least square so the drop-down chevron and text never clip
             binSizeButtonMinimumWidthConstraint = make.width
                 .greaterThanOrEqualTo(binSizeButton.snp.height)
@@ -241,10 +238,7 @@ final class StatsManagerView: HoundView,
         }
 
         filterSortControlsView.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
 
         rangeContainer.snp.makeConstraints { make in
@@ -262,10 +256,7 @@ final class StatsManagerView: HoundView,
         }
 
         rangeLabel.snp.makeConstraints { make in
-            make.height.equalTo(rangeContainer.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         legendView.snp.makeConstraints { make in

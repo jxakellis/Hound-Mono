@@ -110,20 +110,14 @@ final class DatePickerSheetVC: HoundViewController {
         cancelButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             make.width.equalTo(cancelButton.snp.height)
         }
 
         clearButton.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             make.width.equalTo(clearButton.snp.height)
         }
 
@@ -136,10 +130,7 @@ final class DatePickerSheetVC: HoundViewController {
         doneButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
     }
 

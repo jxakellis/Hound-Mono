@@ -122,8 +122,7 @@ final class HoundViewPageHeaderView: HoundView {
             make.bottom.lessThanOrEqualTo(self.snp.bottom)
             make.leading.equalTo(pageHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentTightIntraHori)
             make.trailing.equalTo(self.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             make.width.equalTo(backButton.snp.height)
         }
 

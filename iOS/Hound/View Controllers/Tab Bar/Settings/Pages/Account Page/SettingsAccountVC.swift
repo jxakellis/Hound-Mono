@@ -331,10 +331,7 @@ final class SettingsAccountVC: HoundScrollViewController {
             make.centerY.equalTo(userEmailHeaderLabel.snp.centerY)
             make.leading.equalTo(userEmailHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(2.0 * Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.miniHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.miniMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.miniHeight(for: view))
             make.width.equalTo(copyUserEmailButton.snp.height)
         }
 
@@ -352,10 +349,7 @@ final class SettingsAccountVC: HoundScrollViewController {
             make.centerY.equalTo(userIdHeaderLabel.snp.centerY)
             make.leading.equalTo(userIdHeaderLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(2.0 * Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.miniHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.miniMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.miniHeight(for: view))
             make.width.equalTo(copyUserIdButton.snp.height)
         }
 
@@ -367,10 +361,7 @@ final class SettingsAccountVC: HoundScrollViewController {
         redownloadDataButton.snp.makeConstraints { make in
             make.top.equalTo(userIdLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
 
         redownloadDataDescriptionLabel.snp.makeConstraints { make in
@@ -381,20 +372,14 @@ final class SettingsAccountVC: HoundScrollViewController {
         signOutButton.snp.makeConstraints { make in
             make.top.equalTo(redownloadDataDescriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
 
         deleteAccountButton.snp.makeConstraints { make in
             make.top.equalTo(signOutButton.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
     }
 }

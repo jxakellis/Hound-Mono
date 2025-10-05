@@ -73,8 +73,7 @@ final class LogLikesTVC: HoundTableViewCell {
         }
 
         heartImageView.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Button.miniHeight(for: contentView)).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.miniMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.miniHeight(for: contentView))
             make.width.equalTo(heartImageView.snp.height)
         }
     }

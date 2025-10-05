@@ -247,10 +247,7 @@ final class DogsAddDogTriggersView: HoundView, UITableViewDataSource, UITableVie
             make.bottom.equalToSuperview()
             make.leading.equalToSuperview().offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
     }
 

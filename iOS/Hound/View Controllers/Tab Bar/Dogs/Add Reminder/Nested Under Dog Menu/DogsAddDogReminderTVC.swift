@@ -209,8 +209,7 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
                 make.width.equalTo(0)
             }
             else {
-                make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
                 make.width.equalTo(noNotificationIndicator.snp.height)
             }
         }
@@ -256,14 +255,12 @@ final class DogsAddDogReminderTVC: HoundTableViewCell {
         }
 
         triggerResultIndicatorImageView.snp.makeConstraints { make in
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier / 1.5).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight / 1.5)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: contentView) / 1.5)
             make.width.equalTo(triggerResultIndicatorImageView.snp.height)
         }
 
         chevronImageView.snp.makeConstraints { make in
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
 

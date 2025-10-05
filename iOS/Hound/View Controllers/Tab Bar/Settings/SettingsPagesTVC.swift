@@ -101,8 +101,7 @@ final class SettingsPagesTVC: HoundTableViewCell {
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(containerView.snp.centerY)
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
         }
     }
 }

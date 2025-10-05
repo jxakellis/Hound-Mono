@@ -215,10 +215,7 @@ final class SettingsSubscriptionCancelReasonVC: HoundScrollViewController, UITab
             make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: containerView))
         }
     }
 }

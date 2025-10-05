@@ -245,8 +245,7 @@ final class SettingsNotifsSilentModeTVC: HoundTableViewCell {
         silentModeStartHoursDatePicker.snp.makeConstraints { make in
             make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: contentView))
             make.width.equalTo(silentModeStartHoursDatePicker.snp.height).multipliedBy(2.75)
         }
 

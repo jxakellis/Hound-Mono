@@ -272,8 +272,7 @@ final class DogTVC: HoundTableViewCell {
         }
 
         dogNameLabel.snp.makeConstraints { make in
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.megaHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.megaHeight(for: contentView))
         }
 
         labelStack.snp.makeConstraints { make in
@@ -286,8 +285,7 @@ final class DogTVC: HoundTableViewCell {
             make.leading.equalTo(labelStack.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(containerView.snp.centerY)
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
     }

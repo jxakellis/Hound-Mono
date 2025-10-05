@@ -354,10 +354,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.top.equalTo(familyCodeDescriptionLabel.snp.bottom)
                 .offset(Constant.Constraint.Spacing.contentTallIntraVert)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
 
         // membersHeaderLabel
@@ -382,10 +379,7 @@ final class SettingsFamilyVC: HoundScrollViewController, UITableViewDelegate, UI
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.top.equalTo(familyMembersTableView.snp.bottom)
                 .offset(Constant.Constraint.Spacing.contentSectionVert)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
 
         leaveFamilyDescriptionLabel.snp.makeConstraints { make in

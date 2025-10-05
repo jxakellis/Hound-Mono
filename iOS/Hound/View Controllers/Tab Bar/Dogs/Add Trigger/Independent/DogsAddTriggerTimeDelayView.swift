@@ -78,10 +78,7 @@ final class DogsAddTriggerTimeDelayView: HoundView {
             make.top.equalToSuperview()
             make.horizontalEdges.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalToSuperview()
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.megaDatePickerHeight(for: self))
         }
     }
 }

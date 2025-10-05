@@ -243,8 +243,7 @@ class HoundAlertController: HoundViewController {
             for textField in textFields {
                 contentStack.addArrangedSubview(textField)
                 textField.snp.makeConstraints { make in
-                    make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                    make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view))
                 }
             }
         }
@@ -306,8 +305,7 @@ class HoundAlertController: HoundViewController {
 
     private func applyWideButtonConstraints(_ button: UIView) {
         button.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
     }
 

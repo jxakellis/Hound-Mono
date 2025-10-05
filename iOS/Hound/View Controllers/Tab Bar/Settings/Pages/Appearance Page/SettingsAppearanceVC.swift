@@ -628,8 +628,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             make.top.equalTo(interfaceStyleHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(interfaceStyleHeaderLabel.snp.leading)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: view))
         }
 
         // measurementHeaderLabel
@@ -644,8 +643,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             make.top.equalTo(measurementHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: view))
         }
 
         // timeFormatHeaderLabel
@@ -660,8 +658,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             make.top.equalTo(timeFormatHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: view))
         }
 
         // usesDeviceTimeZoneHeaderLabel
@@ -682,8 +679,7 @@ final class SettingsAppearanceVC: HoundScrollViewController,
             make.top.equalTo(usesDeviceTimeZoneHeaderLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view))
         }
 
         // hapticsHeaderLabel

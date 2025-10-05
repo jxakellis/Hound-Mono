@@ -184,8 +184,7 @@ final class DogsAddReminderMonthlyView: HoundView {
         }
 
         timeOfDayDatePicker.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.megaDatePickerHeight(for: self))
         }
     }
 }

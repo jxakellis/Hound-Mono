@@ -157,10 +157,7 @@ final class HoundIntroductionDogNameView: HoundView, UITextFieldDelegate, UIGest
         }
 
         continueButton.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
     }
 }

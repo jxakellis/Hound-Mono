@@ -172,16 +172,14 @@ final class HoundEditPageHeaderView: HoundView {
         leadingButton.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(self.snp.leading).offset(LocalConstant.Layout.headerHorizontalInset)
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             make.width.equalTo(leadingButton.snp.height)
         }
 
         trailingButton.snp.makeConstraints { make in
             make.top.equalTo(self.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(self.snp.trailing).inset(LocalConstant.Layout.headerHorizontalInset)
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             make.width.equalTo(trailingButton.snp.height)
         }
 

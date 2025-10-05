@@ -135,8 +135,7 @@ final class SettingsNotifsAlarmsSnoozeLengthTVC: HoundTableViewCell {
             make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.leading.equalTo(contentView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Input.datePickerHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.datePickerHeight(for: contentView))
         }
 
         // descriptionLabel

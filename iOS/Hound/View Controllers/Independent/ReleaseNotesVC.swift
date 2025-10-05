@@ -210,8 +210,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
                 Constant.Constraint.Spacing.absoluteVertInset + Constant.Constraint.Spacing.dropDownExpansionBuffer
             )
 
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: containerView))
         }
     }
 }

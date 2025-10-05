@@ -534,8 +534,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.contentIntraVert)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
 
-            make.height.equalTo(Constant.Constraint.Button.tinyHeight(for: contentView)).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.tinyMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.tinyHeight(for: contentView))
             make.width.equalTo(likeButton.snp.height)
         }
     }
