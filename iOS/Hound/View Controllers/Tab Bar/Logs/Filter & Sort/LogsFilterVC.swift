@@ -316,7 +316,7 @@ class LogsFilterVC: HoundScrollViewController,
         stack.axis = .vertical
         stack.alignment = .fill
         stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentSectionVert
+        stack.spacing = Constant.Constraint.Spacing.contentIntraVert
         stack.addArrangedSubview(applyButton)
         stack.addArrangedSubview(resetButton)
         return stack
@@ -334,8 +334,9 @@ class LogsFilterVC: HoundScrollViewController,
         stack.addArrangedSubview(dogsStack)
         stack.addArrangedSubview(logActionsStack)
         stack.addArrangedSubview(familyMembersStack)
-        stack.addArrangedSubview(buttonsStack)
         stack.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: familyMembersStack)
+        stack.addArrangedSubview(buttonsStack)
+
         return stack
     }()
 
