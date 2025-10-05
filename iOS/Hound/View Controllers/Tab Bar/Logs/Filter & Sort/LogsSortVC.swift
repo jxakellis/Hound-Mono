@@ -285,7 +285,7 @@ class LogsSortVC: HoundScrollViewController,
 
         dropDownManager.show(
             identifier: type,
-            numberOfRowsToShow: min(6.5, rows),
+            numberOfRowsToShow: min(HoundDropDown<LogsSortDropDownTypes>.LocalConstant.maximumVisibleRows, rows),
             animated: animated
         )
     }

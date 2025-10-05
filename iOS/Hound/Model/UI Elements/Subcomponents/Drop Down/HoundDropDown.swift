@@ -36,18 +36,21 @@ protocol HoundDropDownDataSource {
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath?
 }
 
-private enum LocalConstant {
-    static let showDuration = 0.7
-    static let hideDuration = 0.5
-    static let showDamping: CGFloat = 0.6
-    static let hideDamping: CGFloat = 0.8
-    static let showInitialVelocity: CGFloat = 0.05
-    static let hideInitialVelocity: CGFloat = 0.3
-    static let separatorAlpha: CGFloat = 0.1125
-}
+
 
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
     typealias Identifier = T
+
+    enum LocalConstant {
+        static var showDuration: TimeInterval { 0.7 }
+        static var hideDuration: TimeInterval { 0.5 }
+        static var showDamping: CGFloat { 0.6 }
+        static var hideDamping: CGFloat { 0.8 }
+        static var showInitialVelocity: CGFloat { 0.05 }
+        static var hideInitialVelocity: CGFloat { 0.3 }
+        static var separatorAlpha: CGFloat { 0.1125 }
+        static var maximumVisibleRows: CGFloat { 6.5 }
+    }
 
     // MARK: - UITableViewDelegate & UITableViewDataSource
 

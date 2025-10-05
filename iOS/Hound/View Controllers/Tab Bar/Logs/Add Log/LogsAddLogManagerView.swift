@@ -1803,7 +1803,7 @@ final class LogsAddLogManagerView: HoundView,
 
         dropDownManager.show(
             identifier: type,
-            numberOfRowsToShow: min(6.5, numberOfRows),
+            numberOfRowsToShow: min(HoundDropDown<LogsAddLogDropDownTypes>.LocalConstant.maximumVisibleRows, numberOfRows),
             animated: animated
         )
     }

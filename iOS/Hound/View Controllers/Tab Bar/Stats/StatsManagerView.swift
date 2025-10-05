@@ -43,9 +43,6 @@ final class StatsManagerView: HoundView,
             static let hidden: CGFloat = 0.0
         }
 
-        enum DropDown {
-            static let maximumVisibleRows: CGFloat = 6.5
-        }
     }
 
     // MARK: - Properties
@@ -570,7 +567,7 @@ final class StatsManagerView: HoundView,
         guard let type = identifier as? StatsManagerDropDownType else { return }
         guard type == .range else { return }
 
-        let rowsToShow = min(CGFloat(availableRanges.count), LocalConstant.DropDown.maximumVisibleRows)
+        let rowsToShow = min(CGFloat(availableRanges.count), HoundDropDown<StatsManagerDropDownType>.LocalConstant.maximumVisibleRows)
         dropDownManager.show(identifier: .range, numberOfRowsToShow: rowsToShow, animated: animated)
     }
 

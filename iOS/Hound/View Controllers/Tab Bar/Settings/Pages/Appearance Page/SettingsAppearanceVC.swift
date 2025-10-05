@@ -510,7 +510,10 @@ final class SettingsAppearanceVC: HoundScrollViewController,
         guard let type = identifier as? SettingsAppearanceDropDownTypes else { return }
         switch type {
         case .timeZone:
-            let rows = min(6.5, CGFloat(TimeZone.houndTimeZones.count))
+            let rows = min(
+                HoundDropDown<SettingsAppearanceDropDownTypes>.LocalConstant.maximumVisibleRows,
+                CGFloat(TimeZone.houndTimeZones.count)
+            )
             dropDownManager.show(identifier: .timeZone, numberOfRowsToShow: rows, animated: animated)
         }
     }

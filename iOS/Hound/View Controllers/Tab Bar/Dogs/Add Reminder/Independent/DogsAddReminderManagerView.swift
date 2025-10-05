@@ -881,7 +881,7 @@ final class DogsAddReminderManagerView: HoundView,
 
         dropDownManager.show(
             identifier: type,
-            numberOfRowsToShow: min(6.5, numberOfRows),
+            numberOfRowsToShow: min(HoundDropDown<DogsAddReminderDropDownTypes.LocalConstant.maximumVisibleRows, numberOfRows),
             animated: animated
         )
     }

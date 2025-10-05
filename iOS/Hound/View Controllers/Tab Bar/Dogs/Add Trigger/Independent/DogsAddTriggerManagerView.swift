@@ -675,7 +675,7 @@ final class DogsAddTriggerManagerView: HoundView,
 
         dropDownManager.show(
             identifier: type,
-            numberOfRowsToShow: min(6.5, numberOfRows),
+            numberOfRowsToShow: min(HoundDropDown<DogsAddTriggerDropDownTypes>.LocalConstant.maximumVisibleRows, numberOfRows),
             animated: animated
         )
     }

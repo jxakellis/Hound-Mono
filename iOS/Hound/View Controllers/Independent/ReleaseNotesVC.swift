@@ -110,7 +110,7 @@ final class ReleaseNotesVC: HoundScrollViewController,
             let rows = CGFloat(versions.count)
             dropDownManager.show(
                 identifier: type,
-                numberOfRowsToShow: min(6.5, rows),
+                numberOfRowsToShow: min(HoundDropDown<ReleaseNotesDropDownTypes>.LocalConstant.maximumVisibleRows, rows),
                 animated: animated
             )
         }

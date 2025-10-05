@@ -184,7 +184,11 @@ final class DogsAddTriggerFixedTimeView: HoundView, HoundDropDownDataSource, Hou
             }
         }()
 
-        dropDownManager.show(identifier: type, numberOfRowsToShow: min(6.5, numberOfRows), animated: animated)
+        dropDownManager.show(
+            identifier: type,
+            numberOfRowsToShow: min(HoundDropDown<DogsAddTriggerFixedTimeDropDownTypes>.LocalConstant.maximumVisibleRows, numberOfRows),
+            animated: animated
+        )
     }
 
     func setupCellForDropDown(cell: HoundDropDownTVC, indexPath: IndexPath, identifier: any HoundDropDownType) {

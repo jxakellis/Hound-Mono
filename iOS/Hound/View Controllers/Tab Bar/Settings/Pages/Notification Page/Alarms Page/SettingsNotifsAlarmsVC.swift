@@ -135,7 +135,10 @@ final class SettingsNotifsAlarmsVC: HoundViewController,
         guard let type = identifier as? SettingsNotifsAlarmsDropDownTypes else { return }
         switch type {
         case .notificationSound:
-            let rows = min(6.5, CGFloat(NotificationSound.allCases.count))
+            let rows = min(
+                HoundDropDown<SettingsNotifsAlarmsDropDownTypes>.LocalConstant.maximumVisibleRows,
+                CGFloat(NotificationSound.allCases.count)
+            )
             dropDownManager.show(identifier: .notificationSound, numberOfRowsToShow: rows, animated: animated)
         }
     }
