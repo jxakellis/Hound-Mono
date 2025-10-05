@@ -121,7 +121,7 @@ final class StatsVC: HoundViewController {
                 provider: provider,
                 referenceDate: Date(),
                 shouldScroll: true,
-                animated: true,
+                animated: false,
                 focusOnActiveContent: false
             )
         }
