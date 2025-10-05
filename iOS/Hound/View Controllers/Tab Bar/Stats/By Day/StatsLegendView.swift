@@ -49,7 +49,7 @@ final class StatsLegendView: HoundView {
     private let stackView: HoundStackView = {
         let stack = HoundStackView(huggingPriority: UILayoutPriority.defaultHigh.rawValue, compressionResistancePriority: UILayoutPriority.defaultHigh.rawValue)
         stack.axis = .horizontal
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori * 2
         stack.alignment = .center
         return stack
     }()
