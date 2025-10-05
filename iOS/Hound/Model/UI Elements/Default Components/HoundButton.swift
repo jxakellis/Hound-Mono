@@ -223,6 +223,16 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
     // MARK: - Override Functions
 
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        updateCornerRounding()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateCornerRounding()
+    }
+
     override func setImage(_ image: UIImage?, for state: UIControl.State) {
         super.setImage(image, for: state)
         updateScaleImagePointSize()

@@ -38,7 +38,6 @@ NON-DOCU RELEASE FEATURES
 - fixed presentation bug where if queue multiple simultaneously, then it tried to present them all (aka multiple alarms at once, one 1 alert/vc appears)
 - LogTVC 3 actions for swipe right
 - hex colors for all log types
-
  
 INTERNAL FEATURES
 - date range for generation manager

@@ -146,6 +146,16 @@ class HoundView: UIView, HoundUIProtocol, HoundUIKitProtocol, HoundDynamicBorder
 
     // MARK: - Override Functions
 
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        updateCornerRounding()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateCornerRounding()
+    }
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateDynamicBorderColor(using: previousTraitCollection)

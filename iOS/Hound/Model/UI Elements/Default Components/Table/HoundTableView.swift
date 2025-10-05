@@ -154,6 +154,16 @@ final class HoundTableView: UITableView, HoundUIProtocol, HoundDynamicBorder, Ho
 
     // MARK: - Override Functions
 
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        updateCornerRounding()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateCornerRounding()
+    }
+
     private func applyDefaultSetup() {
         contentMode = .scaleToFill
         showsHorizontalScrollIndicator = false

@@ -259,8 +259,14 @@ class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorn
 
     override func didMoveToSuperview() {
         super.didMoveToSuperview()
+        updateCornerRounding()
         // Reattach background label to the new superview if needed
         updateBackgroundLabel()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateCornerRounding()
     }
 
     // MARK: - Override Functions

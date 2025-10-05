@@ -132,6 +132,16 @@ final class HoundTextView: UITextView, HoundUIProtocol, HoundDynamicBorder, Houn
         fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
     }
 
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        updateCornerRounding()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateCornerRounding()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         checkForOversizedFrame()
