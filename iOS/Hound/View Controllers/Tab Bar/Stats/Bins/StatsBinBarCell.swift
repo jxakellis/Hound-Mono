@@ -294,7 +294,7 @@ final class StatsBinBarCell: UICollectionViewCell {
             UIView.animate(
                 withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0.0,
-                options: [.curveEaseInOut],
+                options: [.curveEaseInOut, .allowUserInteraction, .beginFromCurrentState],
                 animations: animations,
                 completion: nil
             )

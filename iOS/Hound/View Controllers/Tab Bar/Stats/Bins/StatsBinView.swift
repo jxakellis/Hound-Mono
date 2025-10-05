@@ -57,8 +57,7 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         activeDate: Date()
     )
     private var currentMaxVisibleCount: Int = 0
-    private var pendingVisibleMaximumUpdate = false
-    private var shouldAnimatePendingVisibleMaximumUpdate = false
+    private var visibleMaximumUpdateCoordinator = HoundScrollIdleUpdateCoordinator()
     private var isRequestingOlderBreakdowns = false
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
@@ -320,34 +319,27 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
     // MARK: - Helpers
 
     private func setNeedsVisibleMaximumUpdate(animated: Bool, deferIfScrolling: Bool, forceDefer: Bool = false) {
-        let shouldAnimateUpdate = animated && suppressVisibleMaximumAnimations == false
+        let sanitizedAnimation = animated && suppressVisibleMaximumAnimations == false
         let isScrolling = collectionView.isDragging || collectionView.isDecelerating
-        if forceDefer || (deferIfScrolling && isScrolling) {
-            // Defer the max update until scrolling ends so we do not thrash bar heights mid-gesture.
-            pendingVisibleMaximumUpdate = true
-            if shouldAnimateUpdate {
-                shouldAnimatePendingVisibleMaximumUpdate = true
-            }
-            return
-        }
+        let shouldDefer = forceDefer || (deferIfScrolling && isScrolling)
 
-        performVisibleMaximumUpdate(animated: shouldAnimateUpdate)
+                switch visibleMaximumUpdateCoordinator.resolveUpdateRequest(
+                    shouldAnimate: sanitizedAnimation,
+                    shouldDefer: shouldDefer
+                ) {
+                case .deferExecution:
+                    return
+                case let .execute(shouldAnimate):
+                    performVisibleMaximumUpdate(animated: shouldAnimate)
+                }
     }
 
     private func handleScrollCompletion() {
-        guard pendingVisibleMaximumUpdate || shouldAnimatePendingVisibleMaximumUpdate else { return }
-
-        let shouldAnimate = shouldAnimatePendingVisibleMaximumUpdate
-        pendingVisibleMaximumUpdate = false
-        shouldAnimatePendingVisibleMaximumUpdate = false
-
-        performVisibleMaximumUpdate(animated: shouldAnimate)
+        guard let pendingUpdate = visibleMaximumUpdateCoordinator.consumePendingUpdate() else { return }
+        performVisibleMaximumUpdate(animated: pendingUpdate.shouldAnimate)
     }
 
     private func performVisibleMaximumUpdate(animated: Bool) {
-        pendingVisibleMaximumUpdate = false
-        shouldAnimatePendingVisibleMaximumUpdate = false
-
         let visibleIndexPaths = collectionView.indexPathsForVisibleItems
         let maxCount = visibleIndexPaths
             .compactMap { indexPath -> Int? in
@@ -497,7 +489,7 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
                 // cause jarring flashes when the user taps "jump to latest" rapidly.
                 DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.Animation.moveMultipleElements) { [weak self] in
                     guard let self else { return }
-                    guard pendingVisibleMaximumUpdate,
+                    guard visibleMaximumUpdateCoordinator.hasPendingUpdate,
                           collectionView.isDragging == false,
                           collectionView.isDecelerating == false
                     else {
