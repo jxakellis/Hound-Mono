@@ -25,7 +25,7 @@ private enum LocalConstant {
     enum InputHeight {
         static let textField: CGFloat = 45.0
         static let textView: CGFloat = 135.0
-        static let segmented: CGFloat = 37.5
+        static let segmented: CGFloat = 40.0
         static let datePicker: CGFloat = 120.0
         static let megaDatePicker: CGFloat = datePicker * 2.25
     }
@@ -143,30 +143,7 @@ extension Constant {
             private static let miniDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.ButtonHeight.mini)
             private static let tinyDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.ButtonHeight.tiny)
             private static let chevronDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.ButtonHeight.chevron)
-
-            public static let megaHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.mega / LocalConstant.baselineScreenWidth
-            public static var megaMaxHeight: CGFloat { megaDimension.maxHeight }
-
-            public static let largeHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.large / LocalConstant.baselineScreenWidth
-            public static var largeMaxHeight: CGFloat { largeDimension.maxHeight }
-
-            public static let regularHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.regular / LocalConstant.baselineScreenWidth
-            public static var regularMaxHeight: CGFloat { regularDimension.maxHeight }
-
-            public static let smallHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.small / LocalConstant.baselineScreenWidth
-            public static var smallMaxHeight: CGFloat { smallDimension.maxHeight }
-
-            public static let miniHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.mini / LocalConstant.baselineScreenWidth
-            public static var miniMaxHeight: CGFloat { miniDimension.maxHeight }
-
-            public static let tinyHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.tiny / LocalConstant.baselineScreenWidth
-            public static var tinyMaxHeight: CGFloat { tinyDimension.maxHeight }
-
-            // MARK: Chevron Button
-
             public static let chevronAspectRatio: CGFloat = 65.0 / 100.0
-            public static let chevronHeightMultiplier: CGFloat = LocalConstant.ButtonHeight.chevron / LocalConstant.baselineScreenWidth
-            public static var chevronMaxHeight: CGFloat { chevronDimension.maxHeight }
 
             @MainActor
             public static func megaHeight(for view: UIView? = nil) -> CGFloat {
@@ -205,37 +182,11 @@ extension Constant {
         }
 
         public enum Input {
-            // MARK: Text Input Field
-
             private static let textFieldDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.textField)
-
-            // MARK: Text Input Field
-
             private static let textViewDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.textView)
-
-            // MARK: Segmented Input Field
-
             private static let segmentedDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.segmented)
-
-            // MARK: Date Picker Field
-
             private static let datePickerDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.datePicker)
             private static let megaDatePickerDimension = AdaptiveConstraintDimension(baseHeight: LocalConstant.InputHeight.megaDatePicker)
-
-            public static let textFieldHeightMultiplier: CGFloat = LocalConstant.InputHeight.textField / LocalConstant.baselineScreenWidth
-            public static var textFieldMaxHeight: CGFloat { textFieldDimension.maxHeight }
-
-            public static let textViewHeightMultiplier: CGFloat = LocalConstant.InputHeight.textView / LocalConstant.baselineScreenWidth
-            public static var textViewMaxHeight: CGFloat { textViewDimension.maxHeight }
-
-            public static let segmentedHeightMultiplier: CGFloat = LocalConstant.InputHeight.segmented / LocalConstant.baselineScreenWidth
-            public static var segmentedMaxHeight: CGFloat { segmentedDimension.maxHeight }
-
-            public static let datePickerHeightMultiplier: CGFloat = LocalConstant.InputHeight.datePicker / LocalConstant.baselineScreenWidth
-            public static var datePickerMaxHeight: CGFloat { datePickerDimension.maxHeight }
-
-            public static let megaDatePickerHeightMultiplier: CGFloat = LocalConstant.InputHeight.megaDatePicker / LocalConstant.baselineScreenWidth
-            public static var megaDatePickerMaxHeight: CGFloat { megaDatePickerDimension.maxHeight }
 
             @MainActor
             public static func textFieldHeight(for view: UIView? = nil) -> CGFloat {

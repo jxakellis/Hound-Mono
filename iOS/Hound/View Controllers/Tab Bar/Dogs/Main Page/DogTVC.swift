@@ -265,14 +265,13 @@ final class DogTVC: HoundTableViewCell {
         }
 
         houndPaw.snp.makeConstraints { make in
-            make.height.equalTo(dogNameLabel.snp.height).offset(Constant.Constraint.Spacing.contentTightIntraHori * 2.0)
-            make.centerY.equalTo(dogNameLabel.snp.centerY)
+            make.verticalEdges.equalTo(dogNameLabel.snp.verticalEdges).inset(-Constant.Constraint.Spacing.contentIntraHori)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.width.equalTo(houndPaw.snp.height)
         }
 
         dogNameLabel.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Button.megaHeight(for: contentView))
+            make.height.equalTo(Constant.Visual.Font.megaHeaderLabel.lineHeight)
         }
 
         labelStack.snp.makeConstraints { make in

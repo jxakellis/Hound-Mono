@@ -309,7 +309,7 @@ final class DogsAddReminderWeeklyView: HoundView {
         for button in weekdayButtons {
             button.snp.makeConstraints { make in
                 make.width.equalTo(button.snp.height)
-                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularHeight(for: self))
             }
         }
 

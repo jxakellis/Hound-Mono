@@ -291,8 +291,8 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         // Make all stars equal size and square
         for starButton in orderedStarButtons {
             starButton.snp.makeConstraints { make in
-                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view) * 1.5)
                 make.width.equalTo(starButton.snp.height)
+                make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeHeight(for: view))
             }
         }
 
