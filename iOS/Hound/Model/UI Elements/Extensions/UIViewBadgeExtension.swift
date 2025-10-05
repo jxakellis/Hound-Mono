@@ -23,26 +23,33 @@ private enum BadgeConstant {
     static let layerZPosition: CGFloat = 1_000
 }
 
-private final class HoundBadgeLabel: HoundLabel {
-    override init() {
-        super.init()
-        configureBadgeStyling()
-    }
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        configureBadgeStyling()
-    }
-
-    @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
-    required init?(coder: NSCoder) {
-        fatalError("Storyboard or XIB initialization is unsupported. Instantiate programmatically.")
-    }
-
-    private func configureBadgeStyling() {
-        staticCornerRadius = nil
-        roundedCorners = .all
+private final class HoundBadgeLabel: UILabel {
+    private func setup() {
+        layer.cornerRadius = bounds.height / 2
+        layer.masksToBounds = true
+        // keep it above sibling layers
         layer.zPosition = BadgeConstant.layerZPosition
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        setup()
+    }
+
+    override var bounds: CGRect {
+        didSet {
+            setup()
+        }
+    }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        setup()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setup()
     }
 }
 
@@ -79,7 +86,7 @@ extension UIView {
     private var storedBadgeRatio: CGFloat {
         get {
             (objc_getAssociatedObject(self, &badgeRatioKey) as? CGFloat)
-                ?? Constant.Constraint.Badge.defaultRatio
+            ?? Constant.Constraint.Badge.defaultRatio
         }
         set {
             objc_setAssociatedObject(self, &badgeRatioKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -160,8 +167,6 @@ extension UIView {
             else {
                 badgeLabel.text = nil // Show badge, but no text
             }
-
-            refreshBadgeCornerRounding(for: badgeLabel)
         }
         else {
             badgeLabel?.isHidden = true
@@ -172,6 +177,7 @@ extension UIView {
         guard badgeLabel == nil else { return }
 
         let label = HoundBadgeLabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
         label.textAlignment = .center
         label.font = Constant.Visual.Font.badgeLabel
         label.minimumScaleFactor = 0.0
@@ -197,26 +203,5 @@ extension UIView {
 
         badgeLabel = label
         ensureBadgeOnTop()
-    }
-
-    private func refreshBadgeCornerRounding(for badge: HoundBadgeLabel) {
-        let updateCornerRoundingIfPossible = { [weak self, weak badge] in
-            guard let self, let badge else { return }
-
-            self.layoutIfNeeded()
-
-            guard badge.bounds.height > .zero else { return }
-
-            badge.updateCornerRounding()
-        }
-
-        if badge.bounds.height > .zero {
-            updateCornerRoundingIfPossible()
-        }
-        else {
-            setNeedsLayout()
-
-            DispatchQueue.main.async(execute: updateCornerRoundingIfPossible)
-        }
     }
 }

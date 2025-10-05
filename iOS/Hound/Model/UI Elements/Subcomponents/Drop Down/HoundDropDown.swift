@@ -36,8 +36,6 @@ protocol HoundDropDownDataSource {
     func firstSelectedIndexPath(identifier: any HoundDropDownType) -> IndexPath?
 }
 
-
-
 final class HoundDropDown<T: HoundDropDownType>: HoundView, UITableViewDelegate, UITableViewDataSource {
     typealias Identifier = T
 

@@ -20,7 +20,7 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
             static let definitions: [Definition] = [
                 .init(dateComponents: DateComponents(day: dayOffsetPastWeek), readableDescription: "Past Week"),
                 .init(dateComponents: DateComponents(day: dayOffsetPastTwoWeeks), readableDescription: "Past 2 Weeks"),
-                .init(dateComponents: DateComponents(month: monthOffsetPastMonth), readableDescription: "Past Month"),
+                .init(dateComponents: DateComponents(month: monthOffsetPastMonth), readableDescription: "Past Month")
             ]
 
             struct Definition {
