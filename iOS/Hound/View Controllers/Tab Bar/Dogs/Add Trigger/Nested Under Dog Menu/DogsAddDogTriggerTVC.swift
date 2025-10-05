@@ -10,6 +10,26 @@ import SnapKit
 import UIKit
 
 final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+    private enum LocalConstant {
+        enum ActivationWindow {
+            static let dayOffsetPastWeek = -7
+            static let dayOffsetPastTwoWeeks = -14
+            static let monthOffsetPastMonth = -1
+            static let minimumActivationThreshold = 3
+
+            static let definitions: [Definition] = [
+                .init(dateComponents: DateComponents(day: dayOffsetPastWeek), readableDescription: "Past Week"),
+                .init(dateComponents: DateComponents(day: dayOffsetPastTwoWeeks), readableDescription: "Past 2 Weeks"),
+                .init(dateComponents: DateComponents(month: monthOffsetPastMonth), readableDescription: "Past Month"),
+            ]
+
+            struct Definition {
+                let dateComponents: DateComponents
+                let readableDescription: String
+            }
+        }
+    }
+
     // MARK: - UICollectionViewDataSource
 
     func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int {
@@ -159,28 +179,37 @@ final class DogsAddDogTriggerTVC: HoundTableViewCell, UICollectionViewDataSource
 
         let calendar = Calendar.user
         let now = Date()
-        let recent = trigger.triggerActivations
-            .map { $0.activationDate }
-            .filter { calendar.isDate($0, equalTo: now, toGranularity: .weekOfYear) }
+        let activationDates = trigger.triggerActivations
+            .map(\.activationDate)
             .sorted()
 
-        if let last = recent.last {
-            let timeString = last.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
+        let windowMatch = LocalConstant.ActivationWindow.definitions.compactMap { definition -> (dates: [Date], description: String)? in
+            guard let earliestDate = calendar.date(byAdding: definition.dateComponents, to: now) else { return nil }
+
+            let dates = activationDates.filter { $0 >= earliestDate }
+            guard dates.count >= LocalConstant.ActivationWindow.minimumActivationThreshold else { return nil }
+
+            return (dates: dates, description: definition.readableDescription)
+        }.first
+
+        if let latestActivationDate = activationDates.last {
+            let timeString = latestActivationDate.houndFormatted(.formatStyle(date: .omitted, time: .shortened), displayTimeZone: UserConfiguration.timeZone)
             let text: String
-            if calendar.isDateInToday(last) {
+            if calendar.isDateInToday(latestActivationDate) {
                 text = "Last Activated @ \(timeString)"
             }
-            else if calendar.isDateInYesterday(last) {
+            else if calendar.isDateInYesterday(latestActivationDate) {
                 text = "Last Activated Yesterday @ \(timeString)"
             }
             else {
-                let day = last.houndFormatted(.template("EEEE"), displayTimeZone: UserConfiguration.timeZone)
+                let day = latestActivationDate.houndFormatted(.template("EEEE"), displayTimeZone: UserConfiguration.timeZone)
                 text = "Last Activated \(day) @ \(timeString)"
             }
             infoItems.append(text)
-            if recent.count > 1 {
-                infoItems.append("Activated \(recent.count) times in the past week")
-            }
+        }
+
+        if let windowMatch {
+            infoItems.append("Activated \(windowMatch.dates.count)x in \(windowMatch.description)")
         }
         if previousInfoItems != infoItems {
             infoBubbleCollectionView.reloadData()
