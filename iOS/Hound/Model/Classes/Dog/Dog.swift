@@ -474,9 +474,17 @@ final class Dog: NSObject, NSCoding, NSCopying, Comparable {
                 return false
             }
 
-            // If the reminderActionType can have customActionName, then the customActionName need to also match.
-            return associatedReminderActionType.allowsCustom == false
-                || (dogReminder.reminderCustomActionName == logCustomActionName)
+            if associatedReminderActionType.allowsCustom {
+                let normalizedCustomActionName = logCustomActionName?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    ?? ""
+
+                guard dogReminder.reminderCustomActionName == normalizedCustomActionName else {
+                    return false
+                }
+            }
+
+            return true
         }
 
         // Filter out reminders that are already skipping
