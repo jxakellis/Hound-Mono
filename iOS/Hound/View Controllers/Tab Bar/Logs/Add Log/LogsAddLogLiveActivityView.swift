@@ -126,7 +126,7 @@ final class LogsAddLogLiveActivityView: HoundView {
         }
 
         stopButton.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             make.width.equalTo(stopButton.snp.height)
         }

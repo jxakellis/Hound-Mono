@@ -875,14 +875,14 @@ class LogsFilterVC: HoundScrollViewController,
     private func remakeTimeRangeDateConstraints() {
         timeRangeFromDatePicker.snp.remakeConstraints { make in
             if !timeRangeDateStack.isHidden, !timeRangeFromDatePicker.isHidden {
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+                make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: view)).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
             }
         }
 
         timeRangeToDatePicker.snp.remakeConstraints { make in
             if !timeRangeDateStack.isHidden, !timeRangeToDatePicker.isHidden {
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.segmentedHeightMultiplier).priority(.high)
+                make.height.equalTo(Constant.Constraint.Input.segmentedHeight(for: view)).priority(.high)
                 make.height.lessThanOrEqualTo(Constant.Constraint.Input.segmentedMaxHeight)
             }
         }
@@ -904,39 +904,39 @@ class LogsFilterVC: HoundScrollViewController,
         }
 
         timeRangeFieldLabel.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         remakeTimeRangeDateConstraints()
 
         searchTextField.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         filterDogsLabel.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         filterLogActionsSectionLabel.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         filterFamilyMembersLabel.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         applyButton.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
         resetButton.snp.makeConstraints { make in
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }

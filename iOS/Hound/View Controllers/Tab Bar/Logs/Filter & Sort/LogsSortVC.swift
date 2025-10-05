@@ -419,7 +419,7 @@ class LogsSortVC: HoundScrollViewController,
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         dateTypeLabel.snp.makeConstraints { make in
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: containerView)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
@@ -428,14 +428,14 @@ class LogsSortVC: HoundScrollViewController,
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         sortDirectionLabel.snp.makeConstraints { make in
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: containerView)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
         applyButton.snp.makeConstraints { make in
             make.top.equalTo(sortDirectionStack.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: containerView)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
@@ -443,7 +443,7 @@ class LogsSortVC: HoundScrollViewController,
             make.top.equalTo(applyButton.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.horizontalEdges.equalTo(containerView).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: containerView)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
     }

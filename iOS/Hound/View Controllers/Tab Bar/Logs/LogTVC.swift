@@ -399,7 +399,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
         }
 
         contentView.layoutIfNeeded()
-        likeButtonDimension = min(contentView.bounds.width * Constant.Constraint.Button.tinyHeightMultiplier, Constant.Constraint.Button.tinyMaxHeight)
+        likeButtonDimension = Constant.Constraint.Button.tinyHeight(for: contentView)
         let shouldBeInStack = infoItems.isEmpty && logDurationLabel.text == nil
 
         // collectionView is inset on both sides by absoluteHoriInset, and cells have intra spacing between them
@@ -534,7 +534,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.contentIntraVert)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
 
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.tinyHeightMultiplier).priority(.high)
+            make.height.equalTo(Constant.Constraint.Button.tinyHeight(for: contentView)).priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.tinyMaxHeight)
             make.width.equalTo(likeButton.snp.height)
         }
