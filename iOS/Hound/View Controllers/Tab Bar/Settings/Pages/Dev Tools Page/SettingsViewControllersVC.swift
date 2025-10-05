@@ -221,8 +221,15 @@ final class SettingsViewControllersVC: HoundScrollViewController {
     override func setupConstraints() {
         super.setupConstraints()
 
-        dismissAfterHeaderLabel.snp.makeConstraints { make in
+        pageHeaderView.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top)
+
+            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
+        }
+
+        dismissAfterHeaderLabel.snp.makeConstraints { make in
+            make.top.equalTo(pageHeaderView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.leading.equalTo(containerView.snp.leading)
                 .offset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
@@ -248,15 +255,9 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
         }
 
-        pageHeaderView.snp.makeConstraints { make in
+        buttonStack.snp.makeConstraints { make in
             make.top.equalTo(dismissAfterSecondsTextField.snp.bottom)
                 .offset(Constant.Constraint.Spacing.contentSectionVert)
-            make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
-        }
-
-        buttonStack.snp.makeConstraints { make in
-            make.top.equalTo(pageHeaderView.snp.bottom)
-                .offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.bottom.equalTo(containerView.snp.bottom)
