@@ -122,18 +122,12 @@ final class HoundIntroductionDogIconView: HoundView, UIImagePickerControllerDele
 
         dogIconButton.snp.makeConstraints { make in
             make.width.equalTo(dogIconButton.snp.height)
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier * 1.25)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight * 1.25)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: self) * 1.25)
         }
 
         finishButton.snp.makeConstraints { make in
             make.leading.trailing.equalTo(mainStack)
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
     }
 }

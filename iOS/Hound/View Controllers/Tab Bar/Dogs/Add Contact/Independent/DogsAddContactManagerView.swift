@@ -528,18 +528,12 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
 
         for textField in textFields {
             textField.snp.makeConstraints { make in
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
 
         notesTextView.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: self))
         }
 
         remakePolicyConstraints()
@@ -553,10 +547,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     private func remakePolicyConstraints() {
         policyTextField.snp.remakeConstraints { make in
             if !policyStack.isHidden {
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -565,10 +556,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
         for field in [address1TextField, address2TextField, cityTextField, stateTextField, zipTextField] {
             field.snp.remakeConstraints { make in
                 if !addressStack.isHidden {
-                    make.height.equalTo(self.snp.width)
-                        .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                        .priority(.high)
-                    make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                    make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
                 }
             }
         }
@@ -577,10 +565,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     private func remakePhoneConstraints() {
         phoneTextField.snp.remakeConstraints { make in
             if !phoneStack.isHidden {
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -588,10 +573,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     private func remakeEmailConstraints() {
         emailTextField.snp.remakeConstraints { make in
             if !emailStack.isHidden {
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -599,10 +581,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     private func remakeWebsiteConstraints() {
         websiteTextField.snp.remakeConstraints { make in
             if !websiteStack.isHidden {
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -610,10 +589,7 @@ final class DogsAddContactManagerView: HoundView, UITextFieldDelegate, UITextVie
     private func remakeNotesConstraints() {
         notesTextView.snp.remakeConstraints { make in
             if !notesStack.isHidden {
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: self))
             }
         }
     }

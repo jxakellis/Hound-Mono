@@ -868,16 +868,14 @@ final class DogsAddDogVC: HoundScrollViewController, UIImagePickerControllerDele
         saveDogButton.snp.makeConstraints { make in
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
             make.width.equalTo(saveDogButton.snp.height)
         }
 
         backButton.snp.makeConstraints { make in
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
             make.width.equalTo(backButton.snp.height)
         }
     }

@@ -68,8 +68,7 @@ final class SettingsNotifsAlarmsTVC: HoundTableViewCell {
             make.leading.equalTo(headerLabel.snp.trailing).offset(Constant.Constraint.Spacing.contentIntraHori)
             make.trailing.equalTo(contentView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(contentView.snp.centerY)
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
     }

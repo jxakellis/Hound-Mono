@@ -340,16 +340,14 @@ final class DogsAddTriggerVC: HoundScrollViewController {
         saveButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
             make.width.equalTo(saveButton.snp.height)
         }
 
         backButton.snp.makeConstraints { make in
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.leading.equalTo(view.safeAreaLayoutGuide.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
             make.width.equalTo(backButton.snp.height)
         }
     }

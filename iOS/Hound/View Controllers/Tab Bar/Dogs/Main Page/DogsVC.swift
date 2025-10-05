@@ -799,10 +799,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
         for button in [createNewDogButton, createNewContactButton, createNewReminderButton, createNewTriggerButton] {
             button.snp.makeConstraints { make in
                 make.width.equalTo(button.snp.height)
-                make.height.equalTo(view.snp.width)
-                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             }
         }
 
@@ -825,10 +822,7 @@ final class DogsVC: HoundViewController, DogsAddDogVCDelegate, DogsTableVCDelega
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.width.equalTo(createNewMenuButton.snp.height)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.largeHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
         }
 
         // screenDimmer

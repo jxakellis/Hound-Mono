@@ -74,8 +74,7 @@ final class DogsAddReminderCountdownView: HoundView {
         // countdownDatePicker
         countdownDatePicker.snp.makeConstraints { make in
             make.edges.equalToSuperview()
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.megaDatePickerHeight(for: self))
         }
     }
 }

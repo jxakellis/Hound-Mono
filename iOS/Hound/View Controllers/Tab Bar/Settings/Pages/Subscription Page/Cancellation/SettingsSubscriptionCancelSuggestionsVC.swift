@@ -154,10 +154,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
                 .offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: containerView))
         }
 
         // continueButton
@@ -168,10 +165,7 @@ final class SettingsSubscriptionCancelSuggestionsVC: HoundScrollViewController, 
                 .inset(Constant.Constraint.Spacing.absoluteVertInset)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges)
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(containerView.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: containerView))
         }
     }
 }

@@ -883,8 +883,7 @@ final class DogsAddTriggerManagerView: HoundView,
     private func remakeCustomActionNameConstraints() {
         reminderCustomActionNameTextField.snp.remakeConstraints { make in
             if !reminderCustomActionNameTextField.isHidden {
-                make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -898,8 +897,7 @@ final class DogsAddTriggerManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         logReactionsLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         conditionsStack.snp.makeConstraints { make in
@@ -915,8 +913,7 @@ final class DogsAddTriggerManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         reminderResultLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
         remakeCustomActionNameConstraints()
 
@@ -926,8 +923,7 @@ final class DogsAddTriggerManagerView: HoundView,
             make.trailing.equalToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
         triggerTypeLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         triggerViewsStack.snp.makeConstraints { make in

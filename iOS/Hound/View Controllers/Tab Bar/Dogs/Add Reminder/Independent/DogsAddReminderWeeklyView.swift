@@ -309,10 +309,7 @@ final class DogsAddReminderWeeklyView: HoundView {
         for button in weekdayButtons {
             button.snp.makeConstraints { make in
                 make.width.equalTo(button.snp.height)
-                make.height.equalTo(self.snp.width)
-                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             }
         }
 
@@ -321,10 +318,7 @@ final class DogsAddReminderWeeklyView: HoundView {
             make.bottom.equalTo(self.snp.bottom)
             make.leading.equalTo(self.snp.leading)
             make.trailing.equalTo(self.snp.trailing)
-            make.height.equalTo(self.snp.width)
-                .multipliedBy(Constant.Constraint.Input.megaDatePickerHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.megaDatePickerMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.megaDatePickerHeight(for: self))
         }
     }
 }

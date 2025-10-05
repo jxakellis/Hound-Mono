@@ -140,10 +140,7 @@ final class SettingsViewControllersVC: HoundScrollViewController {
             buttonStack.addArrangedSubview(button)
 
             button.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width)
-                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             }
         }
     }
@@ -249,10 +246,7 @@ final class SettingsViewControllersVC: HoundScrollViewController {
                 .offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(containerView.snp.trailing)
                 .inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: view))
         }
 
         buttonStack.snp.makeConstraints { make in

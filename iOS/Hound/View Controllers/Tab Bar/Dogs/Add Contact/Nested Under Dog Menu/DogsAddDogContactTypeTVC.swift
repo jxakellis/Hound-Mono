@@ -124,8 +124,7 @@ final class DogsAddDogContactTypeTVC: HoundTableViewCell {
         }
 
         chevronImageView.snp.makeConstraints { make in
-            make.height.equalTo(contentView.snp.width).multipliedBy(Constant.Constraint.Button.chevronHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.chevronMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.chevronHeight(for: contentView))
             make.width.equalTo(chevronImageView.snp.height).multipliedBy(Constant.Constraint.Button.chevronAspectRatio)
         }
 

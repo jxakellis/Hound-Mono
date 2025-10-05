@@ -635,8 +635,7 @@ final class DogsAddDogManagerView: HoundView,
             make.top.equalTo(dogInfoView.snp.top).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.leading.equalTo(dogInfoView.snp.leading).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.bottom.equalTo(dogInfoView.snp.bottom)
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Button.largeHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.largeHeight(for: self))
             make.width.equalTo(dogIconButton.snp.height)
         }
 
@@ -644,33 +643,27 @@ final class DogsAddDogManagerView: HoundView,
             make.leading.equalTo(dogIconButton.snp.trailing).offset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.trailing.equalTo(dogInfoView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.centerY.equalTo(dogIconButton.snp.centerY)
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         birthdayTextField.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         sexLabel.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         microchipTextField.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         licenseTextField.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textFieldHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         notesTextView.snp.makeConstraints { make in
-            make.height.equalTo(self.snp.width).multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: self))
         }
 
         var previousView: UIView?

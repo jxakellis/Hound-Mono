@@ -1150,8 +1150,6 @@ final class LogsVC: HoundViewController,
             make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
             make.height.equalTo(Constant.Constraint.Button.largeHeight(for: view))
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.largeMaxHeight)
             make.width.equalTo(addLogButton.snp.height)
         }
 
@@ -1163,8 +1161,6 @@ final class LogsVC: HoundViewController,
 
         displayModeButton.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             displayModeButtonMinimumWidthConstraint = make.width
                 .greaterThanOrEqualTo(displayModeButton.snp.height)
                 .constraint
@@ -1172,15 +1168,11 @@ final class LogsVC: HoundViewController,
 
         recordingIndicatorButton.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
             make.width.equalTo(recordingIndicatorButton.snp.height)
         }
 
         filterSortControlsView.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
         }
 
         timelineSelectorView.snp.makeConstraints { make in

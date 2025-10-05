@@ -97,19 +97,13 @@ class BluePawVC: HoundViewController {
         backButton.snp.makeConstraints { make in
             make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(view.safeAreaLayoutGuide.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             make.width.equalTo(backButton.snp.height)
         }
 
         houndPaw.snp.makeConstraints { make in
             make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.megaHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.megaHeight(for: view))
             make.width.equalTo(houndPaw.snp.height)
         }
 

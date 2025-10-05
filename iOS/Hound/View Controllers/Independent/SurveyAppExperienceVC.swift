@@ -291,10 +291,7 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         // Make all stars equal size and square
         for starButton in orderedStarButtons {
             starButton.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width)
-                    .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier * 1.5)
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight * 1.5)
+                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view) * 1.5)
                 make.width.equalTo(starButton.snp.height)
             }
         }
@@ -309,20 +306,14 @@ class SurveyAppExperienceVC: HoundScrollViewController, UITextViewDelegate {
         suggestionTextView.snp.makeConstraints { make in
             make.top.equalTo(descriptionLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Input.textViewHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: view))
         }
 
         // submitButton
         submitButton.snp.makeConstraints { make in
             make.top.equalTo(suggestionTextView.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(containerView.snp.horizontalEdges).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             make.bottom.equalTo(containerView.snp.bottom).inset(Constant.Constraint.Spacing.absoluteVertInset)
         }
     }

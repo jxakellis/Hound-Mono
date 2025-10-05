@@ -611,16 +611,14 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
         houndPaw.snp.makeConstraints { make in
             make.centerX.equalTo(view.safeAreaLayoutGuide.snp.centerX)
             make.centerY.equalTo(view.snp.centerY)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.megaHeightMultiplier).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.megaHeight(for: view))
             make.width.equalTo(houndPaw.snp.height)
         }
 
         getRequestsProgressView.snp.makeConstraints { make in
             make.top.equalTo(houndPaw.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier * 0.1).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight * 0.1)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view) * 0.1)
         }
 
         buttonStack.snp.makeConstraints { make in
@@ -630,8 +628,7 @@ final class ServerSyncVC: HoundViewController, ServerFamilyIntroductionVCDelegat
 
         for button in [retryConnectionButton, retryLoginButton, goToLoginPageButton] {
             button.snp.makeConstraints { make in
-                make.height.equalTo(view.snp.width).multipliedBy(Constant.Constraint.Button.regularHeightMultiplier).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             }
         }
     }

@@ -617,10 +617,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         backButton.snp.makeConstraints { make in
             make.top.equalTo(containerView.snp.top).offset(Constant.Constraint.Spacing.absoluteVertInset)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteCircleHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
             make.width.equalTo(backButton.snp.height)
         }
 
@@ -636,10 +633,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
         houndPaw.snp.makeConstraints { make in
             make.top.equalTo(headerLabel.snp.bottom).offset(Constant.Constraint.Spacing.contentTallIntraVert)
             make.centerX.equalTo(containerView.snp.centerX)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.megaHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.megaMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.megaHeight(for: view))
             make.width.equalTo(houndPaw.snp.height)
         }
 
@@ -680,10 +674,7 @@ final class SettingsSubscriptionVC: HoundScrollViewController, UITableViewDelega
             make.top.equalTo(tableView.snp.bottom).offset(Constant.Constraint.Spacing.contentSectionVert)
             make.leading.equalTo(containerView.snp.leading).offset(Constant.Constraint.Spacing.absoluteHoriInset)
             make.trailing.equalTo(containerView.snp.trailing).inset(Constant.Constraint.Spacing.absoluteHoriInset)
-            make.height.equalTo(view.snp.width)
-                .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
-                .priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: view))
         }
 
         // redeemRestoreButtonStack

@@ -1720,8 +1720,6 @@ final class LogsAddLogManagerView: HoundView,
 
             value.snp.makeConstraints { make in
                 make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
-                    .priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
             }
         }
 
@@ -2075,8 +2073,7 @@ final class LogsAddLogManagerView: HoundView,
     private func remakeFamilyMemberConstraints() {
         familyMemberLabel.snp.remakeConstraints { make in
             if !familyMemberLabel.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -2084,8 +2081,7 @@ final class LogsAddLogManagerView: HoundView,
     private func remakeCustomActionNameConstraints() {
         logCustomActionNameTextField.snp.remakeConstraints { make in
             if !logCustomActionNameTextField.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -2093,23 +2089,20 @@ final class LogsAddLogManagerView: HoundView,
     private func remakeStartDateConstraints() {
         logStartDateLabel.snp.remakeConstraints { make in
             if !logStartDateLabel.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
                 make.centerY.equalTo(logStartDateRowStack.snp.centerY)
             }
         }
         liveActivityStartButton.snp.remakeConstraints { make in
             if !liveActivityStartButton.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Button.smallHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Button.smallMaxHeight)
+                make.height.equalTo(Constant.Constraint.Button.smallHeight(for: self))
                 make.width.equalTo(liveActivityStartButton.snp.height)
                 make.centerY.equalTo(logStartDateRowStack.snp.centerY)
             }
         }
         logStartDatePicker.snp.remakeConstraints { make in
             if !logStartDatePicker.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.datePickerHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.datePickerHeight(for: self))
             }
         }
     }
@@ -2117,15 +2110,13 @@ final class LogsAddLogManagerView: HoundView,
     private func remakeEndDateConstraints() {
         logEndDateLabel.snp.remakeConstraints { make in
             if !logEndDateLabel.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
 
         logEndDatePicker.snp.remakeConstraints { make in
             if !logEndDatePicker.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.datePickerHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.datePickerMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.datePickerHeight(for: self))
             }
         }
     }
@@ -2134,14 +2125,12 @@ final class LogsAddLogManagerView: HoundView,
         logNumberOfLogUnitsTextField.snp.remakeConstraints { make in
             make.width.equalTo(logUnitLabel.snp.width).multipliedBy(1.0 / 3.0)
             if !logNumberOfLogUnitsTextField.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
         logUnitLabel.snp.remakeConstraints { make in
             if !logUnitLabel.isHiddenInStackHierarchy() {
-                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-                make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+                make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
             }
         }
     }
@@ -2322,13 +2311,11 @@ final class LogsAddLogManagerView: HoundView,
         remakeFamilyMemberConstraints()
 
         parentDogLabel.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         logActionLabel.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self)).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textFieldMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
         remakeCustomActionNameConstraints()
@@ -2340,8 +2327,7 @@ final class LogsAddLogManagerView: HoundView,
         remakeLogUnitConstraints()
 
         logNoteTextView.snp.makeConstraints { make in
-            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: self)).priority(.high)
-            make.height.lessThanOrEqualTo(Constant.Constraint.Input.textViewMaxHeight)
+            make.height.equalTo(Constant.Constraint.Input.textViewHeight(for: self))
         }
     }
 }
