@@ -41,8 +41,8 @@ final class LogsTimelineWeekRowView: HoundView {
         }
 
         enum DayBadge {
-            static let overflowThreshold = 9
-            static let overflowText = "9+"
+            static let overflowThreshold = 99
+            static let overflowText = "99+"
         }
     }
 
