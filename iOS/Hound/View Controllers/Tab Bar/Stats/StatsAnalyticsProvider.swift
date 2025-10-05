@@ -96,17 +96,17 @@ enum StatsTimeRange: CaseIterable {
 
         switch self {
         case .pastDay:
-            return "Showing \(formattedTotal) logs from the past 24 hours"
+            return "Includes \(formattedTotal) logs from the past 24 hours"
         case .pastWeek:
-            return "Showing \(formattedTotal) logs from the past 7 days"
+            return "Includes \(formattedTotal) logs from the past 7 days"
         case .pastTwoWeeks:
-            return "Showing \(formattedTotal) logs from the past 14 days"
+            return "Includes \(formattedTotal) logs from the past 14 days"
         case .pastMonth:
-            return "Showing \(formattedTotal) logs from the past month"
+            return "Includes \(formattedTotal) logs from the past month"
         case .pastThreeMonths:
-            return "Showing \(formattedTotal) logs from the past 3 months"
+            return "Includes \(formattedTotal) logs from the past 3 months"
         case .pastYear:
-            return "Showing \(formattedTotal) logs from the past year"
+            return "Includes \(formattedTotal) logs from the past year"
         }
     }
 
