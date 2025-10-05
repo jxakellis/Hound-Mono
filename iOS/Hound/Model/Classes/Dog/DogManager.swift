@@ -157,13 +157,13 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             return allLogsGroupedByDate(filter: filter, sort: sort, day: restrictToDay, limit: limit, evaluator: evaluator)
         }
 
-        let sequences = filteredLogSequences(
+        let dogUUIDLogPairs = mergedLogPairs(
             filter: filter,
             sort: sort,
-            limitPerDog: limit,
-            evaluator: evaluator
+            limit: limit,
+            evaluator: evaluator,
+            additionalFilter: nil
         )
-        let dogUUIDLogPairs = mergedLogPairs(from: sequences, sort: sort, limit: limit)
         return groupLogsByDay(dogUUIDLogPairs: dogUUIDLogPairs, sort: sort)
     }
 
@@ -178,10 +178,10 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         let startOfDay = calendar.startOfDay(for: day)
         guard let endOfDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) else { return [] }
 
-        let sequences = filteredLogSequences(
+        let dogUUIDLogPairs = mergedLogPairs(
             filter: filter,
             sort: sort,
-            limitPerDog: limit,
+            limit: limit,
             evaluator: evaluator,
             additionalFilter: { log in
                 let dateValue = sort.dateType.dateForDateType(log)
@@ -198,8 +198,6 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 return .include
             }
         )
-
-        let dogUUIDLogPairs = mergedLogPairs(from: sequences, sort: sort, limit: limit)
         return groupLogsByDay(dogUUIDLogPairs: dogUUIDLogPairs, sort: sort)
     }
 
@@ -225,10 +223,11 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         let daySet = Set(uniqueDays)
         let evaluator = filter.makeEvaluator()
 
-        let sequences = filteredLogSequences(
-            filter: filter,
+        var iterators = makeFilteredLogIterators(
+            filteredDogUUIDs: filter.filteredDogsUUIDs,
             sort: sort,
             limitPerDog: nil,
+            requiresEvaluation: evaluator.requiresEvaluation,
             evaluator: evaluator,
             additionalFilter: { log in
                 let dateValue = sort.dateType.dateForDateType(log)
@@ -246,14 +245,16 @@ final class DogManager: NSObject, NSCoding, NSCopying {
             }
         )
 
-        for sequence in sequences {
-            for log in sequence.logs {
+        for index in iterators.indices {
+            var iterator = iterators[index]
+            while let log = iterator.next() {
                 let dateValue = sort.dateType.dateForDateType(log)
                 let normalized = calendar.startOfDay(for: dateValue)
                 guard daySet.contains(normalized) else { continue }
 
                 counts[normalized, default: 0] += 1
             }
+            iterators[index] = iterator
         }
 
         return counts
@@ -295,6 +296,75 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         let logs: [Log]
     }
 
+    private struct FilteredLogIterator {
+        let dogUUID: UUID
+        private let logs: [Log]
+        private let limit: Int?
+        private let requiresEvaluation: Bool
+        private let evaluator: LogsFilterEvaluator
+        private let additionalFilter: AdditionalLogFilter?
+        private var index: Int = 0
+        private var emittedCount: Int = 0
+        private var shouldStop: Bool = false
+
+        init(
+            dogUUID: UUID,
+            logs: [Log],
+            limit: Int?,
+            requiresEvaluation: Bool,
+            evaluator: LogsFilterEvaluator,
+            additionalFilter: AdditionalLogFilter?
+        ) {
+            self.dogUUID = dogUUID
+            self.logs = logs
+            self.limit = limit
+            self.requiresEvaluation = requiresEvaluation
+            self.evaluator = evaluator
+            self.additionalFilter = additionalFilter
+        }
+
+        var estimatedRemainingCount: Int {
+            let remaining = logs.count - index
+            if let limit {
+                return max(0, min(limit - emittedCount, remaining))
+            }
+            return max(0, remaining)
+        }
+
+        mutating func next() -> Log? {
+            guard shouldStop == false else { return nil }
+            if let limit, emittedCount >= limit {
+                return nil
+            }
+
+            while index < logs.count {
+                let log = logs[index]
+                index += 1
+
+                if let additionalFilter {
+                    switch additionalFilter(log) {
+                    case .include:
+                        break
+                    case .excludeAndContinue:
+                        continue
+                    case .excludeAndStop:
+                        shouldStop = true
+                        return nil
+                    }
+                }
+
+                if requiresEvaluation && evaluator.matches(log) == false {
+                    continue
+                }
+
+                emittedCount += 1
+                return log
+            }
+
+            return nil
+        }
+    }
+
     /// Returns sorted sequences of logs for each dog that satisfies the provided filter constraints.
     /// - Parameters:
     ///   - filter: The base `LogsFilter` to evaluate.
@@ -309,12 +379,78 @@ final class DogManager: NSObject, NSCoding, NSCopying {
         evaluator: LogsFilterEvaluator,
         additionalFilter: AdditionalLogFilter? = nil
     ) -> [FilteredLogSequence] {
-        let normalizedLimit = (limitPerDog ?? 0) > 0 ? limitPerDog : nil
         let requiresEvaluation = evaluator.requiresEvaluation
         let filteredDogUUIDs = filter.filteredDogsUUIDs
 
         var sequences: [FilteredLogSequence] = []
         sequences.reserveCapacity(dogs.count)
+
+        let normalizedLimit = (limitPerDog ?? 0) > 0 ? limitPerDog : nil
+
+        if requiresEvaluation == false, additionalFilter == nil {
+            for dog in dogs {
+                if filteredDogUUIDs.isEmpty == false,
+                   filteredDogUUIDs.contains(dog.dogUUID) == false {
+                    continue
+                }
+
+                var sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+
+                if let limit = normalizedLimit, sortedLogs.count > limit {
+                    sortedLogs = Array(sortedLogs.prefix(limit))
+                }
+
+                guard sortedLogs.isEmpty == false else { continue }
+                sequences.append(FilteredLogSequence(dogUUID: dog.dogUUID, logs: sortedLogs))
+            }
+
+            return sequences
+        }
+
+        var iterators = makeFilteredLogIterators(
+            filteredDogUUIDs: filteredDogUUIDs,
+            sort: sort,
+            limitPerDog: normalizedLimit,
+            requiresEvaluation: requiresEvaluation,
+            evaluator: evaluator,
+            additionalFilter: additionalFilter
+        )
+
+        for index in iterators.indices {
+            var iterator = iterators[index]
+            let capacityHint = iterator.estimatedRemainingCount
+            var filteredLogs: [Log] = []
+            if capacityHint > 0 {
+                filteredLogs.reserveCapacity(capacityHint)
+            }
+
+            while let log = iterator.next() {
+                filteredLogs.append(log)
+            }
+
+            guard filteredLogs.isEmpty == false else { continue }
+            sequences.append(FilteredLogSequence(dogUUID: iterator.dogUUID, logs: filteredLogs))
+            iterators[index] = iterator
+        }
+
+        return sequences
+    }
+
+    private func makeFilteredLogIterators(
+        filteredDogUUIDs: Set<UUID>,
+        sort: LogsSort,
+        limitPerDog: Int?,
+        requiresEvaluation: Bool,
+        evaluator: LogsFilterEvaluator,
+        additionalFilter: AdditionalLogFilter?
+    ) -> [FilteredLogIterator] {
+        let normalizedLimit: Int? = {
+            guard let limitPerDog, limitPerDog > 0 else { return nil }
+            return limitPerDog
+        }()
+
+        var iterators: [FilteredLogIterator] = []
+        iterators.reserveCapacity(dogs.count)
 
         for dog in dogs {
             if filteredDogUUIDs.isEmpty == false,
@@ -322,98 +458,144 @@ final class DogManager: NSObject, NSCoding, NSCopying {
                 continue
             }
 
-            var sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            let sortedLogs = dog.logManager.sortedDogLogs(dateType: sort.dateType, sortDirection: sort.sortDirection)
+            guard sortedLogs.isEmpty == false else { continue }
 
-            if requiresEvaluation == false, additionalFilter == nil {
-                if let limit = normalizedLimit, sortedLogs.count > limit {
-                    sortedLogs = Array(sortedLogs.prefix(limit))
-                }
+            let iterator = FilteredLogIterator(
+                dogUUID: dog.dogUUID,
+                logs: sortedLogs,
+                limit: normalizedLimit,
+                requiresEvaluation: requiresEvaluation,
+                evaluator: evaluator,
+                additionalFilter: additionalFilter
+            )
 
-                guard sortedLogs.isEmpty == false else { continue }
-                sequences.append(FilteredLogSequence(dogUUID: dog.dogUUID, logs: sortedLogs))
-                continue
-            }
-
-            var filteredLogs: [Log] = []
-            filteredLogs.reserveCapacity(normalizedLimit ?? sortedLogs.count)
-            var shouldTerminateSequence = false
-
-            for log in sortedLogs {
-                if let additionalFilter {
-                    let evaluation = additionalFilter(log)
-                    switch evaluation {
-                    case .include:
-                        break
-                    case .excludeAndContinue:
-                        continue
-                    case .excludeAndStop:
-                        shouldTerminateSequence = true
-                    }
-                }
-
-                if shouldTerminateSequence {
-                    break
-                }
-
-                if requiresEvaluation && evaluator.matches(log) == false {
-                    continue
-                }
-
-                filteredLogs.append(log)
-                if let limit = normalizedLimit, filteredLogs.count >= limit {
-                    break
-                }
-            }
-
-            guard filteredLogs.isEmpty == false else { continue }
-            sequences.append(FilteredLogSequence(dogUUID: dog.dogUUID, logs: filteredLogs))
+            iterators.append(iterator)
         }
 
-        return sequences
+        return iterators
     }
 
     private func mergedLogPairs(
-        from sequences: [FilteredLogSequence],
+        filter: LogsFilter,
         sort: LogsSort,
-        limit: Int
+        limit: Int,
+        evaluator: LogsFilterEvaluator,
+        additionalFilter: AdditionalLogFilter?
     ) -> [(UUID, Log)] {
-        typealias SequenceState = (uuid: UUID, logs: [Log], index: Int)
-        var sequenceStates: [SequenceState] = sequences.map { sequence in
-            return SequenceState(uuid: sequence.dogUUID, logs: sequence.logs, index: 0)
+        guard limit > 0 else { return [] }
+
+        var iterators = makeFilteredLogIterators(
+            filteredDogUUIDs: filter.filteredDogsUUIDs,
+            sort: sort,
+            limitPerDog: limit,
+            requiresEvaluation: evaluator.requiresEvaluation,
+            evaluator: evaluator,
+            additionalFilter: additionalFilter
+        )
+
+        var heap = LogHeap(sort: sort)
+        for index in iterators.indices {
+            var iterator = iterators[index]
+            guard let log = iterator.next() else { continue }
+            heap.insert(LogHeap.Entry(iteratorIndex: index, dogUUID: iterator.dogUUID, log: log))
+            iterators[index] = iterator
         }
 
         var dogUUIDLogPairs: [(UUID, Log)] = []
         dogUUIDLogPairs.reserveCapacity(limit)
 
-        while dogUUIDLogPairs.count < limit {
-            var bestSequenceIndex: Int?
+        while dogUUIDLogPairs.count < limit, let entry = heap.pop() {
+            dogUUIDLogPairs.append((entry.dogUUID, entry.log))
 
-            for i in sequenceStates.indices {
-                guard sequenceStates[i].index < sequenceStates[i].logs.count else { continue }
-
-                if let currentBest = bestSequenceIndex {
-                    let currentBestLog = sequenceStates[currentBest].logs[sequenceStates[currentBest].index]
-                    let candidateLog = sequenceStates[i].logs[sequenceStates[i].index]
-                    let comparison = sort.dateType.compare(lhs: candidateLog, rhs: currentBestLog)
-                    let replace = sort.sortDirection == .ascending
-                        ? (comparison == .orderedAscending)
-                        : (comparison == .orderedDescending)
-                    if replace { bestSequenceIndex = i }
-                }
-                else {
-                    bestSequenceIndex = i
-                }
+            var iterator = iterators[entry.iteratorIndex]
+            if let nextLog = iterator.next() {
+                heap.insert(LogHeap.Entry(iteratorIndex: entry.iteratorIndex, dogUUID: iterator.dogUUID, log: nextLog))
             }
-
-            guard let sequenceIndex = bestSequenceIndex else { break }
-
-            let sequence = sequenceStates[sequenceIndex]
-            let log = sequence.logs[sequence.index]
-            dogUUIDLogPairs.append((sequence.uuid, log))
-            sequenceStates[sequenceIndex].index += 1
+            iterators[entry.iteratorIndex] = iterator
         }
 
         return dogUUIDLogPairs
+    }
+
+    private struct LogHeap {
+        struct Entry {
+            let iteratorIndex: Int
+            let dogUUID: UUID
+            let log: Log
+        }
+
+        private var elements: [Entry] = []
+        private let isHigherPriority: (Log, Log) -> Bool
+
+        init(sort: LogsSort) {
+            let dateType = sort.dateType
+            let direction = sort.sortDirection
+            isHigherPriority = { lhs, rhs in
+                let comparison = dateType.compare(lhs: lhs, rhs: rhs)
+                switch comparison {
+                case .orderedAscending:
+                    return direction == .ascending
+                case .orderedDescending:
+                    return direction == .descending
+                case .orderedSame:
+                    return lhs < rhs
+                }
+            }
+        }
+
+        mutating func insert(_ entry: Entry) {
+            elements.append(entry)
+            siftUp(from: elements.count - 1)
+        }
+
+        mutating func pop() -> Entry? {
+            guard elements.isEmpty == false else { return nil }
+            elements.swapAt(0, elements.count - 1)
+            let entry = elements.removeLast()
+            if elements.isEmpty == false {
+                siftDown(from: 0)
+            }
+            return entry
+        }
+
+        private mutating func siftUp(from index: Int) {
+            var childIndex = index
+            var parentIndex = (childIndex - 1) / 2
+            while childIndex > 0,
+                  isHigherPriority(elements[childIndex].log, elements[parentIndex].log) {
+                elements.swapAt(childIndex, parentIndex)
+                childIndex = parentIndex
+                parentIndex = (childIndex - 1) / 2
+            }
+        }
+
+        private mutating func siftDown(from index: Int) {
+            var parentIndex = index
+
+            while true {
+                let leftIndex = parentIndex * 2 + 1
+                let rightIndex = leftIndex + 1
+                var candidateIndex = parentIndex
+
+                if leftIndex < elements.count,
+                   isHigherPriority(elements[leftIndex].log, elements[candidateIndex].log) {
+                    candidateIndex = leftIndex
+                }
+
+                if rightIndex < elements.count,
+                   isHigherPriority(elements[rightIndex].log, elements[candidateIndex].log) {
+                    candidateIndex = rightIndex
+                }
+
+                if candidateIndex == parentIndex {
+                    break
+                }
+
+                elements.swapAt(parentIndex, candidateIndex)
+                parentIndex = candidateIndex
+            }
+        }
     }
 
     /// Iterates through all dogs for a given array of dogUUIDs. Finds all reminders for each of those dogs where the reminder is enabled, its reminderActionType matches, and its reminderCustomActionName matches.
