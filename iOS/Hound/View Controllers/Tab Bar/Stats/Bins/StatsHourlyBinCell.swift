@@ -19,6 +19,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
             private static let heightToLineHeightRatio: CGFloat = 0.35
 
             static var progressHeight: CGFloat {
+                // Tie the bar height to typography so it scales consistently across Dynamic Type sizes
                 Constant.Visual.Font.secondaryRegularLabel.lineHeight * heightToLineHeightRatio
             }
         }

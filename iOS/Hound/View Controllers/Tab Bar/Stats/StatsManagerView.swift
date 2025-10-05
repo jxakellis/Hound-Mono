@@ -233,6 +233,7 @@ final class StatsManagerView: HoundView,
                 .multipliedBy(Constant.Constraint.Button.regularHeightMultiplier)
                 .priority(.high)
             make.height.lessThanOrEqualTo(Constant.Constraint.Button.regularMaxHeight)
+            // Keep the control at least square so the drop-down chevron and text never clip
             binSizeButtonMinimumWidthConstraint = make.width
                 .greaterThanOrEqualTo(binSizeButton.snp.height)
                 .constraint
@@ -387,6 +388,7 @@ final class StatsManagerView: HoundView,
     // MARK: - Helpers
 
     private func updateRangeVisibility(animated: Bool) {
+        // Range selection is only meaningful for hourly bins; collapse the entire section otherwise
         let shouldShowRange = selectedBinSize == .hourly
         let isCurrentlyExpanded = rangeContainer.isHidden == false && (rangeCollapsedConstraint?.isActive == false)
         let shouldAnimate = animated && window != nil
@@ -530,6 +532,7 @@ final class StatsManagerView: HoundView,
             return
         }
 
+        // Cross-dissolve prevents the label from shrinking/growing when the bin size string length changes
         UIView.transition(
             with: binSizeButton,
             duration: Constant.Visual.Animation.selectSingleElement,

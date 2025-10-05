@@ -21,6 +21,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         enum EmojiLabel {
             static let baseFont = Constant.Visual.Font.primaryRegularLabel
             static let minimumScaleRelativeToBasePointSize: CGFloat = 0.4
+            // Scale emoji roughly to the segment height while leaving a bit of breathing room.
             static let heightToFontSizeScale: CGFloat = 0.9
             static let verticalPadding = Constant.Constraint.Spacing.contentTightIntraVert / 2.0
 
@@ -320,6 +321,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
                 continue
             }
 
+            // Emoji sizing uses a proportional scale so that tall segments can display the glyph prominently without overflow.
             let scaledPointSize = availableHeight * heightToFontSizeScale
             let boundedPointSize = min(basePointSize, min(max(scaledPointSize, minimumPointSize), availableHeight))
 

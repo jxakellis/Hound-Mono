@@ -26,6 +26,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
             // TODO STATS this is messy. think of a better way
+            // The chart widths are tuned for the 375pt design baseline and scaled from there.
             static let referenceWidth: CGFloat = 375.0
             static let referenceItemWidth: CGFloat = 68.0
             static let minimumItemWidth: CGFloat = 52.0
@@ -146,6 +147,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             layoutIfNeeded()
             superview.layoutIfNeeded()
             if let generatedSnapshot = snapshotView(afterScreenUpdates: false) {
+                // Use a static snapshot so the new collection view can animate in while the old content slides away cleanly.
                 generatedSnapshot.frame = convert(bounds, to: superview)
                 generatedSnapshot.isUserInteractionEnabled = false
                 superview.addSubview(generatedSnapshot)
@@ -243,6 +245,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
                let anchorOffset,
                let adjustedAnchor = self.adjustedIndexPath(anchorIndexPath, forPrependedCount: sanitizedBreakdowns.count),
                let restoredOffset = self.resolvedContentOffset(for: adjustedAnchor, preservingLeadingOffset: anchorOffset) {
+                // Preserve the visible window so prepending historical data doesn't cause a visible jump.
                 collectionView.setContentOffset(restoredOffset, animated: false)
             }
             else if existingCount > 0 {
@@ -336,6 +339,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         let shouldAnimateUpdate = animated && suppressVisibleMaximumAnimations == false
         let isScrolling = collectionView.isDragging || collectionView.isDecelerating
         if forceDefer || (deferIfScrolling && isScrolling) {
+            // Defer the max update until scrolling ends so we do not thrash bar heights mid-gesture.
             pendingVisibleMaximumUpdate = true
             if shouldAnimateUpdate {
                 shouldAnimatePendingVisibleMaximumUpdate = true
@@ -399,6 +403,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         let referenceWidth = LocalConstant.Layout.referenceWidth
         guard referenceWidth > 0 else { return LocalConstant.Layout.referenceItemWidth }
 
+        // Maintain roughly the same visual density as the 375pt design while respecting min/max widths.
         let widthScale = boundsWidth / referenceWidth
         let clampedScale = min(max(widthScale, 0.85), 1.35)
         let scaledWidth = LocalConstant.Layout.referenceItemWidth * clampedScale
@@ -459,6 +464,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         guard shouldTriggerByVisibleIndex || shouldTriggerByOffset else { return }
 
         isRequestingOlderBreakdowns = true
+        // Notify once so callers can kick off pagination without double-requests.
         onRequestOlderBreakdowns?()
     }
 
@@ -481,6 +487,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
             .filter { $0.totalCount > 0 }
 
+        // Only propagate non-empty breakdowns; the legend uses this to decide which colors to display.
         onVisibleBreakdownsChange?(breakdowns)
     }
 
@@ -519,6 +526,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         }
 
         if animated {
+            // Run on the next run loop so the layout changes settle before we issue the scroll command.
             DispatchQueue.main.async(execute: executeScroll)
         }
         else {
@@ -593,6 +601,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         normalizedCalendar.firstWeekday = StatsConstant.Week.firstWeekday
         normalizedCalendar.minimumDaysInFirstWeek = 1
 
+        // Deduplicate using a calendar normalized to the display time zone so cross-day DST shifts do not produce duplicates.
         var uniqueDates: Set<Date> = []
         return deduplicatedBreakdowns(
             breakdowns.sorted(by: { $0.date < $1.date }),

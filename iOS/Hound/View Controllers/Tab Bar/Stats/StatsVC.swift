@@ -47,6 +47,7 @@ final class StatsVC: HoundViewController {
     private var selectedBinSize: StatsBinSize = .daily
     private var analyticsProvider: StatsAnalyticsProvider?
     private var analyticsCalendar: Calendar = Calendar.user
+    // Cache per-bin breakdowns so switching between hourly/daily/weekly feels instant
     private var aggregatedStates: [StatsBinSize: AggregatedState] = [:]
     private var performedInitialScroll: [StatsBinSize: Bool] = [:]
     private var isLoadingOlderAggregated = false
@@ -287,6 +288,7 @@ final class StatsVC: HoundViewController {
         shouldScroll: Bool,
         animated: Bool
     ) {
+        // Pre-populate a few future bins so the bar chart doesn't abruptly re-layout when a new day/week arrives
         let futureCount = futurePlaceholderCount(for: binSize)
         let state = ensureAggregatedState(
             for: binSize,
@@ -345,6 +347,7 @@ final class StatsVC: HoundViewController {
         }
 
         isLoadingOlderAggregated = true
+        // The load is synchronous, but guard against future refactors by always clearing the flag.
         defer { isLoadingOlderAggregated = false }
 
         let referenceDate = previousReferenceDate(for: selectedBinSize, before: earliestBreakdown.date)
@@ -384,6 +387,7 @@ final class StatsVC: HoundViewController {
 
         if var state = aggregatedStates[binSize] {
             if state.activeDate != anchorDate {
+                // Keep the cached data aligned to the latest anchor so placeholder bins stay in sync with the active day/week
                 state.activeDate = anchorDate
                 state.breakdowns = extendBreakdownsWithFuturePlaceholders(state.breakdowns, binSize: binSize, activeDate: anchorDate)
                 aggregatedStates[binSize] = state
@@ -479,6 +483,7 @@ final class StatsVC: HoundViewController {
             let alreadyIncluded = extended.contains { breakdown in
                 switch binSize {
                 case .hourly:
+                    // Hourly placeholders ensure the collection view retains enough height when the range expands back out.
                     return comparisonCalendar.isDate(breakdown.date, equalTo: normalizedFuture, toGranularity: .hour)
                 case .daily:
                     return comparisonCalendar.isDate(breakdown.date, inSameDayAs: normalizedFuture)
@@ -502,6 +507,7 @@ final class StatsVC: HoundViewController {
 
         switch binSize {
         case .hourly:
+            // Hourly data can shift while the user watches, so jump straight to the active bar.
             managerView.focusOnActiveContent(animated: animated)
         case .daily, .weekly:
             managerView.scrollAggregatedToActive(animated: animated)
@@ -550,6 +556,7 @@ final class StatsVC: HoundViewController {
     ) -> [StatsDailyBreakdown] {
         guard breakdowns.isEmpty == false else { return [] }
 
+        // Normalize every date to the bin's anchor so we can compare across calendars/time zones safely.
         var existingKeys = Set(existing.map { normalizedAnchorDate(for: binSize, referenceDate: $0.date) })
         var unique: [StatsDailyBreakdown] = []
 

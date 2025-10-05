@@ -141,6 +141,8 @@ struct StatsAnalyticsProvider {
         self.dogManager = dogManager
         self.calendar = calendar
 
+        // Filters/sorts are copied because they will be mutated (dog manager injection, evaluator reuse)
+        // and callers frequently reuse the same instances elsewhere in the app.
         let filterCopy = (filter.copy() as? LogsFilter) ?? LogsFilter(dogManagerForDogUUIDs: dogManager)
         filterCopy.dogManagerForDogUUIDs = dogManager
         self.filter = filterCopy
@@ -182,6 +184,7 @@ struct StatsAnalyticsProvider {
         let finalDayStart = calendar.date(byAdding: .day, value: normalizedFutureCount, to: referenceDayStart) ?? referenceDayStart
         let inclusiveEndDate: Date
         if normalizedFutureCount > 0 {
+            // Include the entire trailing day so placeholder bins can render even when futureCount > 0.
             inclusiveEndDate = calendar.date(byAdding: .day, value: 1, to: finalDayStart) ?? finalDayStart
         }
         else {
@@ -274,6 +277,7 @@ struct StatsAnalyticsProvider {
         calendar.firstWeekday = StatsConstant.Week.firstWeekday
         calendar.minimumDaysInFirstWeek = 1
 
+        // Always anchor weeks to the same locale-independent start day so charts remain consistent across devices.
         let normalizedReference = calendar.startOfDay(for: referenceDate)
         let weekday = calendar.component(.weekday, from: normalizedReference)
         let distance = (weekday - calendar.firstWeekday + 7) % 7
@@ -296,6 +300,7 @@ struct StatsAnalyticsProvider {
         let lastWeekStart = calendar.date(byAdding: .weekOfYear, value: normalizedFutureCount, to: referenceWeekStart) ?? referenceWeekStart
         let inclusiveEndDate: Date
         if normalizedFutureCount > 0 {
+            // Extend through the entire next week so placeholder bins have a full span to represent.
             inclusiveEndDate = calendar.date(byAdding: .weekOfYear, value: 1, to: lastWeekStart) ?? lastWeekStart
         }
         else {
@@ -341,9 +346,12 @@ struct StatsAnalyticsProvider {
             additionalFilter: { log in
                 let logDate = log.logStartDate
                 if logDate < startDate {
+                    // Respect the requested sort order: if logs are ordered newest-first we can
+                    // terminate once we fall before the window, otherwise continue scanning.
                     return sort.sortDirection == .descending ? .excludeAndStop : .excludeAndContinue
                 }
                 if logDate > endDate {
+                    // Mirror the same idea for ascending order: as soon as we pass the window we can stop.
                     return sort.sortDirection == .ascending ? .excludeAndStop : .excludeAndContinue
                 }
                 return .include
