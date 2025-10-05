@@ -153,6 +153,7 @@ final class StatsManagerView: HoundView,
         return stack
     }()
     private var rangeCollapsedConstraint: Constraint?
+    // Keep a strong reference so overlapping animations can be cancelled cleanly when the bin size toggles rapidly.
     private var rangeVisibilityAnimator: UIViewPropertyAnimator?
 
     private lazy var rangeLabel: HoundLabel = {
@@ -389,6 +390,7 @@ final class StatsManagerView: HoundView,
 
     private func updateRangeVisibility(animated: Bool) {
         // Range selection is only meaningful for hourly bins; collapse the entire section otherwise
+        // Hourly bins support custom ranges; other bin sizes always reflect the aggregated window so the selector should stay hidden.
         let shouldShowRange = selectedBinSize == .hourly
         let isCurrentlyExpanded = rangeContainer.isHidden == false && (rangeCollapsedConstraint?.isActive == false)
         let shouldAnimate = animated && window != nil

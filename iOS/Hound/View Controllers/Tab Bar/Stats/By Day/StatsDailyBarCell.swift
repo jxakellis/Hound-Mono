@@ -104,8 +104,10 @@ final class StatsDailyBarCell: UICollectionViewCell {
 
     private var breakdown: StatsDailyBreakdown?
     private var segmentViews: [HoundView] = []
+    // Pair labels with their containers so we can resize emoji proportionally during layout passes.
     private var segmentLabelPairs: [(label: HoundLabel, container: HoundView)] = []
     private var currentBarFillRatio: CGFloat = 0.0
+    // Track whether the first non-zero value should animate so newly-visible bars ease in instead of snapping.
     private var shouldAnimateNextUpdate = false
 
     // MARK: - Lifecycle
@@ -313,6 +315,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         let verticalPadding = LocalConstant.EmojiLabel.verticalPadding
         let heightToFontSizeScale = LocalConstant.EmojiLabel.heightToFontSizeScale
 
+        // Resize each emoji to fill the available segment while respecting Dynamic Type and minimum readability thresholds.
         for pair in segmentLabelPairs {
             let availableHeight = max(pair.container.bounds.height - verticalPadding * 2.0, 0.0)
 

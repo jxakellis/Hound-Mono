@@ -198,6 +198,8 @@ struct StatsAnalyticsProvider {
             }
             .map { calendar.startOfDay(for: $0) }
 
+        // Seed every day with an entry so we can safely accumulate into sparse dictionaries while keeping placeholder bins in
+        // chronological order.
         var countsByDay = Dictionary(uniqueKeysWithValues: orderedDayStarts.map { ($0, [Int: Int]()) })
         let sequences = filteredSequences(startDate: earliestDayStart, endDate: inclusiveEndDate)
 
@@ -243,6 +245,7 @@ struct StatsAnalyticsProvider {
 
     func hourlyBreakdowns(range: StatsTimeRange, referenceDate: Date = Date()) -> [StatsDailyBreakdown] {
         let startOfReferenceDay = calendar.startOfDay(for: referenceDate)
+        // Prime each hour slot to simplify accumulation and ensure the view always renders a complete 24-hour cycle.
         var countsByHour = Dictionary(uniqueKeysWithValues: (0 ..< 24).map { ($0, [Int: Int]()) })
 
         let rangeStartDate = range.startDate(using: calendar, referenceDate: referenceDate)
@@ -338,6 +341,8 @@ struct StatsAnalyticsProvider {
     }
 
     private func filteredSequences(startDate: Date, endDate: Date) -> [DogManager.FilteredLogSequence] {
+        // Apply a secondary date window so we can short-circuit iteration depending on the caller's sort direction without
+        // needing to materialize the entire log set in memory.
         dogManager.filteredLogSequences(
             filter: filter,
             sort: sort,

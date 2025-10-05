@@ -161,6 +161,7 @@ final class StatsHourlyBinsView: HoundView,
         rangeDescriptionLabel.isHidden = viewModel.rangeDescription.isEmpty
 
         rows = viewModel.rows
+        // Cache the maximum so each row can compute its relative progress without re-scanning the data source.
         maxCount = viewModel.rows.map(\.count).max() ?? 0
         tableView.reloadData()
     }
@@ -226,6 +227,7 @@ final class StatsHourlyBinsView: HoundView,
 
     func selectItemInDropDown(indexPath: IndexPath, identifier: any HoundDropDownType) {
         guard let type = identifier as? StatsHourlyBinsDropDownType else { return }
+        // Pull the active drop-down instance so we can animate the selection immediately instead of waiting for a reload.
         guard let dropDown = dropDownManager.dropDown(for: type),
               let cell = dropDown.dropDownTableView?.cellForRow(at: indexPath) as? HoundDropDownTVC
         else {

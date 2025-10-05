@@ -114,6 +114,7 @@ final class StatsHourlyBinCell: HoundTableViewCell {
     func configure(title: String, count: Int, maxCount: Int) {
         titleLabel.text = title
         countLabel.text = "\(count)"
+        // Normalize counts so the progress bar visually compares each hour against the busiest hour in view.
         let normalized: Float = {
             guard maxCount > 0 else { return 0.0 }
             return Float(count) / Float(maxCount)

@@ -70,6 +70,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private var cachedCollectionHeight: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
+    // Hold onto an outgoing snapshot so the new data can animate in without tearing when the collection view reloads.
     private weak var transitionSnapshotView: UIView?
     private var suppressVisibleMaximumAnimations = false
 
@@ -228,6 +229,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         let existingCount = viewModel.breakdowns.count
         collectionView.layoutIfNeeded()
         let anchorIndexPath = leadingVisibleIndexPath()
+        // Capture the current visual window so we can restore it after we insert historical data at the front.
         let anchorOffset = anchorIndexPath.flatMap { relativeLeadingOffset(for: $0) }
         viewModel.breakdowns.insert(contentsOf: sanitizedBreakdowns, at: 0)
         lastVisibleItemIndexes = nil
@@ -459,6 +461,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     private func evaluateLoadRequestIfNeeded() {
         guard canRequestOlderBreakdowns, isRequestingOlderBreakdowns == false else { return }
         guard collectionView.numberOfItems(inSection: 0) > 0 else { return }
+        // Use both the visible item index and the raw content offset so pagination behaves predictably for both fast flicks
+        // and precise scroll gestures.
         let shouldTriggerByVisibleIndex = shouldTriggerLoadByVisibleIndex()
         let shouldTriggerByOffset = shouldTriggerLoadByContentOffset()
         guard shouldTriggerByVisibleIndex || shouldTriggerByOffset else { return }
@@ -507,6 +511,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             if animated {
                 collectionView.scrollToItem(at: indexPath, at: .right, animated: true)
                 setNeedsVisibleMaximumUpdate(animated: true, deferIfScrolling: true, forceDefer: true)
+                // Wait for the scroll animation to settle before finalizing bar heights; otherwise we may animate twice and
+                // cause jarring flashes when the user taps "jump to latest" rapidly.
                 DispatchQueue.main.asyncAfter(deadline: .now() + Constant.Visual.Animation.moveMultipleElements) { [weak self] in
                     guard let self else { return }
                     guard pendingVisibleMaximumUpdate,
@@ -615,6 +621,8 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         guard breakdowns.isEmpty == false else { return [] }
 
         let calendar = resolvedCalendar()
+        // Start with the normalized dates that are already visible so prepending data never creates duplicate bars when the
+        // server returns overlapping bins.
         var existingDates = Set(
             viewModel.breakdowns.map { normalizedDate(for: $0.date, calendar: calendar, binSize: viewModel.binSize) }
         )

@@ -87,6 +87,7 @@ final class StatsVC: HoundViewController {
         }
     }
 
+    // Queue a refresh when filters change while the view is off-screen so we avoid redundant work in viewWillAppear.
     private var analyticsNeedsReloadOnAppear = false
 
     private let managerView = StatsManagerView()
@@ -195,6 +196,8 @@ final class StatsVC: HoundViewController {
         let analyticsSort = logsSortConfiguration.sanitizedCopy(from: storedLogsSort)
         storedLogsSort = analyticsSort
 
+        // Recreate the analytics provider each time so downstream caches (filters, evaluators, etc.) reflect the latest dog
+        // selection and sanitization rules before we invalidate the local state below.
         let provider = StatsAnalyticsProvider(
             dogManager: dogManager,
             calendar: analyticsCalendar,
@@ -350,6 +353,8 @@ final class StatsVC: HoundViewController {
         // The load is synchronous, but guard against future refactors by always clearing the flag.
         defer { isLoadingOlderAggregated = false }
 
+        // Walk backward from the current earliest bucket so we request the exact window that precedes the visible data without
+        // re-downloading overlapping bins.
         let referenceDate = previousReferenceDate(for: selectedBinSize, before: earliestBreakdown.date)
         let newBreakdowns = provider.aggregatedBreakdowns(
             binSize: selectedBinSize,
@@ -388,6 +393,7 @@ final class StatsVC: HoundViewController {
         if var state = aggregatedStates[binSize] {
             if state.activeDate != anchorDate {
                 // Keep the cached data aligned to the latest anchor so placeholder bins stay in sync with the active day/week
+                // and avoid jitter when the user's time zone or calendar changes while the view is visible.
                 state.activeDate = anchorDate
                 state.breakdowns = extendBreakdownsWithFuturePlaceholders(state.breakdowns, binSize: binSize, activeDate: anchorDate)
                 aggregatedStates[binSize] = state
