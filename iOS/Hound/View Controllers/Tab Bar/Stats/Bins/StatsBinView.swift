@@ -57,7 +57,9 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         activeDate: Date()
     )
     private var currentMaxVisibleCount: Int = 0
-    private var visibleMaximumUpdateCoordinator = HoundScrollIdleUpdateCoordinator()
+    private lazy var visibleMaximumUpdateCoordinator = HoundScrollIdleUpdateCoordinator { [weak self] shouldAnimate in
+        self?.performVisibleMaximumUpdate(animated: shouldAnimate)
+    }
     private var isRequestingOlderBreakdowns = false
     private var canRequestOlderBreakdowns = true
     private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
@@ -322,21 +324,22 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         let sanitizedAnimation = animated && suppressVisibleMaximumAnimations == false
         let isScrolling = collectionView.isDragging || collectionView.isDecelerating
         let shouldDefer = forceDefer || (deferIfScrolling && isScrolling)
+        let allowIdleResolution = forceDefer == false && deferIfScrolling
 
-                switch visibleMaximumUpdateCoordinator.resolveUpdateRequest(
-                    shouldAnimate: sanitizedAnimation,
-                    shouldDefer: shouldDefer
-                ) {
-                case .deferExecution:
-                    return
-                case let .execute(shouldAnimate):
-                    performVisibleMaximumUpdate(animated: shouldAnimate)
-                }
+        visibleMaximumUpdateCoordinator.requestUpdate(
+            shouldAnimate: sanitizedAnimation,
+            shouldDefer: shouldDefer,
+            allowIdleResolution: allowIdleResolution,
+            isStillScrolling: { [weak self] in
+                guard let self else { return false }
+                return self.collectionView.isDragging || self.collectionView.isDecelerating
+            }
+        )
+
     }
 
     private func handleScrollCompletion() {
-        guard let pendingUpdate = visibleMaximumUpdateCoordinator.consumePendingUpdate() else { return }
-        performVisibleMaximumUpdate(animated: pendingUpdate.shouldAnimate)
+        visibleMaximumUpdateCoordinator.executePendingUpdateIfNeeded()
     }
 
     private func performVisibleMaximumUpdate(animated: Bool) {

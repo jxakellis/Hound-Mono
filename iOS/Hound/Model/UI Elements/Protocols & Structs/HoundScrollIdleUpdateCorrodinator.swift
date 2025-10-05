@@ -6,51 +6,126 @@
 //  Copyright © 2025 Jonathan Xakellis. All rights reserved.
 //
 
-import Foundation
+import UIKit
 
 /// Coordinates updates that should be deferred until a scroll view settles.
-/// When multiple requests arrive while scrolling, the coordinator merges them and
-/// ensures the eventual execution respects the strongest animation requirement.
-struct HoundScrollIdleUpdateCoordinator {
+/// Requests can be coalesced while scrolling, and once the scroll view becomes
+/// idle the coordinator executes the accumulated work using the strongest
+/// animation requirement that was requested.
+final class HoundScrollIdleUpdateCoordinator {
     // MARK: - Nested Types
 
-    struct PendingUpdate {
+    private struct PendingUpdate {
         let shouldAnimate: Bool
     }
 
-    enum Resolution {
-        case execute(shouldAnimate: Bool)
-        case deferExecution
+    private final class IdleObserver {
+        private var displayLink: CADisplayLink?
+        private let isStillScrolling: () -> Bool
+        private let onIdle: () -> Void
+
+        init(isStillScrolling: @escaping () -> Bool, onIdle: @escaping () -> Void) {
+            self.isStillScrolling = isStillScrolling
+            self.onIdle = onIdle
+            let displayLink = CADisplayLink(target: self, selector: #selector(handleTick))
+            displayLink.add(to: .main, forMode: .common)
+            self.displayLink = displayLink
+        }
+
+        deinit {
+            invalidate()
+        }
+
+        @objc
+        private func handleTick() {
+            guard isStillScrolling() == false else { return }
+            invalidate()
+            onIdle()
+        }
+
+        func invalidate() {
+            displayLink?.invalidate()
+            displayLink = nil
+        }
     }
 
     // MARK: - Properties
 
+    private let executor: (Bool) -> Void
     private var pendingUpdate: PendingUpdate?
+    private var idleObserver: IdleObserver?
 
     var hasPendingUpdate: Bool {
         pendingUpdate != nil
     }
 
-    // MARK: - API
+    // MARK: - Lifecycle
 
-    mutating func resolveUpdateRequest(shouldAnimate: Bool, shouldDefer: Bool) -> Resolution {
-        if shouldDefer {
-            registerPendingUpdate(shouldAnimate: shouldAnimate)
-            return .deferExecution
-        }
-
-        let combinedAnimation = mergedPendingAnimation(with: shouldAnimate)
-        return .execute(shouldAnimate: combinedAnimation)
+    init(executor: @escaping (Bool) -> Void) {
+        self.executor = executor
     }
 
-    mutating func consumePendingUpdate() -> PendingUpdate? {
-        defer { pendingUpdate = nil }
-        return pendingUpdate
+    deinit {
+        idleObserver?.invalidate()
+    }
+
+    // MARK: - API
+
+    /// Registers an update request.
+    /// - Parameters:
+    ///   - shouldAnimate: Indicates whether the caller prefers the update to animate.
+    ///   - shouldDefer: When true the update is stored until the scroll view becomes idle or a manual flush occurs.
+    ///   - allowIdleResolution: When true the coordinator uses a display link to automatically execute once the scroll view
+    ///     reports it is no longer scrolling.
+    ///   - isStillScrolling: Closure used to determine whether the scroll view remains active.
+    func requestUpdate(
+        shouldAnimate: Bool,
+        shouldDefer: Bool,
+        allowIdleResolution: Bool,
+        isStillScrolling: @escaping () -> Bool
+    ) {
+        if shouldDefer {
+            registerPendingUpdate(shouldAnimate: shouldAnimate)
+            if allowIdleResolution {
+                startIdleObserverIfNeeded(isStillScrolling: isStillScrolling)
+            }
+            else {
+                idleObserver?.invalidate()
+                idleObserver = nil
+            }
+            return
+        }
+
+        idleObserver?.invalidate()
+        idleObserver = nil
+
+        let combinedAnimation = mergedPendingAnimation(with: shouldAnimate)
+        executor(combinedAnimation)
+    }
+
+    /// Executes any pending update immediately if one exists.
+    func executePendingUpdateIfNeeded() {
+        idleObserver?.invalidate()
+        idleObserver = nil
+
+        guard let pending = consumePendingUpdate() else { return }
+        executor(pending.shouldAnimate)
     }
 
     // MARK: - Helpers
 
-    private mutating func registerPendingUpdate(shouldAnimate: Bool) {
+    private func startIdleObserverIfNeeded(isStillScrolling: @escaping () -> Bool) {
+        if idleObserver != nil { return }
+
+        idleObserver = IdleObserver(
+            isStillScrolling: isStillScrolling,
+            onIdle: { [weak self] in
+                self?.executePendingUpdateIfNeeded()
+            }
+        )
+    }
+
+    private func registerPendingUpdate(shouldAnimate: Bool) {
         if let existing = pendingUpdate {
             let merged = existing.shouldAnimate || shouldAnimate
             pendingUpdate = PendingUpdate(shouldAnimate: merged)
@@ -60,9 +135,14 @@ struct HoundScrollIdleUpdateCoordinator {
         }
     }
 
-    private mutating func mergedPendingAnimation(with immediateAnimation: Bool) -> Bool {
+    private func mergedPendingAnimation(with immediateAnimation: Bool) -> Bool {
         let pendingAnimation = pendingUpdate?.shouldAnimate ?? false
         pendingUpdate = nil
         return pendingAnimation || immediateAnimation
+    }
+
+    private func consumePendingUpdate() -> PendingUpdate? {
+        defer { pendingUpdate = nil }
+        return pendingUpdate
     }
 }
