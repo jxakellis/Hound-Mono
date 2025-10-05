@@ -36,10 +36,6 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
             static let loadTriggerVisibleItemBufferCount = 6
         }
 
-        enum Style {
-            static let emptyMessage = "No logs recorded yet"
-        }
-
         enum Format {
             static let weekdayTemplate = "EEE"
             static let numericMonthDayTemplate = "Md"
@@ -96,23 +92,11 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         return collectionView
     }()
 
-    private let noDataLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.textAlignment = .center
-        label.font = Constant.Visual.Font.secondaryRegularLabel
-        label.textColor = UIColor.secondaryLabel
-        label.text = LocalConstant.Style.emptyMessage
-        label.numberOfLines = 0
-        label.isHidden = true
-        return label
-    }()
-
     // MARK: - Overrides
 
     override func addSubViews() {
         super.addSubViews()
         addSubview(collectionView)
-        addSubview(noDataLabel)
     }
 
     override func setupConstraints() {
@@ -120,11 +104,6 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
 
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
-        }
-
-        noDataLabel.snp.makeConstraints { make in
-            make.center.equalToSuperview()
-            make.leading.greaterThanOrEqualToSuperview().inset(Constant.Constraint.Spacing.absoluteHoriInset)
         }
     }
 
@@ -183,7 +162,6 @@ final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollect
         pendingActiveScroll = focusOnActiveContent
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
-        noDataLabel.isHidden = hasData
         if hasData == false {
             onVisibleBreakdownsChange?([])
         }
