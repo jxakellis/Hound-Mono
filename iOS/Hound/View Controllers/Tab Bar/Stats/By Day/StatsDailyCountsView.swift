@@ -137,7 +137,11 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
     // MARK: - Configuration
 
-    func update(viewModel incomingViewModel: ViewModel, animated: Bool = false) {
+    func update(
+        viewModel incomingViewModel: ViewModel,
+        animated: Bool = false,
+        focusOnActiveContent: Bool = true
+    ) {
         transitionSnapshotView?.removeFromSuperview()
         transitionSnapshotView = nil
         suppressVisibleMaximumAnimations = false
@@ -176,7 +180,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         lastVisibleItemIndexes = nil
         collectionView.reloadData()
         setNeedsLayout()
-        pendingActiveScroll = true
+        pendingActiveScroll = focusOnActiveContent
 
         let hasData = viewModel.breakdowns.contains(where: { $0.totalCount > 0 })
         noDataLabel.isHidden = hasData

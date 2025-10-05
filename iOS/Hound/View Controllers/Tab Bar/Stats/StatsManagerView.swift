@@ -309,8 +309,16 @@ final class StatsManagerView: HoundView,
 
     // MARK: - Configuration
 
-    func updateAggregated(viewModel: StatsDailyCountsView.ViewModel, animated: Bool) {
-        aggregatedCountsView.update(viewModel: viewModel, animated: animated)
+    func updateAggregated(
+        viewModel: StatsDailyCountsView.ViewModel,
+        animated: Bool,
+        focusOnActiveContent: Bool = true
+    ) {
+        aggregatedCountsView.update(
+            viewModel: viewModel,
+            animated: animated,
+            focusOnActiveContent: focusOnActiveContent
+        )
     }
 
     func prependAggregatedBreakdowns(_ breakdowns: [StatsDailyBreakdown]) {

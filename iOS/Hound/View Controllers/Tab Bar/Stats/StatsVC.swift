@@ -121,7 +121,8 @@ final class StatsVC: HoundViewController {
                 provider: provider,
                 referenceDate: Date(),
                 shouldScroll: true,
-                animated: true
+                animated: true,
+                focusOnActiveContent: false
             )
         }
         managerView.onRequestOlderAggregatedData = { [weak self] in
@@ -229,7 +230,8 @@ final class StatsVC: HoundViewController {
         provider: StatsAnalyticsProvider,
         referenceDate: Date,
         shouldScroll: Bool,
-        animated: Bool
+        animated: Bool,
+        focusOnActiveContent: Bool = true
     ) {
         shouldAnimateLegendNextUpdate = animated
         switch binSize {
@@ -239,7 +241,8 @@ final class StatsVC: HoundViewController {
                 provider: provider,
                 referenceDate: referenceDate,
                 shouldScroll: shouldScroll,
-                animated: animated
+                animated: animated,
+                focusOnActiveContent: focusOnActiveContent
             )
         case .daily, .weekly:
             displayAggregated(
@@ -247,7 +250,8 @@ final class StatsVC: HoundViewController {
                 provider: provider,
                 referenceDate: referenceDate,
                 shouldScroll: shouldScroll,
-                animated: animated
+                animated: animated,
+                focusOnActiveContent: focusOnActiveContent
             )
         }
     }
@@ -257,7 +261,8 @@ final class StatsVC: HoundViewController {
         provider: StatsAnalyticsProvider,
         referenceDate: Date,
         shouldScroll: Bool,
-        animated: Bool
+        animated: Bool,
+        focusOnActiveContent: Bool
     ) {
         let breakdowns = provider.hourlyBreakdowns(range: range, referenceDate: referenceDate)
         let activeDate = normalizedAnchorDate(for: .hourly, referenceDate: referenceDate)
@@ -271,7 +276,11 @@ final class StatsVC: HoundViewController {
             binSize: .hourly,
             activeDate: activeDate
         )
-        managerView.updateAggregated(viewModel: viewModel, animated: animated)
+        managerView.updateAggregated(
+            viewModel: viewModel,
+            animated: animated,
+            focusOnActiveContent: focusOnActiveContent
+        )
         managerView.completeAggregatedLoad(hasMore: false)
         managerView.updateRangeSelection(
             selectedRange: range,
@@ -279,7 +288,7 @@ final class StatsVC: HoundViewController {
             totalLogs: totalLogs
         )
 
-        if shouldScroll {
+        if shouldScroll && focusOnActiveContent {
             performInitialScrollIfNeeded(for: .hourly, animated: false)
         }
     }
@@ -289,7 +298,8 @@ final class StatsVC: HoundViewController {
         provider: StatsAnalyticsProvider,
         referenceDate: Date,
         shouldScroll: Bool,
-        animated: Bool
+        animated: Bool,
+        focusOnActiveContent: Bool
     ) {
         // Pre-populate a few future bins so the bar chart doesn't abruptly re-layout when a new day/week arrives
         let futureCount = futurePlaceholderCount(for: binSize)
@@ -306,10 +316,14 @@ final class StatsVC: HoundViewController {
             binSize: binSize,
             activeDate: state.activeDate
         )
-        managerView.updateAggregated(viewModel: viewModel, animated: animated)
+        managerView.updateAggregated(
+            viewModel: viewModel,
+            animated: animated,
+            focusOnActiveContent: focusOnActiveContent
+        )
         managerView.completeAggregatedLoad(hasMore: true)
 
-        if shouldScroll {
+        if shouldScroll && focusOnActiveContent {
             performInitialScrollIfNeeded(for: binSize, animated: false)
         }
     }
