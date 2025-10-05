@@ -248,7 +248,6 @@
 		A2B80F542E7944A4001B72BD /* NotificationPermissionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B80F532E79449E001B72BD /* NotificationPermissionManagerTests.swift */; };
 		A2B9DAED262B2E0A00A47D57 /* LogsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */; };
 		A2B9DAF1262B2F2D00A47D57 /* LogsTableVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */; };
-		A2BA2B1F2E794F25007E342C /* CodexTestPrompt.md in Resources */ = {isa = PBXBuildFile; fileRef = A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */; };
 		A2BA2B212E795068007E342C /* LiveActivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */; };
 		A2BA2B262E79CE7A007E342C /* AppVersionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B252E79CE76007E342C /* AppVersionTests.swift */; };
 		A2BA2B282E7A21F7007E342C /* RequestBatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */; };
@@ -428,6 +427,7 @@
 		A21710FD2E909CB200916983 /* LogsSortTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsSortTests.swift; sourceTree = "<group>"; };
 		A21710FF2E909CD900916983 /* DogManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogManagerTests.swift; sourceTree = "<group>"; };
 		A21711012E90A11200916983 /* LogsFilterSortConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsFilterSortConfigurationTests.swift; sourceTree = "<group>"; };
+		A21711042E92E6A900916983 /* CODEX.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CODEX.md; sourceTree = "<group>"; };
 		A2173DA92B07E64D0000C08A /* TimeQuickSelect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeQuickSelect.swift; sourceTree = "<group>"; };
 		A2173DAD2B095CE90000C08A /* LogTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogTVC.swift; sourceTree = "<group>"; };
 		A2173DB12B0970150000C08A /* TimeIntervalExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeIntervalExtension.swift; sourceTree = "<group>"; };
@@ -636,7 +636,6 @@
 		A2B80F532E79449E001B72BD /* NotificationPermissionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationPermissionManagerTests.swift; sourceTree = "<group>"; };
 		A2B9DAEC262B2E0A00A47D57 /* LogsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsVC.swift; sourceTree = "<group>"; };
 		A2B9DAF0262B2F2D00A47D57 /* LogsTableVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsTableVC.swift; sourceTree = "<group>"; };
-		A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CodexTestPrompt.md; sourceTree = "<group>"; };
 		A2BA2B202E795063007E342C /* LiveActivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerTests.swift; sourceTree = "<group>"; };
 		A2BA2B252E79CE76007E342C /* AppVersionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersionTests.swift; sourceTree = "<group>"; };
 		A2BA2B272E7A21F5007E342C /* RequestBatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestBatcher.swift; sourceTree = "<group>"; };
@@ -869,7 +868,6 @@
 			isa = PBXGroup;
 			children = (
 				A295049C2E7C6D7000124366 /* HoundTests.xctestplan */,
-				A2BA2B1E2E794F1B007E342C /* CodexTestPrompt.md */,
 				A2EFABD62E36B403006AC481 /* TestHelper.swift */,
 				A2B80F1F2E791A87001B72BD /* Classes */,
 				A2BA2B242E79CE73007E342C /* Enums */,
@@ -1710,6 +1708,7 @@
 				A24356C12E77401900041EDF /* HoundDebug.entitlements */,
 				A24356C22E77401900041EDF /* HoundRelease.entitlements */,
 				A2AB6C1D2E0269DE004EE121 /* TODO.md */,
+				A21711042E92E6A900916983 /* CODEX.md */,
 				A24356DB2E774CD000041EDF /* Info-Debug.plist */,
 				A24356DC2E774CD000041EDF /* Info-Release.plist */,
 				A240BCA32883A98700838606 /* Configuration.storekit */,
@@ -1989,7 +1988,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A2BA2B1F2E794F25007E342C /* CodexTestPrompt.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

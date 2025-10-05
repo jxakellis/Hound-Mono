@@ -1,26 +1,31 @@
+# 🤖 CODEX PROMPTS
 
-# CODEX
+## GENERAL
+ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
 
-## EVALUATE EXISTING MANAGER AND TESTS
+## SQL BASED
+If you have to make changes to SQL, do this by adding new lines to the bottom of the expisting Development Modifications.sql script. Do NOT edit any of the other sql files. Do NOT edit any of the existing sql lines in Development Modifications.sql. If you have to make changes, that is done by adding new lines to the bottom of the file.
 
-Your task:
-- Review, fix, and improve the following class: xxx
-- You need to ensure that all the existing test cases written correctly
-- You need to ensure that all the existing test cases tests for valid things
-- You need to ensure that all the test cases test and catch the edge cases
-- You need to add test cases to check more scenarios if important ones are missing
-- You need to verify the underlying class / enum / data strucutre / etc. that the test are actually testing. For reference, in order to add these tests files, i had to rework the underlying files to make them more testable. this could have broken stuff. review all of the underlying code to make sure it is good and well. If it isn't or there are logical shortfalls, fix them
-- find any BUGs (normally labeled with a specific // BUG comment) and fix them
+## HAVE CODEX WRITE CODEX PROMPTS
 
-HERE IS THE ORIGINAL PROMPT. USE THIS AS CONTEXT FOR WHAT YOUR GOAL IS TO ACHIEVE
-- Hound's frontend swift code lacks tests for a lot of intrastructure and the infrastructure itself isn't very testable'
-- Write isolated tests and decoupled tests
-- This means that the given component needs to be able to be tested on its own in an isolated way (for example, in offline mode amanger, we hook into the api calls, networking, etc... to make it NOOP so we can purely test offline mode manager itself and nothing else)
-- This means you need to not only write isolated tests, but also possible change existing code and split it up into different parts so that the underlying class or code can actually be tested (plenty of code is tightly coupled and unable to be tested at all)
+Task:
 
-ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
+I want you to brainstorm the following feature:
 
-## EVALUATE CURRENT TESTS
+xxx
+
+The idea is that i have a very narrow idea for this feature. It will be more expansive. The idea is that you should research through all of Hound's frontend and backend to understand what is currently implemented and available.
+
+Next, your deliverable item is a prompt I can use for codex:
+- The prompt should descibe WHAT the feature is and WHAT it'll do and it'll work
+- It should NOT describe the specific HOW to implement functionality (e.g. don't mention adding code to specific files or classes)
+- Instead, it should be a bullet point style list. It should first outline the goal of the feature, then each bullet point should specific additonal behavior, funcionality, how it should how, what cases to consider. Codex can figure out how to implement it.
+- It simply needs guidelines on what it is even trying to implement.
+- Do NOT reference any specific files or pieces of code. It should ONLY be a text response, outline goals, what the feature its, what it'll do, what requirements it had
+
+Research through all of Hound to generate this
+
+## EVALUATE CURRENT TESTS FOR XXX
 
 Your task:
 - Review, evaluate, and potentially fix the tests for xxx
