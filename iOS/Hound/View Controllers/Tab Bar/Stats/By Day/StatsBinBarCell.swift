@@ -1,5 +1,5 @@
 //
-//  StatsDailyBarCell.swift
+//  StatsBinBarCell.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class StatsDailyBarCell: UICollectionViewCell {
+final class StatsBinBarCell: UICollectionViewCell {
     // MARK: - Local Constant
 
     private enum LocalConstant {
@@ -31,7 +31,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         }
     }
 
-    static let reuseIdentifier = "StatsDailyBarCell"
+    static let reuseIdentifier = "StatsBinBarCell"
 
     struct Label {
         let topText: String
@@ -184,7 +184,7 @@ final class StatsDailyBarCell: UICollectionViewCell {
         segmentLabelPairs = []
 
         let total = breakdown.totalCount
-        totalLabel.text = StatsDailyBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
+        totalLabel.text = StatsBinBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         dateLabel.text = label.combinedText
         shouldAnimateNextUpdate = total > 0
 

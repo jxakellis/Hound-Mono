@@ -180,7 +180,7 @@ final class StatsManagerView: HoundView,
         huggingPriority: UILayoutPriority.required.rawValue,
         compressionResistancePriority: UILayoutPriority.required.rawValue
     )
-    private let aggregatedCountsView: StatsDailyCountsView = StatsDailyCountsView(huggingPriority: UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: UILayoutPriority.defaultLow.rawValue)
+    private let aggregatedCountsView: StatsBinCountsView = StatsBinCountsView(huggingPriority: UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: UILayoutPriority.defaultLow.rawValue)
 
     // MARK: - Overrides
 
@@ -274,7 +274,7 @@ final class StatsManagerView: HoundView,
 
         aggregatedCountsView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
-            make.height.greaterThanOrEqualTo(StatsDailyCountsView.LocalConstant.Layout.minimumHeight)
+            make.height.greaterThanOrEqualTo(StatsBinCountsView.LocalConstant.Layout.minimumHeight)
         }
 
         contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: legendView)
@@ -310,7 +310,7 @@ final class StatsManagerView: HoundView,
     // MARK: - Configuration
 
     func updateAggregated(
-        viewModel: StatsDailyCountsView.ViewModel,
+        viewModel: StatsBinCountsView.ViewModel,
         animated: Bool,
         focusOnActiveContent: Bool = true
     ) {

@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - View Model
 
     struct ViewModel {
@@ -92,7 +92,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             bottom: 0.0,
             right: Constant.Constraint.Spacing.absoluteHoriInset
         )
-        collectionView.register(StatsDailyBarCell.self, forCellWithReuseIdentifier: StatsDailyBarCell.reuseIdentifier)
+        collectionView.register(StatsBinBarCell.self, forCellWithReuseIdentifier: StatsBinBarCell.reuseIdentifier)
         return collectionView
     }()
 
@@ -287,7 +287,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: StatsDailyBarCell.reuseIdentifier, for: indexPath) as? StatsDailyBarCell else {
+        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: StatsBinBarCell.reuseIdentifier, for: indexPath) as? StatsBinBarCell else {
             return UICollectionViewCell()
         }
 
@@ -383,7 +383,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
 
         for indexPath in visibleIndexPaths {
             guard indexPath.item < viewModel.breakdowns.count,
-                  let cell = collectionView.cellForItem(at: indexPath) as? StatsDailyBarCell
+                  let cell = collectionView.cellForItem(at: indexPath) as? StatsBinBarCell
             else {
                 continue
             }
@@ -393,7 +393,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
         notifyVisibleBreakdownsChange(indexPaths: visibleIndexPaths)
     }
 
-    private func label(for breakdown: StatsDailyBreakdown) -> StatsDailyBarCell.Label {
+    private func label(for breakdown: StatsDailyBreakdown) -> StatsBinBarCell.Label {
         let calendar = resolvedCalendar()
         return LabelFormatter.label(
             for: breakdown,
@@ -697,7 +697,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             binSize: StatsBinSize,
             calendar: Calendar,
             displayTimeZone: TimeZone
-        ) -> StatsDailyBarCell.Label {
+        ) -> StatsBinBarCell.Label {
             switch binSize {
             case .hourly:
                 return hourlyLabel(for: breakdown, displayTimeZone: displayTimeZone)
@@ -708,54 +708,54 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             }
         }
 
-        private static func hourlyLabel(for breakdown: StatsDailyBreakdown, displayTimeZone: TimeZone) -> StatsDailyBarCell.Label {
+        private static func hourlyLabel(for breakdown: StatsDailyBreakdown, displayTimeZone: TimeZone) -> StatsBinBarCell.Label {
             let timeText = breakdown.date.houndFormatted(
                 .formatStyle(date: .omitted, time: .shortened),
                 displayTimeZone: displayTimeZone
             )
-            return StatsDailyBarCell.Label(topText: timeText, bottomText: "")
+            return StatsBinBarCell.Label(topText: timeText, bottomText: "")
         }
 
         private static func dailyLabel(
             for breakdown: StatsDailyBreakdown,
             calendar: Calendar,
             displayTimeZone: TimeZone
-        ) -> StatsDailyBarCell.Label {
+        ) -> StatsBinBarCell.Label {
             var calendar = calendar
             calendar.timeZone = displayTimeZone
             let today = calendar.startOfDay(for: Date())
             let dayStart = calendar.startOfDay(for: breakdown.date)
 
             if calendar.isDate(dayStart, inSameDayAs: today) {
-                return StatsDailyBarCell.Label(topText: "Today", bottomText: "")
+                return StatsBinBarCell.Label(topText: "Today", bottomText: "")
             }
 
             let dayDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
             if abs(dayDifference) == 1 {
                 let relativeText = relativeDayFormatter.localizedString(for: dayStart, relativeTo: today).capitalized
-                return StatsDailyBarCell.Label(topText: relativeText, bottomText: "")
+                return StatsBinBarCell.Label(topText: relativeText, bottomText: "")
             }
 
             if abs(dayDifference) < 7 {
                 let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
-                return StatsDailyBarCell.Label(topText: weekdayText, bottomText: "")
+                return StatsBinBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
             let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
             let dateText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
-            return StatsDailyBarCell.Label(topText: weekdayText, bottomText: dateText)
+            return StatsBinBarCell.Label(topText: weekdayText, bottomText: dateText)
         }
 
         private static func weeklyLabel(
             for breakdown: StatsDailyBreakdown,
             calendar: Calendar,
             displayTimeZone: TimeZone
-        ) -> StatsDailyBarCell.Label {
+        ) -> StatsBinBarCell.Label {
             var calendar = calendar
             calendar.timeZone = displayTimeZone
 
             if calendar.isDate(Date(), equalTo: breakdown.date, toGranularity: .weekOfYear) {
-                return StatsDailyBarCell.Label(topText: "This", bottomText: "Week")
+                return StatsBinBarCell.Label(topText: "This", bottomText: "Week")
             }
 
             let startText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
@@ -766,7 +766,7 @@ final class StatsDailyCountsView: HoundView, UICollectionViewDataSource, UIColle
             ) ?? breakdown.date
             let endText = formatted(endDate, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
             let rangeText = startText + LocalConstant.Format.weekRangeSeparator + endText
-            return StatsDailyBarCell.Label(topText: rangeText, bottomText: "")
+            return StatsBinBarCell.Label(topText: rangeText, bottomText: "")
         }
 
         private static func formatted(_ date: Date, template: String, timeZone: TimeZone) -> String {
