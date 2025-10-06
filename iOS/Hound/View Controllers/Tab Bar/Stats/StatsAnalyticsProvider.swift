@@ -213,11 +213,9 @@ struct StatsAnalyticsProvider {
             }
         }
 
-        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
-
         return orderedDayStarts.map { dayStart -> StatsDailyBreakdown in
             let dayCounts = countsByDay[dayStart] ?? [:]
-            let segments = makeSegments(from: dayCounts, using: sortedLogActionTypes)
+            let segments = makeSegments(from: dayCounts)
             let total = dayCounts.values.reduce(0, +)
             return StatsDailyBreakdown(date: dayStart, totalCount: total, segments: segments)
         }
@@ -262,11 +260,9 @@ struct StatsAnalyticsProvider {
             }
         }
 
-        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
-
         return (0 ..< 24).map { hour -> StatsDailyBreakdown in
             let hourCounts = countsByHour[hour] ?? [:]
-            let segments = makeSegments(from: hourCounts, using: sortedLogActionTypes)
+            let segments = makeSegments(from: hourCounts)
             let total = hourCounts.values.reduce(0, +)
             let hourDate = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: startOfReferenceDay) ?? startOfReferenceDay
             return StatsDailyBreakdown(date: hourDate, totalCount: total, segments: segments)
@@ -330,11 +326,9 @@ struct StatsAnalyticsProvider {
             }
         }
 
-        let sortedLogActionTypes = StatsLogActionTypeColorProvider.sortedLogActionTypes()
-
         return weekAnchors.map { start -> StatsDailyBreakdown in
             let counts = countsByWeek[start] ?? [:]
-            let segments = makeSegments(from: counts, using: sortedLogActionTypes)
+            let segments = makeSegments(from: counts)
             let total = counts.values.reduce(0, +)
             return StatsDailyBreakdown(date: start, totalCount: total, segments: segments)
         }
@@ -364,24 +358,20 @@ struct StatsAnalyticsProvider {
         )
     }
 
-    private func makeSegments(from counts: [Int: Int], using actionTypes: [LogActionType]) -> [StatsDailyBreakdown.Segment] {
-        actionTypes.compactMap { actionType in
-            let count = counts[actionType.logActionTypeId] ?? 0
+    private func makeSegments(from counts: [Int: Int]) -> [StatsDailyBreakdown.Segment] {
+        guard counts.isEmpty == false else { return [] }
+
+        let segments = counts.compactMap { actionTypeId, count -> StatsDailyBreakdown.Segment? in
             guard count > 0 else { return nil }
+            let actionType = LogActionType.find(logActionTypeId: actionTypeId)
             return StatsDailyBreakdown.Segment(logActionType: actionType, count: count)
         }
-    }
-}
 
-// MARK: - StatsLogActionTypeColorProvider
-
-private enum StatsLogActionTypeColorProvider {
-    static func sortedLogActionTypes() -> [LogActionType] {
-        GlobalTypes.shared.logActionTypes.sorted { lhs, rhs in
-            if lhs.sortOrder != rhs.sortOrder {
-                return lhs.sortOrder < rhs.sortOrder
+        return segments.sorted { lhs, rhs in
+            if lhs.logActionType.sortOrder != rhs.logActionType.sortOrder {
+                return lhs.logActionType.sortOrder < rhs.logActionType.sortOrder
             }
-            return lhs.logActionTypeId < rhs.logActionTypeId
+            return lhs.logActionType.logActionTypeId < rhs.logActionType.logActionTypeId
         }
     }
 }
