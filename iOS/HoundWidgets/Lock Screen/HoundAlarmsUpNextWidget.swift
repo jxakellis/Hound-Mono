@@ -92,7 +92,7 @@ struct AlarmsUpNextWidgetEntryView: View {
     let entry: AlarmsUpNextEntry
 
     private enum LocalConstant {
-        static let rowSpacing: CGFloat = 2.0
+        static let rowSpacing: CGFloat = Constant.Constraint.Spacing.contentTightIntraVert
         static let snoozingLabel = "Snoozing"
         static let noUpcomingRemindersLabel = "No upcoming alarms"
         static let staleSnapshotLabel = "Open Hound to refresh"
@@ -166,12 +166,18 @@ struct AlarmsUpNextWidgetEntryView: View {
     }
 
     private func reminderText(_ reminder: AlarmsUpNextWidgetSnapshot.Reminder) -> some View {
-        let base = Text("\(reminder.emoji) \(reminder.actionName)")
-        let dog = includeDogName ? Text(" - \(reminder.dogName)") : Text("")
+        let base: Text
+        if includeDogName {
+            base = Text("\(reminder.emoji) \(reminder.dogName)")
+        }
+        else {
+            base = Text("\(reminder.emoji) \(reminder.actionName)")
+        }
+
         let snoozing = reminder.isSnoozing ? Text(" (") + Text(LocalConstant.snoozingLabel) + Text(")") : Text("")
         let duration = formattedDuration(until: reminder.executionDate)
         let time = Text(" - ") + Text(duration).monospacedDigit()
-        let combined = base + dog + snoozing + time
+        let combined = base + snoozing + time
         return combined
             .accessibilityLabel(accessibilityLabel(for: reminder))
     }
@@ -186,10 +192,12 @@ struct AlarmsUpNextWidgetEntryView: View {
 
     private func accessibilityLabel(for reminder: AlarmsUpNextWidgetSnapshot.Reminder) -> Text {
         let actionDescription = "\(reminder.emoji) \(reminder.actionName)"
-        var components: [String] = [actionDescription]
+        let dogDescription = "\(reminder.emoji) \(reminder.dogName)"
+        let baseDescription = includeDogName ? dogDescription : actionDescription
+        var components: [String] = [baseDescription]
 
         if includeDogName {
-            components.append(reminder.dogName)
+            components.append(reminder.actionName)
         }
 
         if reminder.isSnoozing {
