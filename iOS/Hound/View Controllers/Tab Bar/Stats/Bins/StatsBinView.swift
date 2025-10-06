@@ -25,11 +25,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     enum LocalConstant {
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
-            // The chart widths are tuned for the 375pt design baseline and scaled from there.
-            static let referenceWidth: CGFloat = 375.0
-            static let referenceItemWidth: CGFloat = 68.0
-            static let minimumItemWidth: CGFloat = 52.0
-            static let maximumItemWidth: CGFloat = 110.0
 
             static let loadTriggerContentOffsetBuffer: CGFloat = Constant.Constraint.Spacing.contentIntraHori
             static let loadTriggerVisibleItemBufferCount = 6
@@ -62,8 +57,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     }
     private var isRequestingOlderBreakdowns = false
     private var canRequestOlderBreakdowns = true
-    private var currentItemWidth: CGFloat = LocalConstant.Layout.referenceItemWidth
-    private var cachedCollectionWidth: CGFloat = 0.0
     private var cachedCollectionHeight: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
@@ -71,6 +64,10 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     // Hold onto an outgoing snapshot so the new data can animate in without tearing when the collection view reloads.
     private weak var transitionSnapshotView: UIView?
     private var suppressVisibleMaximumAnimations = false
+
+    private var itemWidth: CGFloat {
+        Constant.Constraint.Button.smallHeight(for: collectionView)
+    }
 
     private lazy var collectionView: HoundIntrinsicCollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -111,7 +108,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        updateItemWidthIfNeeded()
         let didChangeHeight = updateItemHeightIfNeeded()
         if didChangeHeight,
            (window == nil || collectionView.bounds.height <= .ulpOfOne) {
@@ -173,7 +169,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         currentMaxVisibleCount = 0
         canRequestOlderBreakdowns = true
         isRequestingOlderBreakdowns = false
-        cachedCollectionWidth = 0.0
         cachedCollectionHeight = 0.0
         needsDeferredHeightResolution = window == nil
         lastVisibleItemIndexes = nil
@@ -253,7 +248,7 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
                 collectionView.setContentOffset(restoredOffset, animated: false)
             }
             else if existingCount > 0 {
-                let insertedWidth = CGFloat(sanitizedBreakdowns.count) * (currentItemWidth + layoutSpacing)
+                let insertedWidth = CGFloat(sanitizedBreakdowns.count) * (itemWidth + layoutSpacing)
                 let adjustedOffset = CGPoint(x: previousOffset.x + insertedWidth, y: previousOffset.y)
                 collectionView.setContentOffset(adjustedOffset, animated: false)
             }
@@ -299,12 +294,8 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     // MARK: - UICollectionViewDelegateFlowLayout
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let width = resolvedItemWidth(for: collectionView.bounds.width)
-        if abs(width - currentItemWidth) > .ulpOfOne {
-            currentItemWidth = width
-        }
         // Use the actual available height; do not clamp here
-        return CGSize(width: currentItemWidth, height: collectionView.bounds.height)
+        return CGSize(width: itemWidth, height: collectionView.bounds.height)
     }
 
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
@@ -393,34 +384,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             calendar: calendar,
             displayTimeZone: viewModel.displayTimeZone
         )
-    }
-
-    private func resolvedItemWidth(for boundsWidth: CGFloat) -> CGFloat {
-        guard boundsWidth > 0 else { return currentItemWidth }
-
-        let referenceWidth = LocalConstant.Layout.referenceWidth
-        guard referenceWidth > 0 else { return LocalConstant.Layout.referenceItemWidth }
-
-        // Maintain roughly the same visual density as the 375pt design while respecting min/max widths.
-        let widthScale = boundsWidth / referenceWidth
-        let clampedScale = min(max(widthScale, 0.85), 1.35)
-        let scaledWidth = LocalConstant.Layout.referenceItemWidth * clampedScale
-        let clampedWidth = min(max(scaledWidth, LocalConstant.Layout.minimumItemWidth), LocalConstant.Layout.maximumItemWidth)
-        return clampedWidth
-    }
-
-    private func updateItemWidthIfNeeded() {
-        let boundsWidth = collectionView.bounds.width
-        guard boundsWidth > 0 else { return }
-
-        if abs(boundsWidth - cachedCollectionWidth) > .ulpOfOne {
-            cachedCollectionWidth = boundsWidth
-            let width = resolvedItemWidth(for: boundsWidth)
-            if abs(width - currentItemWidth) > .ulpOfOne {
-                currentItemWidth = width
-                collectionView.collectionViewLayout.invalidateLayout()
-            }
-        }
     }
 
     @discardableResult
