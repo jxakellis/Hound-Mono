@@ -51,8 +51,6 @@ final class StatsLegendView: HoundView {
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.layer.borderColor = UIColor.purple.cgColor
-        scrollView.layer.borderWidth = 1.0
         scrollView.addSubview(stackView)
         return scrollView
     }()
@@ -89,6 +87,9 @@ final class StatsLegendView: HoundView {
                 bottom: LocalConstant.Layout.verticalInset,
                 right: LocalConstant.Layout.horizontalInset
             ))
+            make.height.equalTo(scrollView.frameLayoutGuide)
+                .offset(-(LocalConstant.Layout.verticalInset * 2.0))
+                .priority(.high)
         }
 
         snp.makeConstraints { make in
