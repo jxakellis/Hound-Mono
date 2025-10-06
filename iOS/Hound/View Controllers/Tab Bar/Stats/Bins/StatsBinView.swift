@@ -699,18 +699,13 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             let today = calendar.startOfDay(for: Date())
             let dayStart = calendar.startOfDay(for: breakdown.date)
 
-            if calendar.isDate(dayStart, inSameDayAs: today) {
-                return StatsBinBarCell.Label(topText: "Today", bottomText: "")
-            }
-
-            let dayDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
             let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
+            let dateText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
 
-            if abs(dayDifference) < 7 {
-                return StatsBinBarCell.Label(topText: weekdayText, bottomText: "")
+            if calendar.isDate(dayStart, inSameDayAs: today) {
+                return StatsBinBarCell.Label(topText: "Today", bottomText: dateText)
             }
 
-            let dateText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
             return StatsBinBarCell.Label(topText: weekdayText, bottomText: dateText)
         }
 
