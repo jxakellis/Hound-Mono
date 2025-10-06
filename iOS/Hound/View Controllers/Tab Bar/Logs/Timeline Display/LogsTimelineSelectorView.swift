@@ -540,21 +540,33 @@ final class LogsTimelineSelectorView: HoundView {
 
     private func updateTitle(animated: Bool = false) {
         let calendar = Calendar.user
+        let now = Date()
+        let displayTimeZone = UserConfiguration.timeZone
         let newText: String? = {
             switch mode {
             case .week:
                 guard let weekEnd = calendar.date(byAdding: .day, value: 6, to: referenceDate) else { return titleLabel.text }
-                let startTemplate = "MMM d"
-                let endTemplate: String = {
-                    let startYear = calendar.component(.year, from: referenceDate)
-                    let endYear = calendar.component(.year, from: weekEnd)
-                    return startYear == endYear ? "MMM d" : "MMM d yyyy"
-                }()
-                let startString = referenceDate.houndFormatted(.template(startTemplate), displayTimeZone: UserConfiguration.timeZone)
-                let endString = weekEnd.houndFormatted(.template(endTemplate), displayTimeZone: UserConfiguration.timeZone)
-                return "\(startString) – \(endString)"
+                let currentWeekStart = startOfWeek(containing: now)
+                if calendar.isDate(referenceDate, inSameDayAs: currentWeekStart) {
+                    return "This Week"
+                }
+
+                let startString = referenceDate.houndFormatted(.template("MMM d"), displayTimeZone: displayTimeZone)
+                let endString = weekEnd.houndFormatted(.template("MMM d"), displayTimeZone: displayTimeZone)
+                let baseString = "\(startString) – \(endString)"
+
+                let referenceYear = calendar.component(.year, from: referenceDate)
+                let currentYear = calendar.component(.year, from: now)
+                guard referenceYear != currentYear else {
+                    return baseString
+                }
+
+                return "\(baseString), \(referenceYear)"
             case .month:
-                return referenceDate.houndFormatted(.template("MMMM yyyy"), displayTimeZone: UserConfiguration.timeZone)
+                let referenceYear = calendar.component(.year, from: referenceDate)
+                let currentYear = calendar.component(.year, from: now)
+                let template = referenceYear == currentYear ? "MMMM" : "MMMM yyyy"
+                return referenceDate.houndFormatted(.template(template), displayTimeZone: displayTimeZone)
             case .chronological:
                 return nil
             }
