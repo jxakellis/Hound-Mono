@@ -268,7 +268,7 @@ final class StatsVC: HoundViewController {
         let totalLogs = breakdowns.reduce(into: 0) { partialResult, breakdown in
             partialResult += breakdown.totalCount
         }
-        let viewModel = StatsBinCountsView.ViewModel(
+        let viewModel = StatsBinView.ViewModel(
             breakdowns: breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
             calendar: analyticsCalendar,
@@ -308,7 +308,7 @@ final class StatsVC: HoundViewController {
             referenceDate: referenceDate,
             futureCount: futureCount
         )
-        let viewModel = StatsBinCountsView.ViewModel(
+        let viewModel = StatsBinView.ViewModel(
             breakdowns: state.breakdowns,
             displayTimeZone: UserConfiguration.timeZone,
             calendar: analyticsCalendar,

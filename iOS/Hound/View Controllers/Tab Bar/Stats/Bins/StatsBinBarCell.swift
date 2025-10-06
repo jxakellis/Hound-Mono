@@ -62,26 +62,26 @@ final class StatsBinBarCell: UICollectionViewCell {
     // MARK: - Properties
 
     private let barContainer: HoundView = {
-        let view = HoundView()
+        let view = HoundView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
         view.staticCornerRadius = nil
         return view
     }()
 
     private let barBackgroundView: HoundView = {
-        let view = HoundView()
+        let view = HoundView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
         view.backgroundColor = UIColor.systemGray5
         view.roundedCorners = .all
         return view
     }()
 
     private let barFillView: HoundView = {
-        let view = HoundView()
+        let view = HoundView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
         view.roundedCorners = .all
         return view
     }()
 
     private let totalLabel: HoundLabel = {
-        let label = HoundLabel()
+        let label = HoundLabel(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
         label.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label
@@ -89,7 +89,7 @@ final class StatsBinBarCell: UICollectionViewCell {
     }()
 
     private let dateLabel: HoundLabel = {
-        let label = HoundLabel()
+        let label = HoundLabel(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label

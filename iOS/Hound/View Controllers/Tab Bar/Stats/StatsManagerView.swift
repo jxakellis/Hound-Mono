@@ -64,48 +64,59 @@ final class StatsManagerView: HoundView,
         delegate: self
     )
 
-    private let contentStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = LocalConstant.Layout.contentStackSpacing
-        stack.isLayoutMarginsRelativeArrangement = true
-        stack.layoutMargins = .zero
-        return stack
+    private lazy var contentStack: HoundStackView = {
+        let stackView = HoundStackView()
+        stackView.axis = .vertical
+        stackView.spacing = LocalConstant.Layout.contentStackSpacing
+        stackView.isLayoutMarginsRelativeArrangement = true
+        stackView.layoutMargins = .zero
+        stackView.addArrangedSubview(topControlsStackView)
+        stackView.addArrangedSubview(rangeStack)
+        stackView.addArrangedSubview(legendView)
+        stackView.addArrangedSubview(aggregatedCountsView)
+        stackView.arrangedSubviews.forEach { view in
+            view.layer.borderColor = UIColor.systemRed.cgColor
+            view.layer.borderWidth = 1.0
+        }
+        return stackView
     }()
 
-    private let topControlsContainer = HoundView()
-    private let rangeContainer = HoundView()
+    private lazy var topControlsStackView: HoundStackView = {
+        let stackView = HoundStackView()
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.distribution = .fill
+        stackView.spacing = Constant.Constraint.Spacing.contentIntraHori
 
-    private let topControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        return stack
-    }()
+        let leftControlsStackView: HoundStackView = {
+            let stackView = HoundStackView()
+            stackView.axis = .horizontal
+            stackView.alignment = .center
+            stackView.distribution = .fill
+            stackView.spacing = Constant.Constraint.Spacing.contentIntraHori
+            stackView.addArrangedSubview(binSizeButton)
+            return stackView
+        }()
 
-    private let leftControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        return stack
-    }()
+        let topControlsSpacerView: HoundView = {
+            let view = HoundView()
+            return view
+        }()
 
-    private let rightControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
-        return stack
-    }()
+        let rightControlsStackView: HoundStackView = {
+            let stackView = HoundStackView()
+            stackView.axis = .horizontal
+            stackView.alignment = .center
+            stackView.distribution = .fill
+            stackView.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+            stackView.addArrangedSubview(filterSortControlsView)
+            return stackView
+        }()
 
-    private let topControlsSpacerView: HoundView = {
-        let view = HoundView()
-        return view
+        stackView.addArrangedSubview(leftControlsStackView)
+        stackView.addArrangedSubview(topControlsSpacerView)
+        stackView.addArrangedSubview(rightControlsStackView)
+        return stackView
     }()
 
     private lazy var binSizeButton: HoundButton = {
@@ -131,11 +142,19 @@ final class StatsManagerView: HoundView,
         return view
     }()
 
-    private let rangeStack: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .vertical
-        stack.spacing = LocalConstant.Layout.rangeStackSpacing
-        return stack
+    private lazy var rangeContainer: HoundView = {
+        let view = HoundView()
+        view.addSubview(rangeStack)
+        return view
+    }()
+
+    private lazy var rangeStack: HoundStackView = {
+        let stackView = HoundStackView()
+        stackView.axis = .vertical
+        stackView.spacing = LocalConstant.Layout.rangeStackSpacing
+        stackView.addArrangedSubview(rangeLabel)
+        stackView.addArrangedSubview(rangeDescriptionLabel)
+        return stackView
     }()
     private var rangeCollapsedConstraint: Constraint?
     // Keep a strong reference so overlapping animations can be cancelled cleanly when the bin size toggles rapidly.
@@ -162,33 +181,13 @@ final class StatsManagerView: HoundView,
     }()
 
     private let legendView = StatsLegendView()
-    private let aggregatedCountsView: StatsBinCountsView = StatsBinCountsView()
+    private let aggregatedCountsView: StatsBinView = StatsBinView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
 
     // MARK: - Overrides
 
     override func addSubViews() {
         super.addSubViews()
         addSubview(contentStack)
-
-        contentStack.addArrangedSubview(topControlsContainer)
-        contentStack.addArrangedSubview(rangeContainer)
-        contentStack.addArrangedSubview(legendView)
-        contentStack.addArrangedSubview(aggregatedCountsView)
-
-        contentStack.arrangedSubviews.forEach({ $0.layer.borderColor = UIColor.systemRed.cgColor; $0.layer.borderWidth = 1.0 })
-
-        topControlsContainer.addSubview(topControlsStackView)
-        topControlsStackView.addArrangedSubview(leftControlsStackView)
-        topControlsStackView.addArrangedSubview(topControlsSpacerView)
-        topControlsStackView.addArrangedSubview(rightControlsStackView)
-
-        leftControlsStackView.addArrangedSubview(binSizeButton)
-        rightControlsStackView.addArrangedSubview(filterSortControlsView)
-
-        rangeContainer.addSubview(rangeStack)
-
-        rangeStack.addArrangedSubview(rangeLabel)
-        rangeStack.addArrangedSubview(rangeDescriptionLabel)
     }
 
     override func setupConstraints() {
@@ -198,10 +197,6 @@ final class StatsManagerView: HoundView,
             make.top.equalToSuperview().inset(LocalConstant.Layout.contentInsets.top)
             make.leading.trailing.equalToSuperview()
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
-        }
-
-        topControlsContainer.snp.makeConstraints { make in
-            make.leading.trailing.equalToSuperview()
         }
 
         topControlsStackView.snp.makeConstraints { make in
@@ -249,7 +244,7 @@ final class StatsManagerView: HoundView,
 
         aggregatedCountsView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
-            make.height.greaterThanOrEqualTo(StatsBinCountsView.LocalConstant.Layout.minimumHeight)
+            make.height.greaterThanOrEqualTo(StatsBinView.LocalConstant.Layout.minimumHeight)
         }
 
         contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: legendView)
@@ -285,7 +280,7 @@ final class StatsManagerView: HoundView,
     // MARK: - Configuration
 
     func updateAggregated(
-        viewModel: StatsBinCountsView.ViewModel,
+        viewModel: StatsBinView.ViewModel,
         animated: Bool,
         focusOnActiveContent: Bool = true
     ) {
@@ -499,7 +494,7 @@ final class StatsManagerView: HoundView,
         else {
             targetContentSpacing = LocalConstant.Layout.contentStackSpacing
         }
-        contentStack.setCustomSpacing(targetContentSpacing, after: topControlsContainer)
+        contentStack.setCustomSpacing(targetContentSpacing, after: topControlsStackView)
 
         let targetRangeStackSpacing = collapsed ? LocalConstant.Layout.collapsedRangeStackSpacing : LocalConstant.Layout.rangeStackSpacing
         rangeStack.spacing = targetRangeStackSpacing

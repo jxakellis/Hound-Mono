@@ -46,24 +46,25 @@ final class StatsLegendView: HoundView {
 
     // MARK: - Properties
 
-    private let scrollView: HoundScrollView = {
+    private lazy var scrollView: HoundScrollView = {
         let scrollView = HoundScrollView()
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
         scrollView.showsVerticalScrollIndicator = false
         scrollView.layer.borderColor = UIColor.purple.cgColor
         scrollView.layer.borderWidth = 1.0
+        scrollView.addSubview(stackView)
         return scrollView
     }()
 
-    private let stackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori * 2
-        stack.alignment = .center
-        stack.layer.borderColor = UIColor.green.cgColor
-        stack.layer.borderWidth = 1.0
-        return stack
+    private lazy var stackView: HoundStackView = {
+        let stackView = HoundStackView()
+        stackView.axis = .horizontal
+        stackView.spacing = Constant.Constraint.Spacing.contentIntraHori * 2
+        stackView.alignment = .center
+        stackView.layer.borderColor = UIColor.green.cgColor
+        stackView.layer.borderWidth = 1.0
+        return stackView
     }()
 
     // MARK: - Overrides
@@ -71,7 +72,6 @@ final class StatsLegendView: HoundView {
     override func addSubViews() {
         super.addSubViews()
         addSubview(scrollView)
-        scrollView.addSubview(stackView)
     }
 
     override func setupConstraints() {

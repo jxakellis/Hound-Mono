@@ -1,5 +1,5 @@
 //
-//  StatsDailyCountsView.swift
+//  StatsBinView.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
@@ -9,7 +9,7 @@
 import SnapKit
 import UIKit
 
-final class StatsBinCountsView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     // MARK: - View Model
 
     struct ViewModel {
