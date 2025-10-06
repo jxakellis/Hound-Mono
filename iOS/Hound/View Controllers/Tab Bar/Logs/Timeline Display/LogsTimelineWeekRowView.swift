@@ -104,7 +104,7 @@ final class LogsTimelineWeekRowView: HoundView {
         }
     }
 
-    // MARK: - Configure
+    // MARK: - Configuration
 
     func configure(mode: LogsDisplayMode, days: [DayConfiguration], selectedDate: Date) {
         guard days.count == LocalConstant.Layout.daysPerWeek else { return }
@@ -114,6 +114,8 @@ final class LogsTimelineWeekRowView: HoundView {
 
         rebuildDayButtons(with: days)
     }
+
+    // MARK: - Selection
 
     func updateSelection(selectedDate: Date, animated: Bool = false) {
         self.selectedDate = Calendar.user.startOfDay(for: selectedDate)
@@ -131,7 +133,11 @@ final class LogsTimelineWeekRowView: HoundView {
         return item.button.frame
     }
 
-    // MARK: - Functions
+    var displayedDayConfigurations: [DayConfiguration] {
+        return dayItems.map { $0.configuration }
+    }
+
+    // MARK: - Button Management
 
     private func rebuildDayButtons(with days: [DayConfiguration]) {
         for view in stackView.arrangedSubviews {
@@ -253,10 +259,6 @@ final class LogsTimelineWeekRowView: HoundView {
             let count = counts[normalizedDate] ?? 0
             applyBadge(count, to: item.button)
         }
-    }
-
-    var displayedDayConfigurations: [DayConfiguration] {
-        return dayItems.map { $0.configuration }
     }
 
     private func applyBadge(for date: Date, to button: HoundButton) {

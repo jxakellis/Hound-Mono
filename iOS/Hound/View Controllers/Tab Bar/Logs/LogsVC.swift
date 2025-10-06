@@ -147,6 +147,174 @@ final class LogsVC: HoundViewController,
         case external
     }
 
+    // MARK: - Elements
+
+    /// Container view to hold background or other layering (was UIContainerView in storyboard)
+    let logsTableViewController: LogsTableVC = .init(style: .grouped)
+
+    /// Label displayed when no logs exist; hidden by default
+    private let noLogsRecordedLabel: HoundLabel = {
+        let label = HoundLabel()
+        label.isHidden = true
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.lineBreakMode = .byWordWrapping
+        label.adjustsFontSizeToFitWidth = false
+        label.font = Constant.Visual.Font.secondaryHeaderLabel
+        label.textColor = UIColor.systemBlue
+        return label
+    }()
+
+    private lazy var addLogButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
+
+        button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
+        button.applyFloatingActionShadow()
+
+        let action = UIAction { [weak self] _ in
+            guard let self else { return }
+
+            let vc = LogsAddLogVC()
+            self.logsAddLogViewController = vc
+            vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
+            PresentationManager.enqueueViewController(vc)
+        }
+        button.addAction(action, for: .touchUpInside)
+
+        return button
+    }()
+
+    private let topControlsStackView: HoundStackView = {
+        let stack = HoundStackView()
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        return stack
+    }()
+
+    private let leftControlsStackView: HoundStackView = {
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
+        return stack
+    }()
+
+    private let rightControlsStackView: HoundStackView = {
+        let stack = HoundStackView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .fill
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
+        return stack
+    }()
+
+    private let topControlsSpacerView = HoundView()
+
+    private lazy var displayModeButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
+        button.staticCornerRadius = nil
+        button.applyStyle(.buttonDefault)
+        button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
+        button.shouldInsetText = true
+        button.setTitle(LogsDisplayMode.chronological.title, for: .normal)
+
+        button.tintColor = UIColor.systemBackground
+        let action = UIAction { [weak self] _ in
+            self?.cycleDisplayMode()
+        }
+        button.addAction(action, for: .touchUpInside)
+        return button
+    }()
+
+    private var displayModeButtonMinimumWidthConstraint: Constraint?
+
+    private lazy var recordingIndicatorButton: HoundButton = {
+        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
+        button.staticCornerRadius = nil
+        button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
+        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
+        button.isHidden = true
+        let action = UIAction { [weak self] _ in
+            guard let self else { return }
+            self.shouldIgnoreNextLiveActivityStop = true
+            self.persistActiveLiveActivityDataIfNeeded()
+            guard let data = LiveActivityManager.shared.stop() else {
+                self.shouldIgnoreNextLiveActivityStop = false
+                HoundLogger.UI.logs.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
+                return
+            }
+            self.presentLiveActivityLog(
+                liveActivityData: data,
+                isStopping: true,
+                ignoreUpcomingStopNotification: true
+            )
+        }
+        button.addAction(action, for: .touchUpInside)
+        return button
+    }()
+
+    private var filterConfiguration: LogsFilterConfiguration = .chronological
+    private var sortConfiguration: LogsSortConfiguration = .default
+
+    private lazy var filterSortControlsView: LogsFilterSortControlsView = {
+        let view = LogsFilterSortControlsView(
+            huggingPriority: UILayoutPriority.required.rawValue,
+            compressionResistancePriority: UILayoutPriority.required.rawValue
+        )
+        view.delegate = self
+        view.updateConfigurations(
+            filterConfiguration: filterConfiguration,
+            sortConfiguration: sortConfiguration
+        )
+        return view
+    }()
+
+    private let timelineSelectorView: LogsTimelineSelectorView = {
+        let view = LogsTimelineSelectorView()
+        view.isHidden = true
+        return view
+    }()
+
+    private lazy var topControlsVisibilityController = LogsTopControlsVisibilityController(
+        elements: .init(
+            addLogButton: addLogButton,
+            topControlsStackView: topControlsStackView,
+            timelineView: timelineSelectorView
+        ),
+        interactiveThreshold: LocalConstant.Alpha.interactiveThreshold,
+        minimumFadeDistance: LocalConstant.Alpha.minimumFadeDistance
+    )
+
+    // MARK: - Properties
+
+    /// Returns true if at least one dog has at least one log
+    private var familyHasAtLeastOneLog: Bool {
+        return dogManager.dogs.contains(where: { !$0.logManager.dogLogs.isEmpty })
+    }
+
+    private var displayMode: LogsDisplayMode = LocalConfiguration.localLogsDisplayMode
+    private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
+
+    private var logsAddLogViewController: LogsAddLogVC?
+    private var liveActivityAddLogViewController: LogsAddLogVC?
+
+    private var shouldIgnoreNextLiveActivityStop = false
+
+    private weak var delegate: LogsVCDelegate?
+
+    private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
+
     // MARK: - UIGestureRecognizerDelegate
 
     /// Allow multiple gesture recognizers to be recognized at once
@@ -225,6 +393,8 @@ final class LogsVC: HoundViewController,
         refreshTopControlVisibility(animated: false)
     }
 
+    // MARK: - Timeline Controls
+
     private func refreshTopControlVisibility(animated: Bool) {
         addLogButton.isHidden = dogManager.dogs.isEmpty
 
@@ -260,6 +430,8 @@ final class LogsVC: HoundViewController,
 
         topControlsVisibilityController.refresh()
     }
+
+    // MARK: - Filter & Sort
 
     private func applyFilterSortUIState(animated: Bool) {
         filterSortControlsView.applyState(
@@ -300,6 +472,8 @@ final class LogsVC: HoundViewController,
         recordingIndicatorButton.isHidden = !shouldShow
         recordingIndicatorButton.isUserInteractionEnabled = shouldShow
     }
+
+    // MARK: - Display Mode
 
     private var shouldResetTableViewContentOffsetOnNextLayout: Bool = false
     private var shouldAnimateNextTableViewLayoutUpdate: Bool = false
@@ -495,6 +669,8 @@ final class LogsVC: HoundViewController,
             days: normalizedDates
         )
     }
+
+    // MARK: - Hint Bubble
 
     private func updateCreateDogHintBubbleVisibility() {
         guard dogManager.dogs.isEmpty else {
@@ -864,174 +1040,6 @@ final class LogsVC: HoundViewController,
     func logsFilterSortControlsViewCurrentSort(_ view: LogsFilterSortControlsView) -> LogsSort {
         return logsTableViewController.logsSort
     }
-
-    // MARK: - Elements
-
-    /// Container view to hold background or other layering (was UIContainerView in storyboard)
-    let logsTableViewController: LogsTableVC = .init(style: .grouped)
-
-    /// Label displayed when no logs exist; hidden by default
-    private let noLogsRecordedLabel: HoundLabel = {
-        let label = HoundLabel()
-        label.isHidden = true
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.lineBreakMode = .byWordWrapping
-        label.adjustsFontSizeToFitWidth = false
-        label.font = Constant.Visual.Font.secondaryHeaderLabel
-        label.textColor = UIColor.systemBlue
-        return label
-    }()
-
-    private lazy var addLogButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
-        button.staticCornerRadius = nil
-
-        button.setImage(UIImage(systemName: "plus.circle.fill"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemBlue, backgroundCircleTintColor: .secondarySystemBackground))
-        button.applyFloatingActionShadow()
-
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-
-            let vc = LogsAddLogVC()
-            self.logsAddLogViewController = vc
-            vc.setup(delegate: self, dogManager: dogManager, dogUUIDToUpdate: nil, logToUpdate: nil)
-            PresentationManager.enqueueViewController(vc)
-        }
-        button.addAction(action, for: .touchUpInside)
-
-        return button
-    }()
-
-    private let topControlsStackView: HoundStackView = {
-        let stack = HoundStackView()
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        return stack
-    }()
-
-    private let leftControlsStackView: HoundStackView = {
-        let stack = HoundStackView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentIntraHori
-        return stack
-    }()
-
-    private let rightControlsStackView: HoundStackView = {
-        let stack = HoundStackView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
-        stack.axis = .horizontal
-        stack.alignment = .center
-        stack.distribution = .fill
-        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
-        return stack
-    }()
-
-    private let topControlsSpacerView = HoundView()
-
-    private lazy var displayModeButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 260, compressionResistancePriority: 260)
-        button.staticCornerRadius = nil
-        button.applyStyle(.buttonDefault)
-        button.titleLabel?.font = Constant.Visual.Font.emphasizedSecondaryRegularLabel
-        button.shouldInsetText = true
-        button.setTitle(LogsDisplayMode.chronological.title, for: .normal)
-
-        button.tintColor = UIColor.systemBackground
-        let action = UIAction { [weak self] _ in
-            self?.cycleDisplayMode()
-        }
-        button.addAction(action, for: .touchUpInside)
-        return button
-    }()
-
-    private var displayModeButtonMinimumWidthConstraint: Constraint?
-
-    private lazy var recordingIndicatorButton: HoundButton = {
-        let button = HoundButton(huggingPriority: 240, compressionResistancePriority: 240)
-        button.staticCornerRadius = nil
-        button.setImage(UIImage(systemName: "stop.circle"), for: .normal)
-        button.applyStyle(.icon(tintColor: .systemRed, backgroundCircleTintColor: .secondarySystemBackground))
-        button.isHidden = true
-        let action = UIAction { [weak self] _ in
-            guard let self else { return }
-            self.shouldIgnoreNextLiveActivityStop = true
-            self.persistActiveLiveActivityDataIfNeeded()
-            guard let data = LiveActivityManager.shared.stop() else {
-                self.shouldIgnoreNextLiveActivityStop = false
-                HoundLogger.UI.logs.error("LogsVC.recordingIndicatorButton: no active live activity to stop")
-                return
-            }
-            self.presentLiveActivityLog(
-                liveActivityData: data,
-                isStopping: true,
-                ignoreUpcomingStopNotification: true
-            )
-        }
-        button.addAction(action, for: .touchUpInside)
-        return button
-    }()
-
-    private var filterConfiguration: LogsFilterConfiguration = .chronological
-    private var sortConfiguration: LogsSortConfiguration = .default
-
-    private lazy var filterSortControlsView: LogsFilterSortControlsView = {
-        let view = LogsFilterSortControlsView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
-        view.delegate = self
-        view.updateConfigurations(
-            filterConfiguration: filterConfiguration,
-            sortConfiguration: sortConfiguration
-        )
-        return view
-    }()
-
-    private let timelineSelectorView: LogsTimelineSelectorView = {
-        let view = LogsTimelineSelectorView()
-        view.isHidden = true
-        return view
-    }()
-
-    private lazy var topControlsVisibilityController = LogsTopControlsVisibilityController(
-        elements: .init(
-            addLogButton: addLogButton,
-            topControlsStackView: topControlsStackView,
-            timelineView: timelineSelectorView
-        ),
-        interactiveThreshold: LocalConstant.Alpha.interactiveThreshold,
-        minimumFadeDistance: LocalConstant.Alpha.minimumFadeDistance
-    )
-
-    // MARK: - Properties
-
-    /// Returns true if at least one dog has at least one log
-    private var familyHasAtLeastOneLog: Bool {
-        return dogManager.dogs.contains(where: { !$0.logManager.dogLogs.isEmpty })
-    }
-
-    private var displayMode: LogsDisplayMode = LocalConfiguration.localLogsDisplayMode
-    private var selectedDate: Date = Calendar.user.startOfDay(for: Date())
-
-    private var logsAddLogViewController: LogsAddLogVC?
-    private var liveActivityAddLogViewController: LogsAddLogVC?
-
-    private var shouldIgnoreNextLiveActivityStop = false
-
-    private weak var delegate: LogsVCDelegate?
-
-    private var shouldShowCreateDogHintBubbleOnAppear: Bool = false
 
     // MARK: - Dog Manager
 

@@ -52,3 +52,11 @@ Your task:
 - Focus in-depth on one component at a time rather than spreading effort thinly across the codebase. The goal is to ensure correctness and resilience for each chosen area before moving on.
 
 DO ALL OF THESE TASKS. ANY CODE YOUR WRITE MUST FOLLOW STANDARD HOUND CODE CONVENTIONS. THIS MEANS YOU MUST WRITE CODE IN HOUNDS STYLE, TONE, AND FORMATTING. IF YOU ADD COMMENTS, THEY SHOULD BE EITHER TO EXPLAIN NICHE/CONFUSING CONCEPTS TO ADD GENUINE VALUE (NO SURFACE LEVEL COMMENTS THAT ARENT HELPFUL TO A DEVELOPER) OR FOLLOW STANDARD HOUND STYLE CONVETION (E.G. IN SWIFT CODE THERE ARE STANDARD MARKs TO USE). DONT USE MAGIC NUMBERS, USE CONSTANTS. REMEMBER, LOOK AT OTHER HOUND FILES IN ORDER TO FOLLOW STANDARD CONVENTIONS.
+
+## STANDARDIZE FORMAT FOR FILE
+
+Your Task:
+- Fix the following file(s): XXX
+- In Hound, we have standard ways to format the order of files. There is a set order that different groups of things come in. (For example, we typically have MARK Elements come before MARK main)
+- Further, we have a standard amount of comments in Hound. It is not a lot, but we add some to clarify things that are not immediately apparent or intuitive
+- Research this standard format and understand it. FInd all files associated with the target files above. Fix them so they do not violate the standard format.

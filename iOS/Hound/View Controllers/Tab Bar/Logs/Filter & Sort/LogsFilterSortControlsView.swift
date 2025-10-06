@@ -60,15 +60,15 @@ final class LogsFilterSortControlsView: HoundView {
 
     // MARK: - Main
 
-    override init(huggingPriority: Float = UILayoutPriority.required.rawValue,
-                  compressionResistancePriority: Float = UILayoutPriority.required.rawValue) {
+    override init(huggingPriority: Float = UILayoutPriority.defaultLow.rawValue,
+                  compressionResistancePriority: Float = UILayoutPriority.defaultLow.rawValue) {
         super.init(huggingPriority: huggingPriority,
                    compressionResistancePriority: compressionResistancePriority)
     }
 
     override init() {
-        super.init(huggingPriority: UILayoutPriority.required.rawValue,
-                   compressionResistancePriority: UILayoutPriority.required.rawValue)
+        super.init(huggingPriority: UILayoutPriority.defaultLow.rawValue,
+                   compressionResistancePriority: UILayoutPriority.defaultLow.rawValue)
     }
 
     @available(*, unavailable, message: "Storyboard or XIB initialization is unsupported. Instantiate programmatically.")

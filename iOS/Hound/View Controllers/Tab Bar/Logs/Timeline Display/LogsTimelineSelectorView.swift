@@ -248,6 +248,8 @@ final class LogsTimelineSelectorView: HoundView {
         }
     }
 
+    // MARK: - Configuration
+
     func configure(mode: LogsDisplayMode, selectedDate: Date, animated: Bool = false) {
         guard mode != .chronological else { return }
 
@@ -274,6 +276,8 @@ final class LogsTimelineSelectorView: HoundView {
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: false)
     }
+
+    // MARK: - Updates
 
     func updateSelectedDate(_ date: Date, animated: Bool) {
         guard mode != .chronological else { return }
@@ -307,22 +311,6 @@ final class LogsTimelineSelectorView: HoundView {
         updateTitle(animated: animated)
         updateWeekdayHighlight()
         scrollToSelectedDay(animated: animated)
-    }
-
-    @objc private func handleSwipe(_ gesture: UISwipeGestureRecognizer) {
-        guard mode != .chronological else { return }
-        switch gesture.direction {
-        case .left:
-            shiftRange(by: 1)
-        case .right:
-            shiftRange(by: -1)
-        default:
-            break
-        }
-    }
-
-    @objc private func handleTitleTap() {
-        delegate?.logsTimelineSelectorViewDidRequestDisplayModeToggle(self)
     }
 
     private func shiftRange(by value: Int) {
@@ -452,6 +440,61 @@ final class LogsTimelineSelectorView: HoundView {
         }
     }
 
+    private func updateRowSelections(animated: Bool) {
+        for row in rowViews {
+            row.updateSelection(selectedDate: selectedDate, animated: animated)
+        }
+        updateWeekdayHighlight()
+    }
+
+    func refreshLogCounts() {
+        guard mode != .chronological else { return }
+        guard rowViews.isEmpty == false else {
+            dayLogCounts = [:]
+            return
+        }
+
+        let calendar = Calendar.user
+        let uniqueDates = Set(
+            rowViews.flatMap { row in
+                row.displayedDayConfigurations.map { calendar.startOfDay(for: $0.date) }
+            }
+        )
+        guard uniqueDates.isEmpty == false else {
+            dayLogCounts = [:]
+            rowViews.forEach { $0.updateLogCounts([:]) }
+            return
+        }
+
+        let sortedDates = uniqueDates.sorted()
+        let counts = delegate?.logsTimelineSelectorView(self, logCountsFor: sortedDates) ?? [:]
+        dayLogCounts = counts
+
+        for row in rowViews {
+            row.updateLogCounts(dayLogCounts)
+        }
+    }
+
+    // MARK: - Actions
+
+    @objc private func handleSwipe(_ gesture: UISwipeGestureRecognizer) {
+        guard mode != .chronological else { return }
+        switch gesture.direction {
+        case .left:
+            shiftRange(by: 1)
+        case .right:
+            shiftRange(by: -1)
+        default:
+            break
+        }
+    }
+
+    @objc private func handleTitleTap() {
+        delegate?.logsTimelineSelectorViewDidRequestDisplayModeToggle(self)
+    }
+
+    // MARK: - Helpers
+
     private func dayGroups() -> [[LogsTimelineWeekRowView.DayConfiguration]] {
         let calendar = Calendar.user
         switch mode {
@@ -492,41 +535,6 @@ final class LogsTimelineSelectorView: HoundView {
             return groups
         case .chronological:
             return []
-        }
-    }
-
-    private func updateRowSelections(animated: Bool) {
-        for row in rowViews {
-            row.updateSelection(selectedDate: selectedDate, animated: animated)
-        }
-        updateWeekdayHighlight()
-    }
-
-    func refreshLogCounts() {
-        guard mode != .chronological else { return }
-        guard rowViews.isEmpty == false else {
-            dayLogCounts = [:]
-            return
-        }
-
-        let calendar = Calendar.user
-        let uniqueDates = Set(
-            rowViews.flatMap { row in
-                row.displayedDayConfigurations.map { calendar.startOfDay(for: $0.date) }
-            }
-        )
-        guard uniqueDates.isEmpty == false else {
-            dayLogCounts = [:]
-            rowViews.forEach { $0.updateLogCounts([:]) }
-            return
-        }
-
-        let sortedDates = uniqueDates.sorted()
-        let counts = delegate?.logsTimelineSelectorView(self, logCountsFor: sortedDates) ?? [:]
-        dayLogCounts = counts
-
-        for row in rowViews {
-            row.updateLogCounts(dayLogCounts)
         }
     }
 
