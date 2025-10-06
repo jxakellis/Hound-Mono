@@ -92,7 +92,7 @@ struct AlarmsUpNextWidgetEntryView: View {
     let entry: AlarmsUpNextEntry
 
     private enum LocalConstant {
-        static let rowSpacing: CGFloat = Constant.Constraint.Spacing.contentTightIntraVert
+        static let rowSpacing: CGFloat = Constant.Constraint.Spacing.contentIntraVert
         static let snoozingLabel = "Snoozing"
         static let noUpcomingRemindersLabel = "No upcoming alarms"
         static let staleSnapshotLabel = "Open Hound to refresh"

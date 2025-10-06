@@ -144,6 +144,7 @@
 		A2588BAD29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2588BAC29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift */; };
 		A263B2F72638A54F00E1DCE6 /* Sender.swift in Sources */ = {isa = PBXBuildFile; fileRef = A263B2F62638A54F00E1DCE6 /* Sender.swift */; };
 		A2642A262E936F3A0076D96B /* AlarmsUpNextWidgetManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2642A252E936F310076D96B /* AlarmsUpNextWidgetManagerTests.swift */; };
+		A2642A2A2E937C720076D96B /* AlarmsUpNextWidgetSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2642A292E937C6B0076D96B /* AlarmsUpNextWidgetSnapshotTests.swift */; };
 		A26A7585263CFF8C0026DE34 /* LogsAddLogVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26A7584263CFF8C0026DE34 /* LogsAddLogVC.swift */; };
 		A26AF36E25807887005D5DAB /* DateExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26AF36D25807887005D5DAB /* DateExtension.swift */; };
 		A26C35B92E75139700077448 /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A26C35B82E75139300077448 /* LiveActivityManager.swift */; };
@@ -529,6 +530,7 @@
 		A2588BAC29308AD100B0ACB2 /* SettingsNotifsAlarmsNotificationSoundsTVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsNotifsAlarmsNotificationSoundsTVC.swift; sourceTree = "<group>"; };
 		A263B2F62638A54F00E1DCE6 /* Sender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sender.swift; sourceTree = "<group>"; };
 		A2642A252E936F310076D96B /* AlarmsUpNextWidgetManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmsUpNextWidgetManagerTests.swift; sourceTree = "<group>"; };
+		A2642A292E937C6B0076D96B /* AlarmsUpNextWidgetSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmsUpNextWidgetSnapshotTests.swift; sourceTree = "<group>"; };
 		A26A7584263CFF8C0026DE34 /* LogsAddLogVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsAddLogVC.swift; sourceTree = "<group>"; };
 		A26AF36D25807887005D5DAB /* DateExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateExtension.swift; sourceTree = "<group>"; };
 		A26C35B82E75139300077448 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
@@ -1793,6 +1795,7 @@
 		A2EFABD52E36AB48006AC481 /* Other */ = {
 			isa = PBXGroup;
 			children = (
+				A2642A292E937C6B0076D96B /* AlarmsUpNextWidgetSnapshotTests.swift */,
 				A2B80F202E791AB2001B72BD /* CompletionTrackerTests.swift */,
 			);
 			path = Other;
@@ -2126,6 +2129,7 @@
 				A2EFABD32E36AA22006AC481 /* SnoozeComponentTests.swift in Sources */,
 				A2BA2B262E79CE7A007E342C /* AppVersionTests.swift in Sources */,
 				A2B80F4C2E792DAF001B72BD /* ReminderAlarmManagerTests.swift in Sources */,
+				A2642A2A2E937C720076D96B /* AlarmsUpNextWidgetSnapshotTests.swift in Sources */,
 				A2EFABC62E36A1A8006AC481 /* MonthlyComponentTests.swift in Sources */,
 				A2B80F422E7921EA001B72BD /* OfflineModeManagerTests.swift in Sources */,
 				A2B80F542E7944A4001B72BD /* NotificationPermissionManagerTests.swift in Sources */,

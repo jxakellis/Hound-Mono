@@ -95,4 +95,12 @@ extension AlarmsUpNextWidgetSnapshot {
     public func isStale(relativeTo referenceDate: Date, allowedAge: TimeInterval) -> Bool {
         referenceDate.timeIntervalSince(generatedAt) > allowedAge
     }
+
+    public func upcomingReminderCount(relativeTo referenceDate: Date) -> Int {
+        reminders.reduce(into: 0) { count, reminder in
+            if reminder.executionDate >= referenceDate {
+                count += 1
+            }
+        }
+    }
 }
