@@ -115,8 +115,8 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         }
 
         let shouldResolveHeightImmediately = (didChangeHeight || needsDeferredHeightResolution)
-            && window != nil
-            && collectionView.bounds.height > .ulpOfOne
+        && window != nil
+        && collectionView.bounds.height > .ulpOfOne
 
         if shouldResolveHeightImmediately {
             needsDeferredHeightResolution = false
@@ -678,6 +678,10 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             calendar.timeZone = displayTimeZone
             let today = calendar.startOfDay(for: Date())
             let dayStart = calendar.startOfDay(for: breakdown.date)
+
+            if calendar.isDate(dayStart, inSameDayAs: today) {
+                return StatsBinBarCell.Label(topText: "Today", bottomText: "")
+            }
 
             let dayDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
             let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
