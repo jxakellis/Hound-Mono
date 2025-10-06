@@ -157,7 +157,6 @@ final class StatsManagerView: HoundView,
         stackView.addArrangedSubview(rangeDescriptionLabel)
         return stackView
     }()
-    private var rangeCollapsedConstraint: Constraint?
     // Keep a strong reference so overlapping animations can be cancelled cleanly when the bin size toggles rapidly.
     private var rangeVisibilityAnimator: UIViewPropertyAnimator?
 
@@ -225,16 +224,8 @@ final class StatsManagerView: HoundView,
             make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
 
-        rangeContainer.snp.makeConstraints { make in
-            rangeCollapsedConstraint = make.height.equalTo(0.0).constraint
-        }
-
-        rangeCollapsedConstraint?.deactivate()
-
         rangeStack.snp.makeConstraints { make in
-            make.top.equalToSuperview().priority(.high)
-            make.bottom.equalToSuperview().priority(.high)
-            make.leading.trailing.equalToSuperview().inset(UIEdgeInsets(
+            make.edges.equalToSuperview().inset(UIEdgeInsets(
                 top: 0.0,
                 left: LocalConstant.Layout.contentInsets.left,
                 bottom: 0.0,
@@ -379,82 +370,35 @@ final class StatsManagerView: HoundView,
     // MARK: - Helpers
 
     private func updateRangeVisibility(animated: Bool) {
-        // Range selection is only meaningful for hourly bins; collapse the entire section otherwise
+        // Range selection is only meaningful for hourly bins; collapse the entire section otherwise.
         // Hourly bins support custom ranges; other bin sizes always reflect the aggregated window so the selector should stay hidden.
         let shouldShowRange = selectedBinSize == .hourly
-        let isCurrentlyExpanded = rangeContainer.isHidden == false && (rangeCollapsedConstraint?.isActive == false)
+        let isCurrentlyVisible = rangeContainer.isHidden == false && rangeContainer.alpha == LocalConstant.Alpha.visible
         let shouldAnimate = animated && window != nil
 
         rangeVisibilityAnimator?.stopAnimation(true)
         rangeVisibilityAnimator = nil
 
-        if shouldShowRange {
-            updateRangeSpacing(collapsed: false, isTransitioning: false)
-
-            guard isCurrentlyExpanded == false else {
-                applyExpandedRangeState()
-                layoutIfNeeded()
-                return
-            }
-
-            rangeContainer.isHidden = false
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
-            rangeCollapsedConstraint?.activate()
+        guard shouldAnimate else {
+            applyRangeVisibilityState(shouldShowRange: shouldShowRange)
             layoutIfNeeded()
-            rangeCollapsedConstraint?.deactivate()
-
-            guard shouldAnimate else {
-                applyExpandedRangeState()
-                layoutIfNeeded()
-                return
-            }
-
-            let animator = UIViewPropertyAnimator(
-                duration: Constant.Visual.Animation.moveMultipleElements,
-                dampingRatio: LocalConstant.Animation.rangeDampingRatio
-            )
-
-            animator.addAnimations { [weak self] in
-                guard let self else { return }
-                rangeContainer.alpha = LocalConstant.Alpha.visible
-                layoutIfNeeded()
-            }
-
-            animator.addCompletion { [weak self] _ in
-                guard let self else { return }
-                rangeVisibilityAnimator = nil
-                if selectedBinSize == .hourly {
-                    applyExpandedRangeState()
-                }
-                else {
-                    applyCollapsedRangeState()
-                }
-            }
-
-            rangeVisibilityAnimator = animator
-            animator.startAnimation()
             return
         }
 
-        dropDownManager.hide(identifier: .range, animated: false)
-        updateRangeSpacing(collapsed: true, isTransitioning: rangeContainer.isHidden == false)
-
-        guard isCurrentlyExpanded else {
-            applyCollapsedRangeState()
+        guard shouldShowRange != isCurrentlyVisible else {
+            applyRangeVisibilityState(shouldShowRange: shouldShowRange)
             layoutIfNeeded()
             return
         }
 
         rangeContainer.isHidden = false
-        rangeContainer.alpha = LocalConstant.Alpha.visible
-        rangeCollapsedConstraint?.deactivate()
-        layoutIfNeeded()
 
-        guard shouldAnimate else {
-            applyCollapsedRangeState()
-            layoutIfNeeded()
-            return
+        if shouldShowRange == false {
+            dropDownManager.hide(identifier: .range, animated: false)
         }
+
+        prepareForAnimatedRangeTransition(shouldShowRange: shouldShowRange)
+        layoutIfNeeded()
 
         let animator = UIViewPropertyAnimator(
             duration: Constant.Visual.Animation.moveMultipleElements,
@@ -463,39 +407,49 @@ final class StatsManagerView: HoundView,
 
         animator.addAnimations { [weak self] in
             guard let self else { return }
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
-            rangeCollapsedConstraint?.activate()
+            performAnimatedRangeTransition(shouldShowRange: shouldShowRange)
             layoutIfNeeded()
         }
 
         animator.addCompletion { [weak self] _ in
             guard let self else { return }
             rangeVisibilityAnimator = nil
-            if selectedBinSize == .hourly {
-                applyExpandedRangeState()
-            }
-            else {
-                applyCollapsedRangeState()
-            }
+            applyRangeVisibilityState(shouldShowRange: shouldShowRange)
         }
 
         rangeVisibilityAnimator = animator
         animator.startAnimation()
     }
 
-    private func applyExpandedRangeState() {
-        updateRangeSpacing(collapsed: false, isTransitioning: false)
-        rangeCollapsedConstraint?.deactivate()
-        rangeContainer.isHidden = false
-        rangeContainer.alpha = LocalConstant.Alpha.visible
+    private func applyRangeVisibilityState(shouldShowRange: Bool) {
+        updateRangeSpacing(collapsed: shouldShowRange == false, isTransitioning: false)
+        rangeContainer.alpha = shouldShowRange ? LocalConstant.Alpha.visible : LocalConstant.Alpha.hidden
+        rangeContainer.isHidden = shouldShowRange == false
+        if shouldShowRange == false {
+            dropDownManager.hide(identifier: .range, animated: false)
+        }
     }
 
-    private func applyCollapsedRangeState() {
-        updateRangeSpacing(collapsed: true, isTransitioning: false)
-        rangeCollapsedConstraint?.activate()
-        rangeContainer.isHidden = true
-        rangeContainer.alpha = LocalConstant.Alpha.hidden
-        dropDownManager.hide(identifier: .range, animated: false)
+    private func prepareForAnimatedRangeTransition(shouldShowRange: Bool) {
+        if shouldShowRange {
+            updateRangeSpacing(collapsed: true, isTransitioning: true)
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+        }
+        else {
+            updateRangeSpacing(collapsed: false, isTransitioning: true)
+            rangeContainer.alpha = LocalConstant.Alpha.visible
+        }
+    }
+
+    private func performAnimatedRangeTransition(shouldShowRange: Bool) {
+        if shouldShowRange {
+            updateRangeSpacing(collapsed: false, isTransitioning: true)
+            rangeContainer.alpha = LocalConstant.Alpha.visible
+        }
+        else {
+            updateRangeSpacing(collapsed: true, isTransitioning: true)
+            rangeContainer.alpha = LocalConstant.Alpha.hidden
+        }
     }
 
     private func updateRangeSpacing(collapsed: Bool, isTransitioning: Bool) {
