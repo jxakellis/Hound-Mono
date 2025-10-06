@@ -69,15 +69,16 @@ final class StatsManagerView: HoundView,
         stackView.axis = .vertical
         stackView.spacing = LocalConstant.Layout.contentStackSpacing
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.layoutMargins = .zero
+        stackView.layoutMargins = UIEdgeInsets(
+            top: 0.0,
+            left: LocalConstant.Layout.contentInsets.left,
+            bottom: 0.0,
+            right: LocalConstant.Layout.contentInsets.right
+        )
         stackView.addArrangedSubview(topControlsStackView)
-        stackView.addArrangedSubview(rangeStack)
+        stackView.addArrangedSubview(rangeContainer)
         stackView.addArrangedSubview(legendView)
         stackView.addArrangedSubview(aggregatedCountsView)
-        stackView.arrangedSubviews.forEach { view in
-            view.layer.borderColor = UIColor.systemRed.cgColor
-            view.layer.borderWidth = 1.0
-        }
         return stackView
     }()
 
@@ -199,15 +200,6 @@ final class StatsManagerView: HoundView,
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
         }
 
-        topControlsStackView.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(UIEdgeInsets(
-                top: 0.0,
-                left: LocalConstant.Layout.contentInsets.left,
-                bottom: 0.0,
-                right: LocalConstant.Layout.contentInsets.right
-            ))
-        }
-
         binSizeButton.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
             // Keep the control at least square so the drop-down chevron and text never clip
@@ -221,7 +213,7 @@ final class StatsManagerView: HoundView,
         }
 
         rangeContainer.snp.makeConstraints { make in
-            make.leading.trailing.equalToSuperview()
+            make.leading.trailing.equalTo(contentStack.layoutMarginsGuide)
             rangeCollapsedConstraint = make.height.equalTo(0.0).constraint
         }
 
@@ -230,20 +222,14 @@ final class StatsManagerView: HoundView,
         rangeStack.snp.makeConstraints { make in
             make.top.equalToSuperview().priority(.high)
             make.bottom.equalToSuperview().priority(.high)
-            make.leading.equalToSuperview().offset(LocalConstant.Layout.contentInsets.left)
-            make.trailing.equalToSuperview().inset(LocalConstant.Layout.contentInsets.right)
+            make.leading.trailing.equalToSuperview()
         }
 
         rangeLabel.snp.makeConstraints { make in
             make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
-        legendView.snp.makeConstraints { make in
-            make.leading.trailing.equalToSuperview()
-        }
-
         aggregatedCountsView.snp.makeConstraints { make in
-            make.leading.trailing.equalToSuperview()
             make.height.greaterThanOrEqualTo(StatsBinView.LocalConstant.Layout.minimumHeight)
         }
 
