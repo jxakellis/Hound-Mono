@@ -7,6 +7,10 @@
 //
 
 import Foundation
+#if canImport(WidgetKit)
+import ObjectiveC
+import WidgetKit
+#endif
 @testable import Hound
 import XCTest
 
@@ -46,6 +50,12 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         originalGlobalTypes = nil
         LocalConfiguration.globalDogManager = originalGlobalDogManager
         originalGlobalDogManager = nil
+#if canImport(WidgetKit)
+        if #available(iOS 14.0, *) {
+            WidgetCenterReloadSpy.reset()
+            WidgetCenterReloadSpy.uninstall()
+        }
+#endif
         super.tearDown()
     }
 
@@ -163,6 +173,134 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
         XCTAssertEqual(userDefaults.setCallCount, 0)
+    }
+
+    func testSynchronizeCachesSnapshotWhenPersistenceUnavailable() {
+        let referenceDate = TestConstant.referenceDate
+        let expectedSnapshot = makeSnapshot(generatedAt: referenceDate, familyHasMultipleDogs: true)
+        let builder = SnapshotBuilderSpy(snapshotToReturn: expectedSnapshot)
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: nil,
+            storageKey: TestConstant.storageKey
+        )
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { referenceDate },
+            snapshotBuilder: builder
+        )
+
+#if canImport(WidgetKit)
+        var reloadExpectation: XCTestExpectation?
+        if #available(iOS 14.0, *) {
+            WidgetCenterReloadSpy.reset()
+            if WidgetCenterReloadSpy.install() {
+                let expectation = expectation(description: "Reload invoked")
+                WidgetCenterReloadSpy.reset {
+                    expectation.fulfill()
+                }
+                reloadExpectation = expectation
+            }
+        }
+#endif
+
+        manager.synchronize(dogManager: nil)
+
+#if canImport(WidgetKit)
+        if #available(iOS 14.0, *), let reloadExpectation {
+            wait(for: [reloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 1)
+            XCTAssertEqual(WidgetCenterReloadSpy.recordedKinds, [Constant.Widget.Kind.alarmsUpNext])
+        }
+        else {
+            waitForQueueProcessingFallback()
+        }
+#else
+        waitForQueueProcessingFallback()
+#endif
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertEqual(cachedSnapshot(from: manager), expectedSnapshot)
+    }
+
+    func testSynchronizeRetriesAfterEncodingFailure() {
+        let referenceDate = TestConstant.referenceDate
+        let expectedSnapshot = makeSnapshot(generatedAt: referenceDate, reminders: [])
+        let userDefaults = UserDefaultsSpy()
+        let encoder = FailingThenSucceedingEncoder(failures: 1)
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey,
+            encoder: encoder
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: expectedSnapshot)
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { referenceDate },
+            snapshotBuilder: builder
+        )
+
+#if canImport(WidgetKit)
+        var firstReloadExpectation: XCTestExpectation?
+        var secondReloadExpectation: XCTestExpectation?
+        if #available(iOS 14.0, *) {
+            WidgetCenterReloadSpy.reset()
+            if WidgetCenterReloadSpy.install() {
+                let first = expectation(description: "First reload invoked")
+                let second = expectation(description: "Second reload invoked")
+                var reloadInvocation = 0
+                WidgetCenterReloadSpy.reset {
+                    reloadInvocation += 1
+                    if reloadInvocation == 1 {
+                        first.fulfill()
+                    }
+                    else if reloadInvocation == 2 {
+                        second.fulfill()
+                    }
+                }
+                firstReloadExpectation = first
+                secondReloadExpectation = second
+            }
+        }
+#endif
+
+        manager.synchronize(dogManager: nil)
+
+#if canImport(WidgetKit)
+        if #available(iOS 14.0, *), let firstReloadExpectation {
+            wait(for: [firstReloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+        }
+        else {
+            waitForQueueProcessingFallback()
+        }
+#else
+        waitForQueueProcessingFallback()
+#endif
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertNil(cachedSnapshot(from: manager))
+        XCTAssertEqual(userDefaults.setCallCount, 0)
+
+        manager.synchronize(dogManager: nil)
+
+#if canImport(WidgetKit)
+        if #available(iOS 14.0, *), let secondReloadExpectation {
+            wait(for: [secondReloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 2)
+            XCTAssertEqual(
+                WidgetCenterReloadSpy.recordedKinds,
+                [Constant.Widget.Kind.alarmsUpNext, Constant.Widget.Kind.alarmsUpNext]
+            )
+        }
+        else {
+            waitForQueueProcessingFallback()
+        }
+#else
+        waitForQueueProcessingFallback()
+#endif
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 2)
+        XCTAssertEqual(userDefaults.setCallCount, 1)
+        XCTAssertEqual(cachedSnapshot(from: manager), expectedSnapshot)
     }
 
     func testBuildSnapshotWithoutDogManagerProducesEmptySnapshot() {
@@ -500,6 +638,27 @@ private extension AlarmsUpNextWidgetManagerTests {
             from: data
         )
     }
+
+    func cachedSnapshot(from manager: AlarmsUpNextWidgetManager) -> AlarmsUpNextWidgetSnapshot? {
+        let mirror = Mirror(reflecting: manager)
+        guard let child = mirror.children.first(where: { $0.label == "cachedSnapshot" }) else {
+            XCTFail("cachedSnapshot mirror lookup failed")
+            return nil
+        }
+        guard let snapshot = child.value as? AlarmsUpNextWidgetSnapshot? else {
+            XCTFail("cachedSnapshot mirror cast failed")
+            return nil
+        }
+        return snapshot
+    }
+
+    func waitForQueueProcessingFallback() {
+        let expectation = expectation(description: "Queue processed fallback")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: TestConstant.queueProcessingTimeout)
+    }
 }
 
 // MARK: - Test Doubles
@@ -551,3 +710,74 @@ private final class UserDefaultsSpy: UserDefaults {
         }
     }
 }
+
+private final class FailingThenSucceedingEncoder: JSONEncoder {
+    private var remainingFailures: Int
+
+    init(failures: Int) {
+        remainingFailures = failures
+        super.init()
+        dateEncodingStrategy = .iso8601
+    }
+
+    override func encode<T>(_ value: T) throws -> Data where T: Encodable {
+        if remainingFailures > 0 {
+            remainingFailures -= 1
+            throw NSError(domain: "com.hound.tests.encoder", code: 1)
+        }
+        return try super.encode(value)
+    }
+}
+
+#if canImport(WidgetKit)
+@available(iOS 14.0, *)
+private enum WidgetCenterReloadSpy {
+    private static var isInstalled = false
+    private static let originalSelector = #selector(WidgetCenter.reloadTimelines(ofKind:))
+    private static let swizzledSelector = #selector(WidgetCenter.hound_swizzled_reloadTimelines(ofKind:))
+
+    static var reloadCallCount = 0
+    static var recordedKinds: [String] = []
+    static var onReload: (() -> Void)?
+
+    @discardableResult
+    static func install() -> Bool {
+        if isInstalled { return true }
+        guard swapImplementations() else { return false }
+        isInstalled = true
+        return true
+    }
+
+    static func uninstall() {
+        guard isInstalled else { return }
+        _ = swapImplementations()
+        isInstalled = false
+    }
+
+    static func reset(onReload: (() -> Void)? = nil) {
+        reloadCallCount = 0
+        recordedKinds = []
+        self.onReload = onReload
+    }
+
+    @discardableResult
+    private static func swapImplementations() -> Bool {
+        guard let originalMethod = class_getInstanceMethod(WidgetCenter.self, originalSelector),
+              let swizzledMethod = class_getInstanceMethod(WidgetCenter.self, swizzledSelector) else {
+            return false
+        }
+        method_exchangeImplementations(originalMethod, swizzledMethod)
+        return true
+    }
+}
+
+@available(iOS 14.0, *)
+private extension WidgetCenter {
+    @objc func hound_swizzled_reloadTimelines(ofKind kind: String) {
+        WidgetCenterReloadSpy.reloadCallCount += 1
+        WidgetCenterReloadSpy.recordedKinds.append(kind)
+        WidgetCenterReloadSpy.onReload?()
+        hound_swizzled_reloadTimelines(ofKind: kind)
+    }
+}
+#endif
