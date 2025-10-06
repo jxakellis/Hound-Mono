@@ -173,6 +173,8 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         needsDeferredHeightResolution = window == nil
         lastVisibleItemIndexes = nil
         collectionView.reloadData()
+        collectionView.layoutIfNeeded()
+        configureVisibleCellsImmediately()
         setNeedsLayout()
         pendingActiveScroll = focusOnActiveContent
 
@@ -374,6 +376,24 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         }
 
         notifyVisibleBreakdownsChange(indexPaths: visibleIndexPaths)
+    }
+
+    private func configureVisibleCellsImmediately() {
+        let visibleIndexPaths = collectionView.indexPathsForVisibleItems
+        guard visibleIndexPaths.isEmpty == false else { return }
+
+        for indexPath in visibleIndexPaths {
+            guard indexPath.item < viewModel.breakdowns.count,
+                  let cell = collectionView.cellForItem(at: indexPath) as? StatsBinBarCell
+            else {
+                continue
+            }
+
+            let breakdown = viewModel.breakdowns[indexPath.item]
+            let appliedMaximum = max(currentMaxVisibleCount, breakdown.totalCount)
+            let label = label(for: breakdown)
+            cell.configure(breakdown: breakdown, label: label, maxVisibleTotal: appliedMaximum)
+        }
     }
 
     private func label(for breakdown: StatsDailyBreakdown) -> StatsBinBarCell.Label {

@@ -104,8 +104,6 @@ final class StatsBinBarCell: UICollectionViewCell {
     // Pair labels with their containers so we can resize emoji proportionally during layout passes.
     private var segmentLabelPairs: [(label: HoundLabel, container: HoundView)] = []
     private var currentBarFillRatio: CGFloat = 0.0
-    // Track whether the first non-zero value should animate so newly-visible bars ease in instead of snapping.
-    private var shouldAnimateNextUpdate = false
 
     // MARK: - Lifecycle
 
@@ -130,7 +128,6 @@ final class StatsBinBarCell: UICollectionViewCell {
         totalLabel.text = nil
         dateLabel.text = nil
         currentBarFillRatio = 0.0
-        shouldAnimateNextUpdate = false
     }
 
     // MARK: - Setup
@@ -183,7 +180,6 @@ final class StatsBinBarCell: UICollectionViewCell {
         let total = breakdown.totalCount
         totalLabel.text = StatsBinBarCell.numberFormatter.string(from: NSNumber(value: total)) ?? "\(total)"
         dateLabel.text = label.combinedText
-        shouldAnimateNextUpdate = total > 0
 
         if total > 0 {
             var previousSegment: HoundView?
@@ -246,7 +242,6 @@ final class StatsBinBarCell: UICollectionViewCell {
             updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
             currentBarFillRatio = 0.0
-            shouldAnimateNextUpdate = false
             return
         }
 
@@ -254,16 +249,14 @@ final class StatsBinBarCell: UICollectionViewCell {
             updateBarFillHeight(ratio: 0.0, animated: animated)
             barFillView.isHidden = true
             currentBarFillRatio = 0.0
-            shouldAnimateNextUpdate = breakdown.totalCount > 0
             return
         }
 
         let ratio = min(CGFloat(breakdown.totalCount) / CGFloat(totalCount), 1.0)
         let ratioChanged = abs(ratio - currentBarFillRatio) > .ulpOfOne
-        let shouldAnimateChange = (animated || shouldAnimateNextUpdate) && ratioChanged
+        let shouldAnimateChange = animated && ratioChanged
         updateBarFillHeight(ratio: ratio, animated: shouldAnimateChange)
         barFillView.isHidden = false
-        shouldAnimateNextUpdate = false
     }
 
     // MARK: - Helpers

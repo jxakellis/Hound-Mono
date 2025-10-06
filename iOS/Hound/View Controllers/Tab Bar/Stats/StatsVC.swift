@@ -14,7 +14,6 @@ protocol StatsVCDelegate: AnyObject {
 }
 
 // TODO BUG hourly aggregate is not visible
-// TODO BUG the font sizes for the labels in bar bin cell do not come prescaled (have to scroll a bit for it to happen)
 // TODO BUG occasionally bar for a given bin doesn't display, only the labels at the top / bottom
 
 final class StatsVC: HoundViewController {
