@@ -34,8 +34,8 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             static let weekdayTemplate = "EEE"
             static let numericMonthDayTemplate = "Md"
             static let numericMonthDayYearTemplate = "Mdyy"
-            static let weekRangeSeparator = " - "
             static let weekRangeEndOffsetDays = 6
+            static let hourTemplate = "ha"
         }
     }
 
@@ -644,13 +644,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     }
 
     private enum LabelFormatter {
-        private static let relativeDayFormatter: RelativeDateTimeFormatter = {
-            let formatter = RelativeDateTimeFormatter()
-            formatter.unitsStyle = .full
-            formatter.dateTimeStyle = .named
-            return formatter
-        }()
-
         static func label(
             for breakdown: StatsDailyBreakdown,
             binSize: StatsBinSize,
@@ -668,9 +661,10 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         }
 
         private static func hourlyLabel(for breakdown: StatsDailyBreakdown, displayTimeZone: TimeZone) -> StatsBinBarCell.Label {
-            let timeText = breakdown.date.houndFormatted(
-                .formatStyle(date: .omitted, time: .shortened),
-                displayTimeZone: displayTimeZone
+            let timeText = formatted(
+                breakdown.date,
+                template: LocalConstant.Format.hourTemplate,
+                timeZone: displayTimeZone
             )
             return StatsBinBarCell.Label(topText: timeText, bottomText: "")
         }
@@ -685,22 +679,13 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             let today = calendar.startOfDay(for: Date())
             let dayStart = calendar.startOfDay(for: breakdown.date)
 
-            if calendar.isDate(dayStart, inSameDayAs: today) {
-                return StatsBinBarCell.Label(topText: "Today", bottomText: "")
-            }
-
             let dayDifference = calendar.dateComponents([.day], from: today, to: dayStart).day ?? 0
-            if abs(dayDifference) == 1 {
-                let relativeText = relativeDayFormatter.localizedString(for: dayStart, relativeTo: today).capitalized
-                return StatsBinBarCell.Label(topText: relativeText, bottomText: "")
-            }
+            let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
 
             if abs(dayDifference) < 7 {
-                let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
                 return StatsBinBarCell.Label(topText: weekdayText, bottomText: "")
             }
 
-            let weekdayText = formatted(breakdown.date, template: LocalConstant.Format.weekdayTemplate, timeZone: displayTimeZone)
             let dateText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
             return StatsBinBarCell.Label(topText: weekdayText, bottomText: dateText)
         }
@@ -735,8 +720,7 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             ? LocalConstant.Format.numericMonthDayYearTemplate
             : LocalConstant.Format.numericMonthDayTemplate
             let endText = formatted(endDate, template: endTemplate, timeZone: displayTimeZone)
-            let rangeText = startText + LocalConstant.Format.weekRangeSeparator + endText
-            return StatsBinBarCell.Label(topText: rangeText, bottomText: "")
+            return StatsBinBarCell.Label(topText: startText, bottomText: endText)
         }
 
         private static func formatted(_ date: Date, template: String, timeZone: TimeZone) -> String {
