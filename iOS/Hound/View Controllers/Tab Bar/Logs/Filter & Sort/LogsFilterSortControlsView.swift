@@ -18,30 +18,9 @@ final class LogsFilterSortControlsView: HoundView {
     // MARK: - Local
 
     private enum LocalConstant {
-        enum Layout {
-            static let buttonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
-        }
-
-        enum Priority {
-            static let reset: Float = 230
-            static let control: Float = 240
-        }
-
         enum Alpha {
             static let hidden: CGFloat = 0.0
             static let visible: CGFloat = 1.0
-        }
-
-        enum Animation {
-            static let transitionOptions: UIView.AnimationOptions = [
-                .transitionCrossDissolve,
-                .allowAnimatedContent
-            ]
-            static let springOptions: UIView.AnimationOptions = [
-                .curveEaseInOut,
-                .beginFromCurrentState,
-                .allowUserInteraction
-            ]
         }
     }
 
@@ -80,8 +59,8 @@ final class LogsFilterSortControlsView: HoundView {
 
     private lazy var resetButton: HoundButton = {
         let button = HoundButton(
-            huggingPriority: LocalConstant.Priority.reset,
-            compressionResistancePriority: LocalConstant.Priority.reset
+            huggingPriority: 230,
+            compressionResistancePriority: 230
         )
         button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
@@ -95,8 +74,8 @@ final class LogsFilterSortControlsView: HoundView {
 
     private lazy var filterButton: HoundButton = {
         let button = HoundButton(
-            huggingPriority: LocalConstant.Priority.control,
-            compressionResistancePriority: LocalConstant.Priority.control
+            huggingPriority: 240,
+            compressionResistancePriority: 240
         )
         button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "line.3.horizontal.decrease.circle.fill"), for: .normal)
@@ -107,8 +86,8 @@ final class LogsFilterSortControlsView: HoundView {
 
     private lazy var sortButton: HoundButton = {
         let button = HoundButton(
-            huggingPriority: LocalConstant.Priority.control,
-            compressionResistancePriority: LocalConstant.Priority.control
+            huggingPriority: 240,
+            compressionResistancePriority: 240
         )
         button.staticCornerRadius = nil
         button.setImage(UIImage(systemName: "arrow.down.circle.fill"), for: .normal)
@@ -151,8 +130,8 @@ final class LogsFilterSortControlsView: HoundView {
         }
 
         filterButton.snp.makeConstraints { make in
-            make.leading.equalTo(resetButton.snp.trailing).offset(LocalConstant.Layout.buttonSpacing)
-            make.trailing.equalTo(sortButton.snp.leading).offset(-LocalConstant.Layout.buttonSpacing)
+            make.leading.equalTo(resetButton.snp.trailing).offset(Constant.Constraint.Spacing.contentTightIntraHori)
+            make.trailing.equalTo(sortButton.snp.leading).offset(-Constant.Constraint.Spacing.contentTightIntraHori)
             make.centerY.equalToSuperview()
             make.height.equalToSuperview()
             make.width.equalTo(filterButton.snp.height)
@@ -239,7 +218,10 @@ final class LogsFilterSortControlsView: HoundView {
         UIView.transition(
             with: filterButton,
             duration: Constant.Visual.Animation.selectSingleElement,
-            options: LocalConstant.Animation.transitionOptions,
+            options: [
+                .transitionCrossDissolve,
+                .allowAnimatedContent
+            ],
             animations: animations,
             completion: nil
         )
@@ -264,7 +246,10 @@ final class LogsFilterSortControlsView: HoundView {
         UIView.transition(
             with: sortButton,
             duration: Constant.Visual.Animation.selectSingleElement,
-            options: LocalConstant.Animation.transitionOptions,
+            options: [
+                .transitionCrossDissolve,
+                .allowAnimatedContent
+            ],
             animations: animations,
             completion: nil
         )
@@ -292,7 +277,11 @@ final class LogsFilterSortControlsView: HoundView {
                 delay: 0.0,
                 usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
                 initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                options: LocalConstant.Animation.springOptions,
+                options: [
+                    .curveEaseInOut,
+                    .beginFromCurrentState,
+                    .allowUserInteraction
+                ],
                 animations: { [weak self] in
                     self?.resetButton.alpha = targetAlpha
                 },

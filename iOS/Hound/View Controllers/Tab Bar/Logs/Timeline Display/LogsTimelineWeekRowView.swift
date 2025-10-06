@@ -19,7 +19,6 @@ final class LogsTimelineWeekRowView: HoundView {
 
     private enum LocalConstant {
         enum Layout {
-            static let dayButtonSpacing = Constant.Constraint.Spacing.contentTightIntraHori
             static let daysPerWeek = 7
         }
 
@@ -33,11 +32,6 @@ final class LogsTimelineWeekRowView: HoundView {
             static var unselectedBackgroundColor: UIColor {
                 UIColor.systemBackground.withAlphaComponent(unselectedBackgroundAlpha)
             }
-        }
-
-        enum Animation {
-            static let duration = Constant.Visual.Animation.selectSingleElement
-            static let options: UIView.AnimationOptions = [.transitionCrossDissolve, .allowAnimatedContent]
         }
 
         enum DayBadge {
@@ -85,7 +79,7 @@ final class LogsTimelineWeekRowView: HoundView {
         stack.axis = .horizontal
         stack.alignment = .fill
         stack.distribution = .fillEqually
-        stack.spacing = LocalConstant.Layout.dayButtonSpacing
+        stack.spacing = Constant.Constraint.Spacing.contentTightIntraHori
         return stack
     }()
 
@@ -223,11 +217,11 @@ final class LogsTimelineWeekRowView: HoundView {
             else {
                 let isWithinMonth = dayConfiguration.isWithinDisplayedMonth || self.mode == .week
                 button.backgroundColor = isWithinMonth
-                    ? LocalConstant.Style.unselectedBackgroundColor
-                    : .clear
+                ? LocalConstant.Style.unselectedBackgroundColor
+                : .clear
                 let titleColor: UIColor = isWithinMonth
-                    ? LocalConstant.Style.unselectedTitleColor
-                    : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
+                ? LocalConstant.Style.unselectedTitleColor
+                : LocalConstant.Style.unselectedTitleColor.withAlphaComponent(LocalConstant.Style.outsideMonthAlpha)
                 button.setTitleColor(titleColor, for: .normal)
                 button.alpha = isWithinMonth ? 1.0 : LocalConstant.Style.outsideMonthAlpha
             }
@@ -237,8 +231,8 @@ final class LogsTimelineWeekRowView: HoundView {
         if shouldAnimate {
             UIView.transition(
                 with: button,
-                duration: LocalConstant.Animation.duration,
-                options: LocalConstant.Animation.options,
+                duration: Constant.Visual.Animation.selectSingleElement,
+                options: [.transitionCrossDissolve, .allowAnimatedContent],
                 animations: updates,
                 completion: nil
             )

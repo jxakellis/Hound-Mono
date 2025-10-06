@@ -29,14 +29,6 @@ final class StatsLegendView: HoundView {
             static let countInset = Constant.Constraint.Spacing.contentTightIntraVert / 2.0
         }
 
-        enum Animation {
-            static let transitionOptions: UIView.AnimationOptions = [
-                .transitionCrossDissolve,
-                .beginFromCurrentState,
-                .allowAnimatedContent
-            ]
-        }
-
         enum Style {
             static let countFont = Constant.Visual.Font.emphasizedTertiaryRegularLabel
             static let overflowThreshold: Int = 99
@@ -162,7 +154,11 @@ final class StatsLegendView: HoundView {
             UIView.transition(
                 with: scrollView,
                 duration: Constant.Visual.Animation.selectSingleElement,
-                options: LocalConstant.Animation.transitionOptions,
+                options: [
+                    .transitionCrossDissolve,
+                    .beginFromCurrentState,
+                    .allowAnimatedContent
+                ],
                 animations: updateContent,
                 completion: nil
             )

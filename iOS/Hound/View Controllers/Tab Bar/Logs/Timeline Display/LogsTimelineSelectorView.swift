@@ -38,15 +38,6 @@ final class LogsTimelineSelectorView: HoundView {
             static let arrowHeightMultiplier: CGFloat = 1.25
         }
 
-        enum Animation {
-            static let duration = Constant.Visual.Animation.moveMultipleElements
-            static let curve: UIView.AnimationOptions = .curveEaseInOut
-            static let crossDissolveOptions: UIView.AnimationOptions = [
-                .transitionCrossDissolve,
-                .allowAnimatedContent
-            ]
-        }
-
         enum Weekday {
             static let displaySymbols: [String] = ["S", "M", "T", "W", "T", "F", "S"]
             static let calendarSundayIndex = 1
@@ -268,8 +259,8 @@ final class LogsTimelineSelectorView: HoundView {
         self.mode = mode
         self.selectedDate = normalizedSelectedDate
         referenceDate = shouldAnchorToSelection
-            ? referenceAnchor(for: normalizedSelectedDate)
-            : fallbackReferenceDate(for: mode, previousReferenceDate: previousReferenceDate)
+        ? referenceAnchor(for: normalizedSelectedDate)
+        : fallbackReferenceDate(for: mode, previousReferenceDate: previousReferenceDate)
 
         rebuildRows(animated: animated)
         updateTitle(animated: animated)
@@ -403,9 +394,9 @@ final class LogsTimelineSelectorView: HoundView {
             contentStack.alpha = 0.0
 
             UIView.animate(
-                withDuration: LocalConstant.Animation.duration,
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
                 delay: 0.0,
-                options: LocalConstant.Animation.curve,
+                options: .curveEaseInOut,
                 animations: {
                     snapshot.transform = CGAffineTransform(translationX: -translation, y: 0)
                     snapshot.alpha = 0.0
@@ -424,8 +415,11 @@ final class LogsTimelineSelectorView: HoundView {
         else {
             UIView.transition(
                 with: contentStack,
-                duration: LocalConstant.Animation.duration,
-                options: LocalConstant.Animation.crossDissolveOptions,
+                duration: Constant.Visual.Animation.moveMultipleElements,
+                options: [
+                    .transitionCrossDissolve,
+                    .allowAnimatedContent
+                ],
                 animations: {
                     performUpdates()
                     self.layoutIfNeeded()
@@ -579,7 +573,7 @@ final class LogsTimelineSelectorView: HoundView {
 
         UIView.transition(
             with: titleLabel,
-            duration: LocalConstant.Animation.duration,
+            duration: Constant.Visual.Animation.moveMultipleElements,
             options: .transitionCrossDissolve,
             animations: {
                 self.titleLabel.text = newText
