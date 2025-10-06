@@ -89,10 +89,7 @@ final class StatsBinBarCell: UICollectionViewCell {
     }()
 
     private let dateLabel: HoundLabel = {
-        let label = HoundLabel(
-            huggingPriority: UILayoutPriority.defaultHigh.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
+        let label = HoundLabel()
         label.font = Constant.Visual.Font.secondaryRegularLabel
         label.textAlignment = .center
         label.textColor = UIColor.label

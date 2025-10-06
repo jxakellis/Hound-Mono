@@ -77,10 +77,7 @@ final class StatsManagerView: HoundView,
     private let rangeContainer = HoundView()
 
     private let topControlsStackView: HoundStackView = {
-        let stack = HoundStackView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
+        let stack = HoundStackView()
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
@@ -89,10 +86,7 @@ final class StatsManagerView: HoundView,
     }()
 
     private let leftControlsStackView: HoundStackView = {
-        let stack = HoundStackView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
+        let stack = HoundStackView()
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
@@ -101,10 +95,7 @@ final class StatsManagerView: HoundView,
     }()
 
     private let rightControlsStackView: HoundStackView = {
-        let stack = HoundStackView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
+        let stack = HoundStackView()
         stack.axis = .horizontal
         stack.alignment = .center
         stack.distribution = .fill
@@ -113,10 +104,7 @@ final class StatsManagerView: HoundView,
     }()
 
     private let topControlsSpacerView: HoundView = {
-        let view = HoundView(
-                    huggingPriority: UILayoutPriority.defaultLow.rawValue,
-                    compressionResistancePriority: UILayoutPriority.fittingSizeLevel.rawValue
-                )
+        let view = HoundView()
         return view
     }()
 
@@ -139,10 +127,7 @@ final class StatsManagerView: HoundView,
     private var binSizeButtonMinimumWidthConstraint: Constraint?
 
     private lazy var filterSortControlsView: LogsFilterSortControlsView = {
-        let view = LogsFilterSortControlsView(
-            huggingPriority: UILayoutPriority.required.rawValue,
-            compressionResistancePriority: UILayoutPriority.required.rawValue
-        )
+        let view = LogsFilterSortControlsView()
         return view
     }()
 
@@ -176,11 +161,8 @@ final class StatsManagerView: HoundView,
         return label
     }()
 
-    private let legendView = StatsLegendView(
-        huggingPriority: UILayoutPriority.required.rawValue,
-        compressionResistancePriority: UILayoutPriority.required.rawValue
-    )
-    private let aggregatedCountsView: StatsBinCountsView = StatsBinCountsView(huggingPriority: UILayoutPriority.defaultLow.rawValue, compressionResistancePriority: UILayoutPriority.defaultLow.rawValue)
+    private let legendView = StatsLegendView()
+    private let aggregatedCountsView: StatsBinCountsView = StatsBinCountsView()
 
     // MARK: - Overrides
 
@@ -192,6 +174,8 @@ final class StatsManagerView: HoundView,
         contentStack.addArrangedSubview(rangeContainer)
         contentStack.addArrangedSubview(legendView)
         contentStack.addArrangedSubview(aggregatedCountsView)
+
+        contentStack.arrangedSubviews.forEach({ $0.layer.borderColor = UIColor.systemRed.cgColor; $0.layer.borderWidth = 1.0 })
 
         topControlsContainer.addSubview(topControlsStackView)
         topControlsStackView.addArrangedSubview(leftControlsStackView)

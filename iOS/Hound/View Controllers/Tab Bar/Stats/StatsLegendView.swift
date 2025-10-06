@@ -47,18 +47,22 @@ final class StatsLegendView: HoundView {
     // MARK: - Properties
 
     private let scrollView: HoundScrollView = {
-        let scrollView = HoundScrollView(huggingPriority: UILayoutPriority.defaultHigh.rawValue, compressionResistancePriority: UILayoutPriority.defaultHigh.rawValue)
+        let scrollView = HoundScrollView()
         scrollView.alwaysBounceHorizontal = true
         scrollView.alwaysBounceVertical = false
         scrollView.showsVerticalScrollIndicator = false
+        scrollView.layer.borderColor = UIColor.purple.cgColor
+        scrollView.layer.borderWidth = 1.0
         return scrollView
     }()
 
     private let stackView: HoundStackView = {
-        let stack = HoundStackView(huggingPriority: UILayoutPriority.defaultHigh.rawValue, compressionResistancePriority: UILayoutPriority.defaultHigh.rawValue)
+        let stack = HoundStackView()
         stack.axis = .horizontal
         stack.spacing = Constant.Constraint.Spacing.contentIntraHori * 2
         stack.alignment = .center
+        stack.layer.borderColor = UIColor.green.cgColor
+        stack.layer.borderWidth = 1.0
         return stack
     }()
 
@@ -88,7 +92,7 @@ final class StatsLegendView: HoundView {
         }
 
         snp.makeConstraints { make in
-            make.height.greaterThanOrEqualTo(LocalConstant.Layout.minimumHeight)
+            make.height.equalTo(LocalConstant.Layout.minimumHeight)
         }
     }
 
