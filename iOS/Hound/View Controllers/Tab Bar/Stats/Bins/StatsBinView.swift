@@ -110,7 +110,7 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         super.layoutSubviews()
         let didChangeHeight = updateItemHeightIfNeeded()
         if didChangeHeight,
-           (window == nil || collectionView.bounds.height <= .ulpOfOne) {
+           window == nil || collectionView.bounds.height <= .ulpOfOne {
             needsDeferredHeightResolution = true
         }
 

@@ -416,12 +416,12 @@ final class LogsFilterTests: XCTestCase {
     ) -> Log {
         return Log(
             logUUID: uuid,
+            logCreatedBy: createdBy,
             logActionTypeId: actionId,
             logCustomActionName: customActionName,
             logStartDate: startDate,
             logEndDate: endDate,
             logNote: note,
-            logCreatedBy: createdBy,
             likedByUserIds: likedBy
         )
     }
