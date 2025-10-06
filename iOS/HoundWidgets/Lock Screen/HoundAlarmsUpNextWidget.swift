@@ -12,6 +12,12 @@ import SwiftUI
 import WidgetKit
 
 @available(iOS 16.0, *)
+private enum AlarmsUpNextWidgetConstant {
+    static let countdownThreshold: TimeInterval = 60.0
+    static let countdownUpdateInterval: TimeInterval = 1.0
+}
+
+@available(iOS 16.0, *)
 struct AlarmsUpNextEntry: TimelineEntry {
     let date: Date
     let snapshot: AlarmsUpNextWidgetSnapshot
@@ -97,17 +103,26 @@ struct AlarmsUpNextWidgetEntryView: View {
         static let staleSnapshotLabel = "Open Hound to refresh"
         static let dueLabel = "Now"
         static let soonLabel = "Soon"
-        static let soonThreshold: TimeInterval = 60.0
         static let dueAccessibilityLabel = "Starting now"
-        static let soonAccessibilityLabel = "Starting soon"
-        static let reminderMinimumScaleFactor: CGFloat = 0.85
+        static let reminderMinimumScaleFactor: CGFloat = 0.5
         static let reminderLineLimit: Int = 1
+        static let countdownFallbackFormat = "%llds"
+        static let countdownAccessibilityFormat = "Starting in %lld seconds"
 
         static let durationFormatter: DateComponentsFormatter = {
             let formatter = DateComponentsFormatter()
             formatter.allowedUnits = [.day, .hour, .minute]
             formatter.unitsStyle = .abbreviated
             formatter.maximumUnitCount = 2
+            formatter.zeroFormattingBehavior = [.dropLeading]
+            return formatter
+        }()
+
+        static let countdownFormatter: DateComponentsFormatter = {
+            let formatter = DateComponentsFormatter()
+            formatter.allowedUnits = [.second]
+            formatter.unitsStyle = .abbreviated
+            formatter.maximumUnitCount = 1
             formatter.zeroFormattingBehavior = [.dropLeading]
             return formatter
         }()
@@ -127,7 +142,7 @@ struct AlarmsUpNextWidgetEntryView: View {
                     .foregroundStyle(Color.primary)
                     .lineLimit(LocalConstant.reminderLineLimit)
                     .minimumScaleFactor(LocalConstant.reminderMinimumScaleFactor)
-                    .truncationMode(.tail)
+                    .truncationMode(.middle)
             }
             else {
                 ForEach(displayedReminders) { reminder in
@@ -136,7 +151,7 @@ struct AlarmsUpNextWidgetEntryView: View {
                         .foregroundStyle(Color.primary)
                         .lineLimit(LocalConstant.reminderLineLimit)
                         .minimumScaleFactor(LocalConstant.reminderMinimumScaleFactor)
-                        .truncationMode(.tail)
+                        .truncationMode(.middle)
                 }
             }
         }
@@ -168,28 +183,55 @@ struct AlarmsUpNextWidgetEntryView: View {
     }
 
     private func reminderText(_ reminder: AlarmsUpNextWidgetSnapshot.Reminder) -> some View {
-        let base: Text
-        if includeDogName {
-            base = Text("\(reminder.emoji) \(reminder.dogName)")
-        }
-        else {
-            base = Text("\(reminder.emoji) \(reminder.actionName)")
-        }
+        TimelineView(.periodic(from: entry.date, by: AlarmsUpNextWidgetConstant.countdownUpdateInterval)) { context in
+            let referenceDate = max(context.date, entry.date)
 
-        let duration = formattedDuration(until: reminder.executionDate)
-        let time =  Text(duration).monospacedDigit()
-        let combined = base + Text(" - ") + time
-        return combined
-            .accessibilityLabel(accessibilityLabel(for: reminder))
+            let base: Text
+            if includeDogName {
+                base = Text("\(reminder.emoji) \(reminder.dogName)")
+            }
+            else {
+                base = Text("\(reminder.emoji) \(reminder.actionName)")
+            }
+
+            let duration = formattedDuration(
+                until: reminder.executionDate,
+                relativeTo: referenceDate
+            )
+            let time = Text(duration).monospacedDigit()
+            let combined = base + Text(" - ") + time
+            return combined
+                .accessibilityLabel(
+                    accessibilityLabel(
+                        for: reminder,
+                        relativeTo: referenceDate
+                    )
+                )
+        }
     }
 
-    private func formattedDuration(until targetDate: Date) -> String {
-        let interval = targetDate.timeIntervalSince(entry.date)
+    private func formattedDuration(
+        until targetDate: Date,
+        relativeTo referenceDate: Date
+    ) -> String {
+        let interval = targetDate.timeIntervalSince(referenceDate)
         if interval <= 0 {
             return LocalConstant.dueLabel
         }
-        if interval < LocalConstant.soonThreshold {
-            return LocalConstant.soonLabel
+        if interval < AlarmsUpNextWidgetConstant.countdownThreshold {
+            let safeInterval = max(interval, 0)
+            let secondsRemaining = max(Int64(ceil(safeInterval)), 1)
+            if let formatted = LocalConstant.countdownFormatter.string(
+                from: TimeInterval(secondsRemaining)
+            ),
+                formatted.isEmpty == false
+            {
+                return formatted
+            }
+            return String.localizedStringWithFormat(
+                LocalConstant.countdownFallbackFormat,
+                secondsRemaining
+            )
         }
 
         let safeInterval = max(interval, 0)
@@ -199,7 +241,10 @@ struct AlarmsUpNextWidgetEntryView: View {
         return LocalConstant.soonLabel
     }
 
-    private func accessibilityLabel(for reminder: AlarmsUpNextWidgetSnapshot.Reminder) -> Text {
+    private func accessibilityLabel(
+        for reminder: AlarmsUpNextWidgetSnapshot.Reminder,
+        relativeTo referenceDate: Date
+    ) -> Text {
         let actionDescription = "\(reminder.emoji) \(reminder.actionName)"
         let dogDescription = "\(reminder.emoji) \(reminder.dogName)"
         let baseDescription = includeDogName ? dogDescription : actionDescription
@@ -209,17 +254,30 @@ struct AlarmsUpNextWidgetEntryView: View {
             components.append(reminder.actionName)
         }
 
-        components.append(accessibilityDuration(until: reminder.executionDate))
+        components.append(
+            accessibilityDuration(
+                until: reminder.executionDate,
+                relativeTo: referenceDate
+            )
+        )
         return Text(components.joined(separator: ", "))
     }
 
-    private func accessibilityDuration(until targetDate: Date) -> String {
-        let interval = targetDate.timeIntervalSince(entry.date)
+    private func accessibilityDuration(
+        until targetDate: Date,
+        relativeTo referenceDate: Date
+    ) -> String {
+        let interval = targetDate.timeIntervalSince(referenceDate)
         if interval <= 0 {
             return LocalConstant.dueAccessibilityLabel
         }
-        if interval < LocalConstant.soonThreshold {
-            return LocalConstant.soonAccessibilityLabel
+        if interval < AlarmsUpNextWidgetConstant.countdownThreshold {
+            let safeInterval = max(interval, 0)
+            let secondsRemaining = max(Int64(ceil(safeInterval)), 1)
+            return String.localizedStringWithFormat(
+                LocalConstant.countdownAccessibilityFormat,
+                secondsRemaining
+            )
         }
         return LocalConstant.relativeFormatter.localizedString(fromTimeInterval: interval)
     }
@@ -233,8 +291,8 @@ struct HoundAlarmsUpNextWidget: Widget {
         StaticConfiguration(kind: kind, provider: AlarmsUpNextProvider()) { entry in
             AlarmsUpNextWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("AlarmsUpNext")
-        .description("See when your next Hound alarms will ring.")
+        .configurationDisplayName("Reminders")
+        .description("See when your next Hound alarms will ring")
         .supportedFamilies([.accessoryRectangular])
     }
 }
