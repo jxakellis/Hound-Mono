@@ -11,6 +11,7 @@ import UIKit
 
 protocol DogsAddReminderWeeklyViewDelegate: AnyObject {
     func willDismissKeyboard()
+    func didUpdateWeeklyComponent()
 }
 
 final class DogsAddReminderWeeklyView: HoundView {
@@ -127,10 +128,13 @@ final class DogsAddReminderWeeklyView: HoundView {
         if !currentWeekdays.isEmpty {
             weekdayStack.errorMessage = nil
         }
+
+        delegate?.didUpdateWeeklyComponent()
     }
 
     @objc private func didUpdateTimeOfDay(_: Any) {
         delegate?.willDismissKeyboard()
+        delegate?.didUpdateWeeklyComponent()
     }
 
     // MARK: - Properties

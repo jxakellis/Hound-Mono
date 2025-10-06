@@ -35,6 +35,10 @@ final class DogsAddReminderManagerView: HoundView,
         updateReminderTypeDescriptionLabel()
     }
 
+    func didUpdateWeeklyComponent() {
+        notifyDidUpdateInitialValuesIfNeeded()
+    }
+
     // MARK: - UIGestureRecognizerDelegate
 
     func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool {
