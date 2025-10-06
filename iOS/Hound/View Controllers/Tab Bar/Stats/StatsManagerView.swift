@@ -14,9 +14,9 @@ private enum StatsManagerDropDownType: String, HoundDropDownType {
 }
 
 final class StatsManagerView: HoundView,
-    HoundDropDownDataSource,
-    HoundDropDownManagerDelegate,
-    UIGestureRecognizerDelegate {
+                              HoundDropDownDataSource,
+                              HoundDropDownManagerDelegate,
+                              UIGestureRecognizerDelegate {
     // MARK: - Local Constant
 
     private enum LocalConstant {
@@ -33,16 +33,6 @@ final class StatsManagerView: HoundView,
             static let rangeStackSpacing = Constant.Constraint.Spacing.contentTightIntraVert
             static let collapsedRangeStackSpacing: CGFloat = 0.0
         }
-
-        enum Animation {
-            static let rangeDampingRatio: CGFloat = Constant.Visual.Animation.defaultSpringDamping
-        }
-
-        enum Alpha {
-            static let visible: CGFloat = 1.0
-            static let hidden: CGFloat = 0.0
-        }
-
     }
 
     // MARK: - Properties
@@ -159,6 +149,8 @@ final class StatsManagerView: HoundView,
     }()
     // Keep a strong reference so overlapping animations can be cancelled cleanly when the bin size toggles rapidly.
     private var rangeVisibilityAnimator: UIViewPropertyAnimator?
+    private var rangeContainerCollapsedHeightConstraint: Constraint?
+    private var isRangeContainerCollapsed = false
 
     private lazy var rangeLabel: HoundLabel = {
         let label = HoundLabel()
@@ -232,6 +224,11 @@ final class StatsManagerView: HoundView,
                 right: LocalConstant.Layout.contentInsets.right
             ))
         }
+
+        rangeContainer.snp.makeConstraints { make in
+            rangeContainerCollapsedHeightConstraint = make.height.equalTo(0.0).constraint
+        }
+        rangeContainerCollapsedHeightConstraint?.deactivate()
 
         legendView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
@@ -394,7 +391,7 @@ final class StatsManagerView: HoundView,
         // Range selection is only meaningful for hourly bins; collapse the entire section otherwise.
         // Hourly bins support custom ranges; other bin sizes always reflect the aggregated window so the selector should stay hidden.
         let shouldShowRange = selectedBinSize == .hourly
-        let isCurrentlyVisible = rangeContainer.isHidden == false && rangeContainer.alpha == LocalConstant.Alpha.visible
+        let isCurrentlyVisible = isRangeContainerCollapsed == false
         let shouldAnimate = animated && window != nil
 
         rangeVisibilityAnimator?.stopAnimation(true)
@@ -423,7 +420,7 @@ final class StatsManagerView: HoundView,
 
         let animator = UIViewPropertyAnimator(
             duration: Constant.Visual.Animation.moveMultipleElements,
-            dampingRatio: LocalConstant.Animation.rangeDampingRatio
+            dampingRatio: Constant.Visual.Animation.defaultSpringDamping
         )
 
         animator.addAnimations { [weak self] in
@@ -444,8 +441,8 @@ final class StatsManagerView: HoundView,
 
     private func applyRangeVisibilityState(shouldShowRange: Bool) {
         updateRangeSpacing(collapsed: shouldShowRange == false, isTransitioning: false)
-        rangeContainer.alpha = shouldShowRange ? LocalConstant.Alpha.visible : LocalConstant.Alpha.hidden
-        rangeContainer.isHidden = shouldShowRange == false
+        rangeContainer.isHidden = false
+        setRangeContainerCollapsed(shouldShowRange == false)
         if shouldShowRange == false {
             dropDownManager.hide(identifier: .range, animated: false)
         }
@@ -454,22 +451,22 @@ final class StatsManagerView: HoundView,
     private func prepareForAnimatedRangeTransition(shouldShowRange: Bool) {
         if shouldShowRange {
             updateRangeSpacing(collapsed: true, isTransitioning: true)
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            setRangeContainerCollapsed(true)
         }
         else {
             updateRangeSpacing(collapsed: false, isTransitioning: true)
-            rangeContainer.alpha = LocalConstant.Alpha.visible
+            setRangeContainerCollapsed(false)
         }
     }
 
     private func performAnimatedRangeTransition(shouldShowRange: Bool) {
         if shouldShowRange {
             updateRangeSpacing(collapsed: false, isTransitioning: true)
-            rangeContainer.alpha = LocalConstant.Alpha.visible
+            setRangeContainerCollapsed(false)
         }
         else {
             updateRangeSpacing(collapsed: true, isTransitioning: true)
-            rangeContainer.alpha = LocalConstant.Alpha.hidden
+            setRangeContainerCollapsed(true)
         }
     }
 
@@ -485,6 +482,19 @@ final class StatsManagerView: HoundView,
 
         let targetRangeStackSpacing = collapsed ? LocalConstant.Layout.collapsedRangeStackSpacing : LocalConstant.Layout.rangeStackSpacing
         rangeStack.spacing = targetRangeStackSpacing
+    }
+
+    private func setRangeContainerCollapsed(_ collapsed: Bool) {
+        isRangeContainerCollapsed = collapsed
+
+        if collapsed {
+            rangeContainerCollapsedHeightConstraint?.activate()
+        }
+        else {
+            rangeContainerCollapsedHeightConstraint?.deactivate()
+        }
+
+        rangeContainer.isUserInteractionEnabled = collapsed == false
     }
 
     private func updateBinSizeButtonTitle(animated: Bool) {
