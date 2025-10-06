@@ -33,6 +33,7 @@ final class HintBubbleManager: HoundManagerProtocol {
         case dogsAddInfo
         case logsCreateDog
         case liveActivity
+        case statsCycleBins
 
         var key: String {
             switch self {
@@ -46,6 +47,8 @@ final class HintBubbleManager: HoundManagerProtocol {
                 return "logsCreateDog"
             case .liveActivity:
                 return "liveActivity"
+            case .statsCycleBins:
+                return "statsCycleBins"
             }
         }
 
@@ -61,6 +64,8 @@ final class HintBubbleManager: HoundManagerProtocol {
                 return "Tap here to open Pets and create your first pet!"
             case .liveActivity:
                 return "Tap here to track your log in real time (even when Hound is closed)!"
+            case .statsCycleBins:
+                return "Tap to cycle between hourly, daily, and weekly stats!"
             }
         }
 

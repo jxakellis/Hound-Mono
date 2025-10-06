@@ -89,6 +89,9 @@ final class StatsVC: HoundViewController {
     private var analyticsNeedsReloadOnAppear = false
 
     private let managerView = StatsManagerView()
+    private var latestTotalLogsForBinSizeHint: Int = 0
+    private var shouldShowBinSizeHintBubbleOnAppear = false
+    private var pendingBinSizeHintBubbleTask: DispatchWorkItem?
 
     // MARK: - Setup
 
@@ -147,6 +150,28 @@ final class StatsVC: HoundViewController {
             reloadAnalytics()
             analyticsNeedsReloadOnAppear = false
         }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+
+        if shouldShowBinSizeHintBubbleOnAppear,
+           latestTotalLogsForBinSizeHint > 0,
+           HintBubbleManager.shared.hasShown(.statsCycleBins) == false {
+            scheduleBinSizeHintBubblePresentation()
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+
+        pendingBinSizeHintBubbleTask?.cancel()
+        pendingBinSizeHintBubbleTask = nil
+        if HintBubbleManager.shared.hasShown(.statsCycleBins) == false,
+           latestTotalLogsForBinSizeHint > 0 {
+            shouldShowBinSizeHintBubbleOnAppear = true
+        }
+        managerView.hideBinSizeHintBubble(animated: animated)
     }
 
     override func addSubViews() {
@@ -285,6 +310,7 @@ final class StatsVC: HoundViewController {
             availableRanges: StatsTimeRange.allCases,
             totalLogs: totalLogs
         )
+        updateBinSizeHintBubbleEligibility(totalLogs: totalLogs)
 
         if shouldScroll && focusOnActiveContent {
             performInitialScrollIfNeeded(for: .hourly, animated: false)
@@ -319,6 +345,15 @@ final class StatsVC: HoundViewController {
             animated: animated,
             focusOnActiveContent: focusOnActiveContent
         )
+        let totalLogs = state.breakdowns.reduce(into: 0) { partialResult, breakdown in
+            partialResult += max(breakdown.totalCount, 0)
+        }
+        managerView.updateRangeSelection(
+            selectedRange: selectedRange,
+            availableRanges: StatsTimeRange.allCases,
+            totalLogs: totalLogs
+        )
+        updateBinSizeHintBubbleEligibility(totalLogs: totalLogs)
         managerView.completeAggregatedLoad(hasMore: true)
 
         if shouldScroll && focusOnActiveContent {
@@ -467,6 +502,64 @@ final class StatsVC: HoundViewController {
         }
 
         managerView.updateLegend(entries: entries, animated: shouldAnimateLegendNextUpdate)
+    }
+
+    private func updateBinSizeHintBubbleEligibility(totalLogs: Int) {
+        latestTotalLogsForBinSizeHint = max(totalLogs, 0)
+
+        guard HintBubbleManager.shared.hasShown(.statsCycleBins) == false else {
+            shouldShowBinSizeHintBubbleOnAppear = false
+            pendingBinSizeHintBubbleTask?.cancel()
+            pendingBinSizeHintBubbleTask = nil
+            return
+        }
+
+        guard latestTotalLogsForBinSizeHint > 0 else {
+            pendingBinSizeHintBubbleTask?.cancel()
+            pendingBinSizeHintBubbleTask = nil
+            shouldShowBinSizeHintBubbleOnAppear = false
+            managerView.hideBinSizeHintBubble(animated: true)
+            return
+        }
+
+        if viewIfLoaded?.window != nil, MainTabBarController.isDisplayingTab(.stats) {
+            scheduleBinSizeHintBubblePresentation()
+        }
+        else {
+            shouldShowBinSizeHintBubbleOnAppear = true
+        }
+    }
+
+    private func scheduleBinSizeHintBubblePresentation() {
+        shouldShowBinSizeHintBubbleOnAppear = false
+
+        pendingBinSizeHintBubbleTask?.cancel()
+
+        let task = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+
+            guard self.latestTotalLogsForBinSizeHint > 0 else { return }
+            guard HintBubbleManager.shared.hasShown(.statsCycleBins) == false else { return }
+
+            guard self.viewIfLoaded?.window != nil else {
+                self.shouldShowBinSizeHintBubbleOnAppear = true
+                return
+            }
+
+            guard MainTabBarController.isDisplayingTab(.stats) else {
+                self.shouldShowBinSizeHintBubbleOnAppear = true
+                return
+            }
+
+            self.managerView.showBinSizeHintBubble()
+        }
+
+        pendingBinSizeHintBubbleTask = task
+
+        DispatchQueue.main.asyncAfter(
+            deadline: .now() + Constant.Visual.HintBubble.showDelay,
+            execute: task
+        )
     }
 
     private func normalizedAnchorDate(for binSize: StatsBinSize, referenceDate: Date) -> Date {

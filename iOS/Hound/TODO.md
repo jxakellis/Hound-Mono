@@ -25,6 +25,7 @@ BUG FIXES
 ## TEST
     
 - stats page
+- stats hint bubble
 
 ## WIP
 

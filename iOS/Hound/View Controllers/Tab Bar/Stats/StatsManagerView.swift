@@ -253,6 +253,12 @@ final class StatsManagerView: HoundView,
         contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: legendView)
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+
+        HintBubbleManager.shared.updatePosition(.statsCycleBins)
+    }
+
     override func setupGeneratedViews() {
         super.setupGeneratedViews()
 
@@ -332,6 +338,20 @@ final class StatsManagerView: HoundView,
         rangeDescriptionLabel.isHidden = descriptionText.isEmpty
     }
 
+    func showBinSizeHintBubble() {
+        HintBubbleManager.shared.showIfNeeded(
+            .statsCycleBins,
+            for: binSizeButton,
+            style: .blue,
+            dismiss: .tapAnywhere,
+            placement: .below
+        )
+    }
+
+    func hideBinSizeHintBubble(animated: Bool) {
+        HintBubbleManager.shared.hide(.statsCycleBins, animated: animated)
+    }
+
     func scrollAggregatedToActive(animated: Bool) {
         binView.scrollToActiveEntry(animated: animated)
     }
@@ -357,6 +377,7 @@ final class StatsManagerView: HoundView,
         let nextBinSize = binSizes[nextIndex]
         guard nextBinSize != selectedBinSize else { return }
 
+        HintBubbleManager.shared.hide(.statsCycleBins, animated: true)
         selectedBinSize = nextBinSize
         updateBinSizeButtonTitle(animated: true)
         updateRangeVisibility(animated: true)
