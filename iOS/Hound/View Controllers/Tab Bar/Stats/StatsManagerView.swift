@@ -72,7 +72,7 @@ final class StatsManagerView: HoundView,
         stackView.addArrangedSubview(rangeContainer)
         stackView.addArrangedSubview(legendView)
         stackView.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: legendView)
-        stackView.addArrangedSubview(aggregatedCountsView)
+        stackView.addArrangedSubview(binView)
         return stackView
     }()
 
@@ -182,7 +182,7 @@ final class StatsManagerView: HoundView,
     }()
 
     private let legendView = StatsLegendView()
-    private let aggregatedCountsView: StatsBinView = StatsBinView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
+    private let binView: StatsBinView = StatsBinView(huggingPriority: UILayoutPriority.required.rawValue, compressionResistancePriority: UILayoutPriority.required.rawValue)
 
     // MARK: - Overrides
 
@@ -246,7 +246,7 @@ final class StatsManagerView: HoundView,
             make.leading.trailing.equalToSuperview()
         }
 
-        aggregatedCountsView.snp.makeConstraints { make in
+        binView.snp.makeConstraints { make in
             make.leading.trailing.equalToSuperview()
             make.height.greaterThanOrEqualTo(StatsBinView.LocalConstant.Layout.minimumHeight)
         }
@@ -270,11 +270,11 @@ final class StatsManagerView: HoundView,
         rangeDescriptionLabel.text = descriptionText
         rangeDescriptionLabel.isHidden = descriptionText.isEmpty
 
-        aggregatedCountsView.onRequestOlderBreakdowns = { [weak self] in
+        binView.onRequestOlderBreakdowns = { [weak self] in
             self?.onRequestOlderAggregatedData?()
         }
 
-        aggregatedCountsView.onVisibleBreakdownsChange = { [weak self] breakdowns in
+        binView.onVisibleBreakdownsChange = { [weak self] breakdowns in
             self?.onVisibleBreakdownsChange?(breakdowns)
         }
 
@@ -292,7 +292,7 @@ final class StatsManagerView: HoundView,
         animated: Bool,
         focusOnActiveContent: Bool = true
     ) {
-        aggregatedCountsView.update(
+        binView.update(
             viewModel: viewModel,
             animated: animated,
             focusOnActiveContent: focusOnActiveContent
@@ -300,11 +300,11 @@ final class StatsManagerView: HoundView,
     }
 
     func prependAggregatedBreakdowns(_ breakdowns: [StatsDailyBreakdown]) {
-        aggregatedCountsView.prepend(breakdowns: breakdowns)
+        binView.prepend(breakdowns: breakdowns)
     }
 
     func completeAggregatedLoad(hasMore: Bool) {
-        aggregatedCountsView.completeLoadingOlderData(hasMore: hasMore)
+        binView.completeLoadingOlderData(hasMore: hasMore)
     }
 
     func configureFilterSortControls(
@@ -338,11 +338,11 @@ final class StatsManagerView: HoundView,
     }
 
     func scrollAggregatedToActive(animated: Bool) {
-        aggregatedCountsView.scrollToActiveEntry(animated: animated)
+        binView.scrollToActiveEntry(animated: animated)
     }
 
     func focusOnActiveContent(animated: Bool) {
-        aggregatedCountsView.scrollToActiveEntry(animated: animated)
+        binView.scrollToActiveEntry(animated: animated)
     }
 
     func setSelectedBinSize(_ binSize: StatsBinSize, animated: Bool) {
