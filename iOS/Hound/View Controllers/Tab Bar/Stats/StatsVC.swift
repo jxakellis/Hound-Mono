@@ -13,8 +13,6 @@ protocol StatsVCDelegate: AnyObject {
     func didUpdateDogManager(sender: Sender, dogManager: DogManager)
 }
 
-// TODO BUG occasionally bar for a given bin doesn't display, only the labels at the top / bottom
-
 // TODO BUG when the stats view first opens, the StatsBinBarCells animate to the correct height. Instead, they should already be at the correct height and the user should not see this animation. Any layout passes during setup should not be animated (we only animate on user changes, like scrolling, changing mode, etc..)
 
 final class StatsVC: HoundViewController {
