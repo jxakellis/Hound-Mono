@@ -415,7 +415,7 @@ enum RequestUtils {
         var description = "Hound had a problem with your data"
 
         if let normalizedMessage {
-            description += " \(normalizedMessage)"
+            description += " (\(normalizedMessage))"
         }
 
         let dynamicErrorCode = DynamicServerErrorCode(code: normalizedCode)
