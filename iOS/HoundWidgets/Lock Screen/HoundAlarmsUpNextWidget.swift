@@ -93,7 +93,6 @@ struct AlarmsUpNextWidgetEntryView: View {
 
     private enum LocalConstant {
         static let rowSpacing: CGFloat = Constant.Constraint.Spacing.contentIntraVert
-        static let snoozingLabel = "Snoozing"
         static let noUpcomingRemindersLabel = "No upcoming alarms"
         static let staleSnapshotLabel = "Open Hound to refresh"
         static let soonLabel = "Soon"
@@ -174,10 +173,9 @@ struct AlarmsUpNextWidgetEntryView: View {
             base = Text("\(reminder.emoji) \(reminder.actionName)")
         }
 
-        let snoozing = reminder.isSnoozing ? Text(" (") + Text(LocalConstant.snoozingLabel) + Text(")") : Text("")
         let duration = formattedDuration(until: reminder.executionDate)
-        let time = Text(" - ") + Text(duration).monospacedDigit()
-        let combined = base + snoozing + time
+        let time =  Text(duration).monospacedDigit()
+        let combined = base + Text(" - ") + time
         return combined
             .accessibilityLabel(accessibilityLabel(for: reminder))
     }
@@ -198,10 +196,6 @@ struct AlarmsUpNextWidgetEntryView: View {
 
         if includeDogName {
             components.append(reminder.actionName)
-        }
-
-        if reminder.isSnoozing {
-            components.append(LocalConstant.snoozingLabel)
         }
 
         components.append(accessibilityDuration(until: reminder.executionDate))
