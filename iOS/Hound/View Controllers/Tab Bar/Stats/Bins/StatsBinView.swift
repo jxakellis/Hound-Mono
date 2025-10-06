@@ -68,6 +68,7 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     private var cachedCollectionHeight: CGFloat = 0.0
     private var lastVisibleItemIndexes: Set<Int>?
     private var pendingActiveScroll = false
+    private var needsDeferredHeightResolution = false
     // Hold onto an outgoing snapshot so the new data can animate in without tearing when the collection view reloads.
     private weak var transitionSnapshotView: UIView?
     private var suppressVisibleMaximumAnimations = false
@@ -112,7 +113,23 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     override func layoutSubviews() {
         super.layoutSubviews()
         updateItemWidthIfNeeded()
-        updateItemHeightIfNeeded()
+        let didChangeHeight = updateItemHeightIfNeeded()
+        if didChangeHeight,
+           (window == nil || collectionView.bounds.height <= .ulpOfOne) {
+            needsDeferredHeightResolution = true
+        }
+
+        let shouldResolveHeightImmediately = (didChangeHeight || needsDeferredHeightResolution)
+            && window != nil
+            && collectionView.bounds.height > .ulpOfOne
+
+        if shouldResolveHeightImmediately {
+            needsDeferredHeightResolution = false
+            collectionView.performBatchUpdates(nil) { [weak self] _ in
+                guard let self else { return }
+                setNeedsVisibleMaximumUpdate(animated: false, deferIfScrolling: false)
+            }
+        }
         performPendingActiveScrollIfNeeded()
     }
 
@@ -158,6 +175,8 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         canRequestOlderBreakdowns = true
         isRequestingOlderBreakdowns = false
         cachedCollectionWidth = 0.0
+        cachedCollectionHeight = 0.0
+        needsDeferredHeightResolution = window == nil
         lastVisibleItemIndexes = nil
         collectionView.reloadData()
         setNeedsLayout()
@@ -405,12 +424,16 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
         }
     }
 
-    private func updateItemHeightIfNeeded() {
+    @discardableResult
+    private func updateItemHeightIfNeeded() -> Bool {
         let boundsHeight = collectionView.bounds.height
-        if abs(boundsHeight - cachedCollectionHeight) > .ulpOfOne {
-            cachedCollectionHeight = boundsHeight
-            collectionView.collectionViewLayout.invalidateLayout()
+        guard abs(boundsHeight - cachedCollectionHeight) > .ulpOfOne else {
+            return false
         }
+
+        cachedCollectionHeight = boundsHeight
+        collectionView.collectionViewLayout.invalidateLayout()
+        return true
     }
 
     private func activeIndexPath() -> IndexPath? {

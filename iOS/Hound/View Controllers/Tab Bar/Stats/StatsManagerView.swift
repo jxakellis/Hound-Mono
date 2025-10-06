@@ -255,6 +255,10 @@ final class StatsManagerView: HoundView,
             make.height.equalTo(Constant.Constraint.Input.textFieldHeight(for: self))
         }
 
+        rangeDescriptionLabel.snp.makeConstraints { make in
+            make.height.equalTo(Constant.Visual.Font.tertiaryRegularLabel.lineHeight)
+        }
+
         contentStack.setCustomSpacing(Constant.Constraint.Spacing.contentIntraVert, after: legendView)
     }
 
