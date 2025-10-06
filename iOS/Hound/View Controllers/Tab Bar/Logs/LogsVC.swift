@@ -136,10 +136,6 @@ final class LogsVC: HoundViewController,
             static let timelineAppearScale: CGFloat = 0.9
             static let timelineDisappearScale: CGFloat = 0.9
         }
-
-        enum FilterSort {
-                    static let disabledAlpha: CGFloat = 0.45
-                }
     }
 
     private enum SelectedDateUpdateSource {
@@ -399,32 +395,32 @@ final class LogsVC: HoundViewController,
         addLogButton.isHidden = dogManager.dogs.isEmpty
 
         let hasLogs = familyHasAtLeastOneLog
-        let targetAlpha = hasLogs ? 1.0 : LocalConstant.FilterSort.disabledAlpha
-                let shouldAnimateAlpha = animated
-                    && viewIfLoaded?.window != nil
-                    && abs(filterSortControlsView.alpha - targetAlpha) > CGFloat.ulpOfOne
+        let targetAlpha: CGFloat = 1.0
+        let shouldAnimateAlpha = animated
+            && viewIfLoaded?.window != nil
+            && abs(filterSortControlsView.alpha - targetAlpha) > CGFloat.ulpOfOne
 
-                filterSortControlsView.isHidden = false
+        filterSortControlsView.isHidden = false
         filterSortControlsView.isUserInteractionEnabled = hasLogs
 
         if shouldAnimateAlpha {
-                    UIView.animate(
-                        withDuration: Constant.Visual.Animation.moveMultipleElements,
-                        delay: 0.0,
-                        usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
-                        initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
-                        options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
-                        animations: {
-                            self.filterSortControlsView.alpha = targetAlpha
-                        },
-                        completion: nil
-                    )
-                }
-                else {
-                    filterSortControlsView.alpha = targetAlpha
-                }
+            UIView.animate(
+                withDuration: Constant.Visual.Animation.moveMultipleElements,
+                delay: 0.0,
+                usingSpringWithDamping: Constant.Visual.Animation.defaultSpringDamping,
+                initialSpringVelocity: Constant.Visual.Animation.defaultSpringVelocity,
+                options: [.curveEaseInOut, .beginFromCurrentState, .allowUserInteraction],
+                animations: {
+                    self.filterSortControlsView.alpha = targetAlpha
+                },
+                completion: nil
+            )
+        }
+        else {
+            filterSortControlsView.alpha = targetAlpha
+        }
 
-                applyFilterSortUIState(animated: animated && hasLogs)
+        applyFilterSortUIState(animated: animated && hasLogs)
 
         updateRecordingIndicatorButtonVisibility()
 
