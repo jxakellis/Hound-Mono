@@ -95,7 +95,10 @@ struct AlarmsUpNextWidgetEntryView: View {
         static let rowSpacing: CGFloat = Constant.Constraint.Spacing.contentIntraVert
         static let noUpcomingRemindersLabel = "No upcoming alarms"
         static let staleSnapshotLabel = "Open Hound to refresh"
+        static let dueLabel = "Now"
         static let soonLabel = "Soon"
+        static let soonThreshold: TimeInterval = 60.0
+        static let dueAccessibilityLabel = "Starting now"
         static let soonAccessibilityLabel = "Starting soon"
         static let reminderMinimumScaleFactor: CGFloat = 0.85
         static let reminderLineLimit: Int = 1
@@ -181,8 +184,16 @@ struct AlarmsUpNextWidgetEntryView: View {
     }
 
     private func formattedDuration(until targetDate: Date) -> String {
-        let interval = max(targetDate.timeIntervalSince(entry.date), 0)
-        if let formatted = LocalConstant.durationFormatter.string(from: interval), formatted.isEmpty == false {
+        let interval = targetDate.timeIntervalSince(entry.date)
+        if interval <= 0 {
+            return LocalConstant.dueLabel
+        }
+        if interval < LocalConstant.soonThreshold {
+            return LocalConstant.soonLabel
+        }
+
+        let safeInterval = max(interval, 0)
+        if let formatted = LocalConstant.durationFormatter.string(from: safeInterval), formatted.isEmpty == false {
             return formatted
         }
         return LocalConstant.soonLabel
@@ -204,7 +215,12 @@ struct AlarmsUpNextWidgetEntryView: View {
 
     private func accessibilityDuration(until targetDate: Date) -> String {
         let interval = targetDate.timeIntervalSince(entry.date)
-        guard interval > 1 else { return LocalConstant.soonAccessibilityLabel }
+        if interval <= 0 {
+            return LocalConstant.dueAccessibilityLabel
+        }
+        if interval < LocalConstant.soonThreshold {
+            return LocalConstant.soonAccessibilityLabel
+        }
         return LocalConstant.relativeFormatter.localizedString(fromTimeInterval: interval)
     }
 }
