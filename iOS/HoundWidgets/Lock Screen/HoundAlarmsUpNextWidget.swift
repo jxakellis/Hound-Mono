@@ -14,7 +14,7 @@ import WidgetKit
 @available(iOS 16.0, *)
 private enum AlarmsUpNextWidgetConstant {
     static let countdownThreshold: TimeInterval = 60.0
-    static let countdownUpdateInterval: TimeInterval = 1.0
+    static let countdownUpdateInterval: TimeInterval = 60.0
 }
 
 @available(iOS 16.0, *)
@@ -103,26 +103,17 @@ struct AlarmsUpNextWidgetEntryView: View {
         static let staleSnapshotLabel = "Open Hound to refresh"
         static let dueLabel = "Now"
         static let soonLabel = "Soon"
+        static let subMinuteLabel = "<1m"
         static let dueAccessibilityLabel = "Starting now"
+        static let subMinuteAccessibilityLabel = "Starting in less than a minute"
         static let reminderMinimumScaleFactor: CGFloat = 0.5
         static let reminderLineLimit: Int = 1
-        static let countdownFallbackFormat = "%llds"
-        static let countdownAccessibilityFormat = "Starting in %lld seconds"
 
         static let durationFormatter: DateComponentsFormatter = {
             let formatter = DateComponentsFormatter()
             formatter.allowedUnits = [.day, .hour, .minute]
             formatter.unitsStyle = .abbreviated
             formatter.maximumUnitCount = 2
-            formatter.zeroFormattingBehavior = [.dropLeading]
-            return formatter
-        }()
-
-        static let countdownFormatter: DateComponentsFormatter = {
-            let formatter = DateComponentsFormatter()
-            formatter.allowedUnits = [.second]
-            formatter.unitsStyle = .abbreviated
-            formatter.maximumUnitCount = 1
             formatter.zeroFormattingBehavior = [.dropLeading]
             return formatter
         }()
@@ -219,19 +210,7 @@ struct AlarmsUpNextWidgetEntryView: View {
             return LocalConstant.dueLabel
         }
         if interval < AlarmsUpNextWidgetConstant.countdownThreshold {
-            let safeInterval = max(interval, 0)
-            let secondsRemaining = max(Int64(ceil(safeInterval)), 1)
-            if let formatted = LocalConstant.countdownFormatter.string(
-                from: TimeInterval(secondsRemaining)
-            ),
-                formatted.isEmpty == false
-            {
-                return formatted
-            }
-            return String.localizedStringWithFormat(
-                LocalConstant.countdownFallbackFormat,
-                secondsRemaining
-            )
+            return LocalConstant.subMinuteLabel
         }
 
         let safeInterval = max(interval, 0)
@@ -272,12 +251,7 @@ struct AlarmsUpNextWidgetEntryView: View {
             return LocalConstant.dueAccessibilityLabel
         }
         if interval < AlarmsUpNextWidgetConstant.countdownThreshold {
-            let safeInterval = max(interval, 0)
-            let secondsRemaining = max(Int64(ceil(safeInterval)), 1)
-            return String.localizedStringWithFormat(
-                LocalConstant.countdownAccessibilityFormat,
-                secondsRemaining
-            )
+            return LocalConstant.subMinuteAccessibilityLabel
         }
         return LocalConstant.relativeFormatter.localizedString(fromTimeInterval: interval)
     }
