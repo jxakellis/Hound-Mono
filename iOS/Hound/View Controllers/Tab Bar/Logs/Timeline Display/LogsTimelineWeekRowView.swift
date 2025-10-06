@@ -178,7 +178,7 @@ final class LogsTimelineWeekRowView: HoundView {
 
     private func applyLayoutConstraints(to button: HoundButton) {
         button.snp.makeConstraints { make in
-            make.width.equalTo(Constant.Constraint.Button.smallHeight(for: self))
+            make.width.equalTo(Constant.Constraint.Button.smallHeight(for: self)).priority(.high)
         }
     }
 
