@@ -25,7 +25,6 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
     enum LocalConstant {
         enum Layout {
             static let minimumHeight: CGFloat = 180.0
-            // TODO STATS this is messy. think of a better way
             // The chart widths are tuned for the 375pt design baseline and scaled from there.
             static let referenceWidth: CGFloat = 375.0
             static let referenceItemWidth: CGFloat = 68.0

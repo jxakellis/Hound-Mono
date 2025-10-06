@@ -13,7 +13,7 @@ import UIKit
 import WidgetKit
 
 @available(iOS 16.2, *)
-struct HoundLiveActivity: Widget {
+struct HoundLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: HoundLiveActivityAttributes.self) { context in
             // ===== Lock Screen / Notification content (full Live Activity) =====

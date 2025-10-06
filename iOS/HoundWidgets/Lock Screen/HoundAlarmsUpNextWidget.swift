@@ -1,5 +1,5 @@
 //
-//  AlarmsUpNextWidget.swift
+//  HoundAlarmsUpNextWidget.swift
 //  Hound
 //
 //  Created by Jonathan Xakellis on 9/30/25.
@@ -98,6 +98,8 @@ struct AlarmsUpNextWidgetEntryView: View {
         static let staleSnapshotLabel = "Open Hound to refresh"
         static let soonLabel = "Soon"
         static let soonAccessibilityLabel = "Starting soon"
+        static let reminderMinimumScaleFactor: CGFloat = 0.85
+        static let reminderLineLimit: Int = 1
 
         static let durationFormatter: DateComponentsFormatter = {
             let formatter = DateComponentsFormatter()
@@ -121,12 +123,18 @@ struct AlarmsUpNextWidgetEntryView: View {
                 Text(emptyStateText)
                     .font(Font(Constant.Visual.Font.emphasizedTertiaryRegularLabel))
                     .foregroundStyle(Color.primary)
+                    .lineLimit(LocalConstant.reminderLineLimit)
+                    .minimumScaleFactor(LocalConstant.reminderMinimumScaleFactor)
+                    .truncationMode(.tail)
             }
             else {
                 ForEach(displayedReminders) { reminder in
                     reminderText(reminder)
                         .font(Font(Constant.Visual.Font.emphasizedTertiaryRegularLabel))
                         .foregroundStyle(Color.primary)
+                        .lineLimit(LocalConstant.reminderLineLimit)
+                        .minimumScaleFactor(LocalConstant.reminderMinimumScaleFactor)
+                        .truncationMode(.tail)
                 }
             }
         }
@@ -200,7 +208,7 @@ struct AlarmsUpNextWidgetEntryView: View {
 }
 
 @available(iOS 16.0, *)
-struct AlarmsUpNextWidget: Widget {
+struct HoundAlarmsUpNextWidget: Widget {
     let kind: String = Constant.Widget.Kind.alarmsUpNext
 
     var body: some WidgetConfiguration {

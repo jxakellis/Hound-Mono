@@ -60,8 +60,6 @@ final class StatsLegendView: HoundView {
         stackView.axis = .horizontal
         stackView.spacing = Constant.Constraint.Spacing.contentIntraHori * 2
         stackView.alignment = .center
-        stackView.layer.borderColor = UIColor.green.cgColor
-        stackView.layer.borderWidth = 1.0
         return stackView
     }()
 

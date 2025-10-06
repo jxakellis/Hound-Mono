@@ -10,9 +10,6 @@ import HoundConstants
 import Foundation
 import WidgetKit
 
-// TODO WIDGETS make sure this is testable
-// TODO WIDGETS write tests
-
 final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     // MARK: - Properties
 
@@ -24,6 +21,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
 
     private let queue: DispatchQueue
     private let snapshotStore: SnapshotStore<AlarmsUpNextWidgetSnapshot>
+    private let snapshotBuilder: AlarmsUpNextSnapshotBuilding
     private let dateProvider: () -> Date
 
     private var cachedSnapshot: AlarmsUpNextWidgetSnapshot?
@@ -35,11 +33,13 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
             userDefaults: UserDefaults(suiteName: Constant.Widget.appGroupIdentifier),
             storageKey: Constant.Widget.Storage.alarmsUpNextSnapshotKey
         ),
-        dateProvider: @escaping () -> Date = Date.init
+        dateProvider: @escaping () -> Date = Date.init,
+        snapshotBuilder: AlarmsUpNextSnapshotBuilding = AlarmsUpNextSnapshotBuilder()
     ) {
         queue = DispatchQueue(label: LocalConstant.queueLabel)
         self.snapshotStore = snapshotStore
         self.dateProvider = dateProvider
+        self.snapshotBuilder = snapshotBuilder
 
         cachedSnapshot = snapshotStore.loadSnapshot()
     }
@@ -51,7 +51,10 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
             guard let self else { return }
             if self.cachedSnapshot == nil {
                 let referenceDate = self.dateProvider()
-                let snapshot = self.buildSnapshot(dogManager: LocalConfiguration.globalDogManager, referenceDate: referenceDate)
+                let snapshot = self.snapshotBuilder.buildSnapshot(
+                    dogManager: LocalConfiguration.globalDogManager,
+                    referenceDate: referenceDate
+                )
                 self.persist(snapshot: snapshot)
             }
         }
@@ -63,7 +66,7 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
         queue.async { [weak self] in
             guard let self else { return }
             let referenceDate = self.dateProvider()
-            let snapshot = self.buildSnapshot(dogManager: dogManager, referenceDate: referenceDate)
+            let snapshot = self.snapshotBuilder.buildSnapshot(dogManager: dogManager, referenceDate: referenceDate)
             guard snapshot != self.cachedSnapshot else { return }
             self.persist(snapshot: snapshot)
             self.reloadWidgetTimelines()
@@ -71,49 +74,6 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     }
 
     // MARK: - Private
-
-    private func buildSnapshot(dogManager: DogManager?, referenceDate: Date) -> AlarmsUpNextWidgetSnapshot {
-        guard let dogManager else {
-            return AlarmsUpNextWidgetSnapshot(
-                generatedAt: referenceDate,
-                familyHasMultipleDogs: false,
-                reminders: []
-            )
-        }
-
-        let hasMultipleDogs = dogManager.dogs.count > 1
-        var reminders: [AlarmsUpNextWidgetSnapshot.Reminder] = []
-        reminders.reserveCapacity(Constant.Widget.maximumPersistedAlarmCount)
-
-        for dog in dogManager.dogs {
-            for reminder in dog.reminderManager.dogReminders {
-                guard reminder.reminderIsEnabled else { continue }
-                guard let executionDate = reminder.reminderExecutionDate else { continue }
-                guard referenceDate < executionDate else { continue }
-
-                let reminderSnapshot = AlarmsUpNextWidgetSnapshot.Reminder(
-                    reminderUUID: reminder.reminderUUID,
-                    dogName: dog.dogName,
-                    emoji: reminder.reminderActionType.emoji,
-                    actionName: reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName),
-                    isSnoozing: reminder.snoozeComponents.isSnoozing,
-                    executionDate: executionDate
-                )
-                reminders.append(reminderSnapshot)
-            }
-        }
-
-        reminders.sort { $0.executionDate < $1.executionDate }
-        if reminders.count > Constant.Widget.maximumPersistedAlarmCount {
-            reminders = Array(reminders.prefix(Constant.Widget.maximumPersistedAlarmCount))
-        }
-
-        return AlarmsUpNextWidgetSnapshot(
-            generatedAt: referenceDate,
-            familyHasMultipleDogs: hasMultipleDogs,
-            reminders: reminders
-        )
-    }
 
     private func persist(snapshot: AlarmsUpNextWidgetSnapshot) {
         do {
@@ -137,5 +97,64 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     private func reloadWidgetTimelines() {
         guard #available(iOS 14.0, *) else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: Constant.Widget.Kind.alarmsUpNext)
+    }
+}
+
+// MARK: - Snapshot Builder
+
+protocol AlarmsUpNextSnapshotBuilding {
+    func buildSnapshot(dogManager: DogManager?, referenceDate: Date) -> AlarmsUpNextWidgetSnapshot
+}
+
+struct AlarmsUpNextSnapshotBuilder: AlarmsUpNextSnapshotBuilding {
+    private enum LocalConstant {
+        static let maximumPersistedAlarmCount = Constant.Widget.maximumPersistedAlarmCount
+    }
+
+    func buildSnapshot(dogManager: DogManager?, referenceDate: Date) -> AlarmsUpNextWidgetSnapshot {
+        guard let dogManager else {
+            return AlarmsUpNextWidgetSnapshot(
+                generatedAt: referenceDate,
+                familyHasMultipleDogs: false,
+                reminders: []
+            )
+        }
+
+        let hasMultipleDogs = dogManager.dogs.count > 1
+        var reminders: [AlarmsUpNextWidgetSnapshot.Reminder] = []
+        reminders.reserveCapacity(LocalConstant.maximumPersistedAlarmCount)
+
+        var seenReminderUUIDs: Set<UUID> = []
+        seenReminderUUIDs.reserveCapacity(LocalConstant.maximumPersistedAlarmCount)
+
+        for dog in dogManager.dogs {
+            for reminder in dog.reminderManager.dogReminders {
+                guard reminder.reminderIsEnabled else { continue }
+                guard let executionDate = reminder.reminderExecutionDate else { continue }
+                guard executionDate >= referenceDate else { continue }
+                guard seenReminderUUIDs.insert(reminder.reminderUUID).inserted else { continue }
+
+                let reminderSnapshot = AlarmsUpNextWidgetSnapshot.Reminder(
+                    reminderUUID: reminder.reminderUUID,
+                    dogName: dog.dogName,
+                    emoji: reminder.reminderActionType.emoji,
+                    actionName: reminder.reminderActionType.convertToReadableName(customActionName: reminder.reminderCustomActionName),
+                    isSnoozing: reminder.snoozeComponents.isSnoozing,
+                    executionDate: executionDate
+                )
+                reminders.append(reminderSnapshot)
+            }
+        }
+
+        reminders.sort { $0.executionDate < $1.executionDate }
+        if reminders.count > LocalConstant.maximumPersistedAlarmCount {
+            reminders = Array(reminders.prefix(LocalConstant.maximumPersistedAlarmCount))
+        }
+
+        return AlarmsUpNextWidgetSnapshot(
+            generatedAt: referenceDate,
+            familyHasMultipleDogs: hasMultipleDogs,
+            reminders: reminders
+        )
     }
 }

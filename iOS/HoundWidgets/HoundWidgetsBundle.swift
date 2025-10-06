@@ -14,11 +14,11 @@ import WidgetKit
 struct HoundWidgetsBundle: WidgetBundle {
     var body: some Widget {
         if #available(iOS 16.0, *) {
-            AlarmsUpNextWidget()
+            HoundAlarmsUpNextWidget()
         }
 
         if #available(iOS 16.2, *) {
-            HoundLiveActivity()
+            HoundLiveActivityWidget()
         }
     }
 }
