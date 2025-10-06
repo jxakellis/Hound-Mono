@@ -94,10 +94,10 @@ class MainTabBarController: HoundTabBarController,
 
     // MARK: - Properties
 
-    enum MainTabBarControllerIndexes: Int {
+    enum MainTabBarControllerIndexes: Int, CaseIterable {
         case logs = 0
-        case stats = 1
-        case reminders = 2
+        case reminders = 1
+        case stats = 2
         case settings = 3
     }
 
@@ -425,7 +425,14 @@ class MainTabBarController: HoundTabBarController,
             return navController
         }()
 
-        viewControllers = [logsNavController, dogsNavController, statsNavController, settingsNavController]
+        let viewControllersByIndex: [MainTabBarControllerIndexes: UINavigationController] = [
+            .logs: logsNavController,
+            .stats: statsNavController,
+            .reminders: dogsNavController,
+            .settings: settingsNavController
+        ]
+
+        viewControllers = MainTabBarControllerIndexes.allCases.compactMap { viewControllersByIndex[$0] }
     }
 }
 
