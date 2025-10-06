@@ -27,20 +27,142 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         static let oneHour: TimeInterval = 3_600.0
         static let feedActionTypeId = 1
         static let walkActionTypeId = 4
+        static let storageKey = Constant.Widget.Storage.alarmsUpNextSnapshotKey
+        static let queueProcessingTimeout: TimeInterval = 1.0
     }
 
     private var originalGlobalTypes: GlobalTypes?
+    private var originalGlobalDogManager: DogManager?
 
     override func setUp() {
         super.setUp()
         originalGlobalTypes = GlobalTypes.shared
         GlobalTypes.shared = GlobalTypes.defaultGlobalTypes()
+        originalGlobalDogManager = LocalConfiguration.globalDogManager
     }
 
     override func tearDown() {
         GlobalTypes.shared = originalGlobalTypes
         originalGlobalTypes = nil
+        LocalConfiguration.globalDogManager = originalGlobalDogManager
+        originalGlobalDogManager = nil
         super.tearDown()
+    }
+
+    func testInitializeBuildsSnapshotWhenNoCacheExists() throws {
+        let referenceDate = TestConstant.referenceDate
+        let expectedSnapshot = makeSnapshot(generatedAt: referenceDate, familyHasMultipleDogs: true)
+        let dogManager = makeDogManager(with: [makeDog(name: "Fiona", reminders: [])])
+        LocalConfiguration.globalDogManager = dogManager
+
+        let userDefaults = UserDefaultsSpy()
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: expectedSnapshot)
+        let buildExpectation = expectation(description: "Build invoked")
+        builder.onBuild = { buildExpectation.fulfill() }
+
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { referenceDate },
+            snapshotBuilder: builder
+        )
+
+        manager.initialize()
+        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
+        XCTAssertEqual(builder.capturedReferenceDates, [referenceDate])
+
+        XCTAssertEqual(userDefaults.setCallCount, 1)
+        let storedSnapshot = try decodeSnapshot(from: userDefaults)
+        XCTAssertEqual(storedSnapshot, expectedSnapshot)
+    }
+
+    func testInitializeDoesNotBuildSnapshotWhenCacheExists() throws {
+        let cachedSnapshot = makeSnapshot(generatedAt: TestConstant.referenceDate, reminders: [])
+        let encodedSnapshot = try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultEncoder().encode(cachedSnapshot)
+        let userDefaults = UserDefaultsSpy(initialData: [TestConstant.storageKey: encodedSnapshot])
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: cachedSnapshot)
+        let invertedExpectation = expectation(description: "Build should not occur")
+        invertedExpectation.isInverted = true
+        builder.onBuild = { invertedExpectation.fulfill() }
+
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { TestConstant.referenceDate },
+            snapshotBuilder: builder
+        )
+
+        manager.initialize()
+        wait(for: [invertedExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 0)
+        XCTAssertEqual(userDefaults.setCallCount, 0)
+    }
+
+    func testSynchronizePersistsSnapshotWhenChangesDetected() throws {
+        let cachedSnapshot = makeSnapshot(generatedAt: TestConstant.referenceDate, reminders: [])
+        let updatedSnapshot = makeSnapshot(generatedAt: TestConstant.referenceDate, familyHasMultipleDogs: true)
+        let encodedSnapshot = try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultEncoder().encode(cachedSnapshot)
+        let userDefaults = UserDefaultsSpy(initialData: [TestConstant.storageKey: encodedSnapshot])
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: updatedSnapshot)
+        let buildExpectation = expectation(description: "Build invoked")
+        builder.onBuild = { buildExpectation.fulfill() }
+
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { TestConstant.referenceDate },
+            snapshotBuilder: builder
+        )
+
+        let dogManager = makeDogManager(with: [makeDog(name: "Otis", reminders: [])])
+        manager.synchronize(dogManager: dogManager)
+        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
+        XCTAssertEqual(builder.capturedReferenceDates, [TestConstant.referenceDate])
+
+        XCTAssertEqual(userDefaults.setCallCount, 1)
+        let storedSnapshot = try decodeSnapshot(from: userDefaults)
+        XCTAssertEqual(storedSnapshot, updatedSnapshot)
+    }
+
+    func testSynchronizeDoesNotPersistWhenSnapshotMatchesCache() throws {
+        let cachedSnapshot = makeSnapshot(generatedAt: TestConstant.referenceDate, reminders: [])
+        let encodedSnapshot = try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultEncoder().encode(cachedSnapshot)
+        let userDefaults = UserDefaultsSpy(initialData: [TestConstant.storageKey: encodedSnapshot])
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: cachedSnapshot)
+        let buildExpectation = expectation(description: "Build invoked")
+        builder.onBuild = { buildExpectation.fulfill() }
+
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { TestConstant.referenceDate },
+            snapshotBuilder: builder
+        )
+
+        manager.synchronize(dogManager: nil)
+        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertEqual(userDefaults.setCallCount, 0)
     }
 
     func testBuildSnapshotWithoutDogManagerProducesEmptySnapshot() {
@@ -357,5 +479,75 @@ private extension AlarmsUpNextWidgetManagerTests {
         let manager = DogManager()
         dogs.forEach { manager.addDog(dog: $0) }
         return manager
+    }
+
+    func makeSnapshot(
+        generatedAt: Date = TestConstant.referenceDate,
+        familyHasMultipleDogs: Bool = false,
+        reminders: [AlarmsUpNextWidgetSnapshot.Reminder] = []
+    ) -> AlarmsUpNextWidgetSnapshot {
+        return AlarmsUpNextWidgetSnapshot(
+            generatedAt: generatedAt,
+            familyHasMultipleDogs: familyHasMultipleDogs,
+            reminders: reminders
+        )
+    }
+
+    func decodeSnapshot(from userDefaults: UserDefaultsSpy) throws -> AlarmsUpNextWidgetSnapshot {
+        let data = try XCTUnwrap(userDefaults.data(forKey: TestConstant.storageKey))
+        return try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultDecoder().decode(
+            AlarmsUpNextWidgetSnapshot.self,
+            from: data
+        )
+    }
+}
+
+// MARK: - Test Doubles
+
+private final class SnapshotBuilderSpy: AlarmsUpNextSnapshotBuilding {
+    var onBuild: (() -> Void)?
+    private(set) var buildSnapshotCallCount = 0
+    private(set) var capturedDogManagers: [DogManager?] = []
+    private(set) var capturedReferenceDates: [Date] = []
+    var snapshotToReturn: AlarmsUpNextWidgetSnapshot
+
+    init(snapshotToReturn: AlarmsUpNextWidgetSnapshot) {
+        self.snapshotToReturn = snapshotToReturn
+    }
+
+    func buildSnapshot(dogManager: DogManager?, referenceDate: Date) -> AlarmsUpNextWidgetSnapshot {
+        buildSnapshotCallCount += 1
+        capturedDogManagers.append(dogManager)
+        capturedReferenceDates.append(referenceDate)
+        onBuild?()
+        return snapshotToReturn
+    }
+}
+
+private final class UserDefaultsSpy: UserDefaults {
+    private var storage: [String: Data]
+    private(set) var setCallCount = 0
+
+    init(initialData: [String: Data] = [:]) {
+        storage = initialData
+        super.init(suiteName: "com.hound.tests.userdefaults-spy-\(UUID().uuidString)")!
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func data(forKey defaultName: String) -> Data? {
+        return storage[defaultName]
+    }
+
+    override func set(_ value: Any?, forKey defaultName: String) {
+        setCallCount += 1
+        if let data = value as? Data {
+            storage[defaultName] = data
+        }
+        else {
+            storage.removeValue(forKey: defaultName)
+        }
     }
 }
