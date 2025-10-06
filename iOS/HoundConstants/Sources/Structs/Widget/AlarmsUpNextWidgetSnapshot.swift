@@ -50,6 +50,22 @@ public struct AlarmsUpNextWidgetSnapshot: Codable, Equatable {
     }
 }
 
+public extension AlarmsUpNextWidgetSnapshot.Reminder {
+    func updating(
+        isSnoozing: Bool? = nil,
+        executionDate: Date? = nil
+    ) -> AlarmsUpNextWidgetSnapshot.Reminder {
+        return AlarmsUpNextWidgetSnapshot.Reminder(
+            reminderUUID: reminderUUID,
+            dogName: dogName,
+            emoji: emoji,
+            actionName: actionName,
+            isSnoozing: isSnoozing ?? self.isSnoozing,
+            executionDate: executionDate ?? self.executionDate
+        )
+    }
+}
+
 extension AlarmsUpNextWidgetSnapshot {
     public static func placeholder(date: Date = Date()) -> AlarmsUpNextWidgetSnapshot {
         let hour: TimeInterval = 60.0 * 60.0

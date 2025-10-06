@@ -121,6 +121,82 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let snoozedSnapshot = snapshot.reminders.first { $0.reminderUUID == snoozedReminder.reminderUUID }
         XCTAssertEqual(snoozedSnapshot?.isSnoozing, true)
     }
+
+    func testBuildSnapshotPrefersEarliestDuplicateEncounteredLater() {
+        let builder = AlarmsUpNextSnapshotBuilder()
+        let duplicateUUID = UUID()
+
+        let later = TestHelper.Reminder.makeOneTime(
+            basis: TestConstant.duplicateReferenceDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: TestConstant.duplicateReferenceDate.addingTimeInterval(600.0),
+            uuid: duplicateUUID,
+            actionTypeId: Reminder.Default.pottyActionTypeId
+        )
+
+        let earlier = TestHelper.Reminder.makeOneTime(
+            basis: TestConstant.duplicateReferenceDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: TestConstant.duplicateReferenceDate.addingTimeInterval(60.0),
+            uuid: duplicateUUID,
+            actionTypeId: Reminder.Default.pottyActionTypeId
+        )
+
+        let snoozed = TestHelper.Reminder.makeOneTime(
+            basis: TestConstant.duplicateReferenceDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: TestConstant.duplicateReferenceDate.addingTimeInterval(900.0),
+            uuid: duplicateUUID,
+            actionTypeId: Reminder.Default.pottyActionTypeId,
+            snoozeInterval: 300.0
+        )
+
+        let dog = makeDog(name: "Indie", reminders: [later, earlier, snoozed])
+        let dogManager = makeDogManager(with: [dog])
+
+        let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
+
+        XCTAssertEqual(snapshot.reminders.count, 1)
+        let reminder = snapshot.reminders.first
+        XCTAssertEqual(reminder?.reminderUUID, duplicateUUID)
+        XCTAssertEqual(reminder?.executionDate, earlier.reminderExecutionDate)
+        XCTAssertEqual(reminder?.isSnoozing, false)
+    }
+
+    func testBuildSnapshotPreservesSnoozingWhenExecutionMatches() {
+        let builder = AlarmsUpNextSnapshotBuilder()
+        let duplicateUUID = UUID()
+
+        let executionDate = TestConstant.duplicateReferenceDate.addingTimeInterval(300.0)
+
+        let base = TestHelper.Reminder.makeOneTime(
+            basis: TestConstant.duplicateReferenceDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: executionDate,
+            uuid: duplicateUUID,
+            actionTypeId: Reminder.Default.pottyActionTypeId
+        )
+
+        let snoozed = TestHelper.Reminder.makeOneTime(
+            basis: TestConstant.duplicateReferenceDate,
+            timeZone: TestHelper.Time.Zone.utc,
+            fireDate: executionDate,
+            uuid: duplicateUUID,
+            actionTypeId: Reminder.Default.pottyActionTypeId,
+            snoozeInterval: 300.0
+        )
+
+        let dog = makeDog(name: "Indie", reminders: [base, snoozed])
+        let dogManager = makeDogManager(with: [dog])
+
+        let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
+
+        XCTAssertEqual(snapshot.reminders.count, 1)
+        let reminder = snapshot.reminders.first
+        XCTAssertEqual(reminder?.reminderUUID, duplicateUUID)
+        XCTAssertEqual(reminder?.executionDate, executionDate)
+        XCTAssertEqual(reminder?.isSnoozing, true)
+    }
 }
 
 // MARK: - Helpers

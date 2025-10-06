@@ -124,15 +124,14 @@ struct AlarmsUpNextSnapshotBuilder: AlarmsUpNextSnapshotBuilding {
         var reminders: [AlarmsUpNextWidgetSnapshot.Reminder] = []
         reminders.reserveCapacity(LocalConstant.maximumPersistedAlarmCount)
 
-        var seenReminderUUIDs: Set<UUID> = []
-        seenReminderUUIDs.reserveCapacity(LocalConstant.maximumPersistedAlarmCount)
+        var reminderIndexByUUID: [UUID: Int] = [:]
+        reminderIndexByUUID.reserveCapacity(LocalConstant.maximumPersistedAlarmCount)
 
         for dog in dogManager.dogs {
             for reminder in dog.reminderManager.dogReminders {
                 guard reminder.reminderIsEnabled else { continue }
                 guard let executionDate = reminder.reminderExecutionDate else { continue }
                 guard executionDate >= referenceDate else { continue }
-                guard seenReminderUUIDs.insert(reminder.reminderUUID).inserted else { continue }
 
                 let reminderSnapshot = AlarmsUpNextWidgetSnapshot.Reminder(
                     reminderUUID: reminder.reminderUUID,
@@ -142,11 +141,13 @@ struct AlarmsUpNextSnapshotBuilder: AlarmsUpNextSnapshotBuilding {
                     isSnoozing: reminder.snoozeComponents.isSnoozing,
                     executionDate: executionDate
                 )
-                reminders.append(reminderSnapshot)
+                mergeReminder(reminderSnapshot, into: &reminders, indexByUUID: &reminderIndexByUUID)
             }
         }
 
-        reminders.sort { $0.executionDate < $1.executionDate }
+        reminders.sort { lhs, rhs in
+            return reminderSortPredicate(lhs: lhs, rhs: rhs)
+        }
         if reminders.count > LocalConstant.maximumPersistedAlarmCount {
             reminders = Array(reminders.prefix(LocalConstant.maximumPersistedAlarmCount))
         }
@@ -156,5 +157,63 @@ struct AlarmsUpNextSnapshotBuilder: AlarmsUpNextSnapshotBuilding {
             familyHasMultipleDogs: hasMultipleDogs,
             reminders: reminders
         )
+    }
+}
+
+private extension AlarmsUpNextSnapshotBuilder {
+    func mergeReminder(
+        _ snapshot: AlarmsUpNextWidgetSnapshot.Reminder,
+        into reminders: inout [AlarmsUpNextWidgetSnapshot.Reminder],
+        indexByUUID: inout [UUID: Int]
+    ) {
+        if let index = indexByUUID[snapshot.reminderUUID] {
+            let existing = reminders[index]
+            let preferred = preferredReminder(existing: existing, candidate: snapshot)
+
+            let resolvedIsSnoozing: Bool
+            if Date.areTolerantlyEqual(existing.executionDate, snapshot.executionDate) {
+                resolvedIsSnoozing = existing.isSnoozing || snapshot.isSnoozing
+            }
+            else {
+                resolvedIsSnoozing = preferred.isSnoozing
+            }
+
+            reminders[index] = preferred.updating(isSnoozing: resolvedIsSnoozing)
+            return
+        }
+
+        indexByUUID[snapshot.reminderUUID] = reminders.count
+        reminders.append(snapshot)
+    }
+
+    func preferredReminder(
+        existing: AlarmsUpNextWidgetSnapshot.Reminder,
+        candidate: AlarmsUpNextWidgetSnapshot.Reminder
+    ) -> AlarmsUpNextWidgetSnapshot.Reminder {
+        if reminderSortPredicate(lhs: candidate, rhs: existing) {
+            return candidate
+        }
+        return existing
+    }
+
+    func reminderSortPredicate(
+        lhs: AlarmsUpNextWidgetSnapshot.Reminder,
+        rhs: AlarmsUpNextWidgetSnapshot.Reminder
+    ) -> Bool {
+        if lhs.executionDate != rhs.executionDate {
+            return lhs.executionDate < rhs.executionDate
+        }
+
+        let dogComparison = lhs.dogName.localizedCaseInsensitiveCompare(rhs.dogName)
+        if dogComparison != .orderedSame {
+            return dogComparison == .orderedAscending
+        }
+
+        let actionComparison = lhs.actionName.localizedCaseInsensitiveCompare(rhs.actionName)
+        if actionComparison != .orderedSame {
+            return actionComparison == .orderedAscending
+        }
+
+        return lhs.reminderUUID.uuidString.localizedCaseInsensitiveCompare(rhs.reminderUUID.uuidString) == .orderedAscending
     }
 }
