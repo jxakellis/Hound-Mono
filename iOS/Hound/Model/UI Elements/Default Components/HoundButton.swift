@@ -16,9 +16,22 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
     // MARK: - Properties
 
-    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
+    var allowsRoundedCornerOverflow: Bool = false {
+        didSet {
+            guard oldValue != allowsRoundedCornerOverflow else { return }
+            updateCornerRounding()
+        }
+    }
+    var shouldMaskRoundedCorners: Bool { allowsRoundedCornerOverflow == false }
+    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius {
+        didSet {
+            guard oldValue != staticCornerRadius else { return }
+            updateCornerRounding()
+        }
+    }
     var roundedCorners: HoundCornerRounding? {
         didSet {
+            guard oldValue != roundedCorners else { return }
             updateCornerRounding()
         }
     }
@@ -71,13 +84,6 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
 
     var shouldInsetText: Bool = false {
         didSet { textInsets = shouldInsetText ? customTextInsets : .zero }
-    }
-
-    var allowsRoundedCornerOverflow: Bool = false {
-        didSet {
-            guard oldValue != allowsRoundedCornerOverflow else { return }
-            updateCornerRounding()
-        }
     }
 
     private var legacyContentInsets: UIEdgeInsets = .zero
@@ -136,8 +142,6 @@ class HoundButton: UIButton, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCo
             updateFloatingActionShadow()
         }
     }
-
-    var shouldMaskRoundedCorners: Bool { allowsRoundedCornerOverflow == false }
 
     override var isEnabled: Bool {
         didSet {

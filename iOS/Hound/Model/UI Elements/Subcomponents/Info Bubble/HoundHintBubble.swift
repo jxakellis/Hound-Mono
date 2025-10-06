@@ -68,7 +68,7 @@ final class HoundHintBubble: HoundView {
     private var arrowSizeLeftRight: CGSize { .init(width: Constant.Visual.Layer.defaultCornerRadius,
                                                    height: Constant.Visual.Layer.defaultCornerRadius * 2) }
 
-    var shouldMaskRoundedCorners: Bool { false }
+    override var shouldMaskRoundedCorners: Bool { false }
 
     /// Positions the arrow view relative to the bubble for the provided direction.
     /// The arrow slightly overlaps the bubble by the border width so that there

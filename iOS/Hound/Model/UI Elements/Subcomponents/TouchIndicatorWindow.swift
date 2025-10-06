@@ -162,7 +162,7 @@ private final class TouchIndicatorView: HoundView {
 
     private var animator: UIViewPropertyAnimator?
 
-    var shouldMaskRoundedCorners: Bool { false }
+    override var shouldMaskRoundedCorners: Bool { false }
 
     init(configuration: TouchIndicatorWindow.Configuration) {
         let size = CGSize(width: configuration.indicatorDiameter, height: configuration.indicatorDiameter)

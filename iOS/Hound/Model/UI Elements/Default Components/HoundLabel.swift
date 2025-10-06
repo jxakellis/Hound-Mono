@@ -18,9 +18,16 @@ class HoundLabel: UILabel, HoundUIProtocol, HoundDynamicBorder, HoundDynamicCorn
 
     var debugCheckForOversizedFrame: Bool = true
 
-    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius
+    var shouldMaskRoundedCorners: Bool { true }
+    var staticCornerRadius: CGFloat? = Constant.Visual.Layer.defaultCornerRadius {
+        didSet {
+            guard oldValue != staticCornerRadius else { return }
+            updateCornerRounding()
+        }
+    }
     var roundedCorners: HoundCornerRounding? {
         didSet {
+            guard oldValue != roundedCorners else { return }
             updateCornerRounding()
         }
     }
