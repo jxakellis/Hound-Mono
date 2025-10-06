@@ -266,6 +266,7 @@ final class LogsTimelineWeekRowView: HoundView {
             button.badgeVisible = false
             button.badgeValue = nil
             button.badgeText = nil
+            button.badgeRatio = HoundBadgeLabel.LocalConstant.largeRatio
             return
         }
 
@@ -273,10 +274,12 @@ final class LogsTimelineWeekRowView: HoundView {
         if count > LocalConstant.DayBadge.overflowThreshold {
             button.badgeValue = nil
             button.badgeText = LocalConstant.DayBadge.overflowText
+            button.badgeRatio = HoundBadgeLabel.LocalConstant.largeRatio
         }
         else {
             button.badgeText = nil
             button.badgeValue = count
+            button.badgeRatio = HoundBadgeLabel.LocalConstant.largeRatio
         }
     }
 }

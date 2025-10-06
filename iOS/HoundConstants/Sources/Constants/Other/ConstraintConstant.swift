@@ -222,11 +222,6 @@ extension Constant {
             public static let maxWidthMultiplier: CGFloat = (LocalConstant.baselineScreenWidth - (Spacing.absoluteHoriInset * 2)) / LocalConstant.baselineScreenWidth
         }
 
-        public enum Badge {
-            /// Default width/height ratio for a badge relative to its superview.
-            public static let defaultRatio: CGFloat = 0.35
-        }
-
         public enum HintBubble {
             public static let maxWidthMultiplier: CGFloat = 0.7
             public static let aspectRatio: CGFloat = 3.5 / 1.0

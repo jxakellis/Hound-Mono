@@ -19,38 +19,37 @@ private var badgeColorKey: UInt8 = 3
 private var badgeRatioKey: UInt8 = 4
 private var badgeTextKey: UInt8 = 5
 
-private enum BadgeConstant {
-    static let layerZPosition: CGFloat = 1_000
-}
+final class HoundBadgeLabel: UILabel {
+    var ratio: CGFloat = LocalConstant.regularRatio
+    private var sizeConstraint: Constraint?
 
-private final class HoundBadgeLabel: UILabel {
+    enum LocalConstant {
+        static let largeRatio: CGFloat = 0.50
+        static let regularRatio: CGFloat = 0.35
+        static let smallRatio: CGFloat = 0.25
+        fileprivate static let layerZPosition: CGFloat = 1_000
+    }
+
     private func setup() {
-        layer.cornerRadius = bounds.height / 2
         layer.masksToBounds = true
         // keep it above sibling layers
-        layer.zPosition = BadgeConstant.layerZPosition
+        layer.zPosition = LocalConstant.layerZPosition
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         setup()
-    }
 
-    override var bounds: CGRect {
-        didSet {
-            setup()
+        // Follow the smaller dimension of the host view without constraining it.
+        if let host = superview {
+            let minSide = min(host.bounds.width, host.bounds.height) * ratio
+            sizeConstraint?.update(offset: minSide)   // drive the badge's square size
+            layer.cornerRadius = minSide / 2.0        // perfect circle
         }
     }
 
-    override func didMoveToSuperview() {
-        super.didMoveToSuperview()
-        setup()
-    }
-
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-        setup()
-    }
+    // Allow creator to inject the concrete height constraint we will update each layout pass
+    func setSizeConstraint(_ c: Constraint) { self.sizeConstraint = c }
 }
 
 /// Allows any UIView to display a small numeric badge in its top-right corner.
@@ -86,7 +85,7 @@ extension UIView {
     private var storedBadgeRatio: CGFloat {
         get {
             (objc_getAssociatedObject(self, &badgeRatioKey) as? CGFloat)
-            ?? Constant.Constraint.Badge.defaultRatio
+            ?? HoundBadgeLabel.LocalConstant.regularRatio
         }
         set {
             objc_setAssociatedObject(self, &badgeRatioKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -143,7 +142,7 @@ extension UIView {
     private func ensureBadgeOnTop() {
         guard let badge = badgeLabel else { return }
         bringSubviewToFront(badge)
-        badge.layer.zPosition = BadgeConstant.layerZPosition
+        badge.layer.zPosition = HoundBadgeLabel.LocalConstant.layerZPosition
     }
 
     private func updateBadgeAppearance() {
@@ -186,19 +185,29 @@ extension UIView {
 
         label.backgroundColor = badgeColor
         label.textColor = UIColor.black
+        label.ratio = badgeRatio   // NEW: pass ratio down to the label
 
         addSubview(label)
 
-        // Size badge relative to the host view's width so it never drives the host view's height.
-        // Using a lower-priority equality keeps the desired ratio when possible without
-        // compromising the host view's layout if the badge needs extra room for its contents.
-        let ratio = badgeRatio
+        // NEW CONSTRAINTS:
+        // - Keep original positioning (top-right) as before.
+        // - Do not tie size directly to superview with equalities.
+        // - Keep a perfect circle (width == height).
+        // - Add one concrete size constraint (height == 0) that we'll update each layout pass.
         label.snp.makeConstraints { make in
             make.top.equalToSuperview().offset(-Constant.Constraint.Spacing.contentTightIntraVert)
             make.trailing.equalToSuperview().offset(Constant.Constraint.Spacing.contentTightIntraVert)
-            make.height.equalTo(self.snp.width).multipliedBy(ratio).priority(.medium)
+
+            // perfect circle
             make.width.equalTo(label.snp.height)
-            make.width.lessThanOrEqualTo(self.snp.width).multipliedBy(ratio).priority(.high)
+
+            // never force the host to change shape; only cap the badge size
+            make.height.lessThanOrEqualTo(self.snp.width).multipliedBy(badgeRatio)
+            make.height.lessThanOrEqualTo(self.snp.height).multipliedBy(badgeRatio)
+
+            // single updatable size constraint; actual value set in label.layoutSubviews()
+            let c = make.height.equalTo(0).constraint
+            label.setSizeConstraint(c)
         }
 
         badgeLabel = label
