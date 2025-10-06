@@ -41,6 +41,20 @@ final class AlarmsUpNextWidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.upcomingReminderCount(relativeTo: TestConstant.referenceDate), 2)
     }
 
+    func testUpcomingReminderCountReturnsZeroWhenAllRemindersAreInPast() {
+        let tenMinutesInPast = TestConstant.referenceDate.addingTimeInterval(-10.0 * TimeConstant.minute)
+        let fiveMinutesInPast = TestConstant.referenceDate.addingTimeInterval(-5.0 * TimeConstant.minute)
+
+        let snapshot = makeSnapshot(
+            reminders: [
+                makeReminder(executionDate: tenMinutesInPast),
+                makeReminder(executionDate: fiveMinutesInPast),
+            ]
+        )
+
+        XCTAssertEqual(snapshot.upcomingReminderCount(relativeTo: TestConstant.referenceDate), 0)
+    }
+
     func testUpcomingReminderCountRespectsReferenceProgression() {
         let twoMinutesAhead = TestConstant.referenceDate.addingTimeInterval(2.0 * TimeConstant.minute)
         let twoHoursAhead = TestConstant.referenceDate.addingTimeInterval(2.0 * TimeConstant.hour)
@@ -101,6 +115,20 @@ final class AlarmsUpNextWidgetSnapshotTests: XCTestCase {
         )
     }
 
+    func testUpcomingRemindersReturnsEmptyWhenAllRemindersArePast() {
+        let tenMinutesInPast = TestConstant.referenceDate.addingTimeInterval(-10.0 * TimeConstant.minute)
+        let fiveMinutesInPast = TestConstant.referenceDate.addingTimeInterval(-5.0 * TimeConstant.minute)
+
+        let snapshot = makeSnapshot(
+            reminders: [
+                makeReminder(executionDate: tenMinutesInPast),
+                makeReminder(executionDate: fiveMinutesInPast),
+            ]
+        )
+
+        XCTAssertTrue(snapshot.upcomingReminders(relativeTo: TestConstant.referenceDate).isEmpty)
+    }
+
     func testUpcomingRemindersMaximumCountLimitsResults() {
         let firstReminder = makeReminder(
             executionDate: TestConstant.referenceDate.addingTimeInterval(10.0 * TimeConstant.minute),
@@ -144,6 +172,65 @@ final class AlarmsUpNextWidgetSnapshotTests: XCTestCase {
                 allowedAge: TimeConstant.widgetStalenessThreshold
             )
         )
+    }
+
+    func testIsStaleReturnsFalseWhenAgeEqualsThreshold() {
+        let snapshot = makeSnapshot(reminders: [])
+        let referenceDate = TestConstant.referenceDate.addingTimeInterval(TimeConstant.widgetStalenessThreshold)
+
+        XCTAssertFalse(
+            snapshot.isStale(
+                relativeTo: referenceDate,
+                allowedAge: TimeConstant.widgetStalenessThreshold
+            )
+        )
+    }
+
+    func testPlaceholderProducesExpectedSnapshot() {
+        let snapshot = AlarmsUpNextWidgetSnapshot.placeholder(date: TestConstant.referenceDate)
+        let expectedFirstReminderExecution = TestConstant.referenceDate.addingTimeInterval((3.0 * TimeConstant.hour) + (3.0 * TimeConstant.minute))
+        let expectedSecondReminderExecution = expectedFirstReminderExecution.addingTimeInterval((2.0 * TimeConstant.hour) + (4.0 * TimeConstant.minute))
+
+        XCTAssertEqual(snapshot.generatedAt, TestConstant.referenceDate)
+        XCTAssertTrue(snapshot.familyHasMultipleDogs)
+        XCTAssertEqual(snapshot.reminders.count, 2)
+
+        let firstReminder = snapshot.reminders.first
+        XCTAssertEqual(firstReminder?.dogName, "Ginger")
+        XCTAssertEqual(firstReminder?.emoji, "🚽")
+        XCTAssertEqual(firstReminder?.actionName, "Potty")
+        XCTAssertEqual(firstReminder?.isSnoozing, false)
+        XCTAssertEqual(firstReminder?.executionDate, expectedFirstReminderExecution)
+
+        let secondReminder = snapshot.reminders.last
+        XCTAssertEqual(secondReminder?.dogName, "Ginger")
+        XCTAssertEqual(secondReminder?.emoji, "🍗")
+        XCTAssertEqual(secondReminder?.actionName, "Feed")
+        XCTAssertEqual(secondReminder?.isSnoozing, false)
+        XCTAssertEqual(secondReminder?.executionDate, expectedSecondReminderExecution)
+    }
+
+    func testReminderUpdatingAppliesOverridesWhilePreservingExistingValues() {
+        let originalExecutionDate = TestConstant.referenceDate.addingTimeInterval(TimeConstant.hour)
+        let updatedExecutionDate = TestConstant.referenceDate.addingTimeInterval(2.0 * TimeConstant.hour)
+        let originalReminder = makeReminder(
+            executionDate: originalExecutionDate,
+            identifier: TestConstant.referenceReminderUUID
+        )
+
+        let updatedReminder = originalReminder.updating(
+            isSnoozing: true,
+            executionDate: updatedExecutionDate
+        )
+
+        XCTAssertEqual(updatedReminder.reminderUUID, TestConstant.referenceReminderUUID)
+        XCTAssertEqual(updatedReminder.dogName, originalReminder.dogName)
+        XCTAssertEqual(updatedReminder.emoji, originalReminder.emoji)
+        XCTAssertEqual(updatedReminder.actionName, originalReminder.actionName)
+        XCTAssertTrue(updatedReminder.isSnoozing)
+        XCTAssertEqual(updatedReminder.executionDate, updatedExecutionDate)
+        XCTAssertFalse(originalReminder.isSnoozing)
+        XCTAssertEqual(originalReminder.executionDate, originalExecutionDate)
     }
 }
 
