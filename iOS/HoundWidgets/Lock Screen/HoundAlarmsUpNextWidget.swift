@@ -149,6 +149,7 @@ struct AlarmsUpNextWidgetEntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .widgetAccentable()
         .widgetURL(Constant.Link.openApp)
+        .widgetContainerBackground()
     }
 
     private var displayedReminders: [AlarmsUpNextWidgetSnapshot.Reminder] {
@@ -254,6 +255,21 @@ struct AlarmsUpNextWidgetEntryView: View {
             return LocalConstant.subMinuteAccessibilityLabel
         }
         return LocalConstant.relativeFormatter.localizedString(fromTimeInterval: interval)
+    }
+}
+
+@available(iOS 16.0, *)
+private extension View {
+    @ViewBuilder
+    func widgetContainerBackground() -> some View {
+        if #available(iOS 17.0, *) {
+            containerBackground(for: .widget) {
+                Color.clear
+            }
+        }
+        else {
+            self
+        }
     }
 }
 
