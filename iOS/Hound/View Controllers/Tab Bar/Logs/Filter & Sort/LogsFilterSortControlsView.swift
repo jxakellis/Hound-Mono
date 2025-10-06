@@ -310,8 +310,16 @@ final class LogsFilterSortControlsView: HoundView {
 
     private func applyInteractivityState() {
         let canInteract = isUserInteractionEnabled
-        filterButton.isEnabled = canInteract
-        sortButton.isEnabled = canInteract
+
+        filterButton.isEnabled = true
+        filterButton.isUserInteractionEnabled = canInteract
+        filterButton.alpha = LocalConstant.Alpha.visible
+        filterButton.isAccessibilityElement = canInteract
+
+        sortButton.isEnabled = true
+        sortButton.isUserInteractionEnabled = canInteract
+        sortButton.alpha = LocalConstant.Alpha.visible
+        sortButton.isAccessibilityElement = canInteract
 
         let resetCanInteract = isResetButtonVisible && canInteract
         if resetCanInteract == false {
