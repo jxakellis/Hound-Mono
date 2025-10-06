@@ -71,6 +71,7 @@ final class StatsManagerView: HoundView,
         stackView.addArrangedSubview(topControlsContainer)
         stackView.addArrangedSubview(rangeContainer)
         stackView.addArrangedSubview(legendView)
+        stackView.setCustomSpacing(Constant.Constraint.Spacing.contentTallIntraVert, after: legendView)
         stackView.addArrangedSubview(aggregatedCountsView)
         return stackView
     }()
@@ -197,6 +198,10 @@ final class StatsManagerView: HoundView,
             make.top.equalToSuperview().inset(LocalConstant.Layout.contentInsets.top)
             make.leading.trailing.equalToSuperview()
             make.bottom.equalToSuperview().inset(LocalConstant.Layout.contentInsets.bottom)
+        }
+
+        topControlsStackView.snp.makeConstraints { make in
+            make.height.equalTo(Constant.Constraint.Button.regularHeight(for: self))
         }
 
         topControlsStackView.snp.makeConstraints { make in
