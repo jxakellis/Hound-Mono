@@ -703,7 +703,7 @@ final class StatsBinView: HoundView, UICollectionViewDataSource, UICollectionVie
             let dateText = formatted(breakdown.date, template: LocalConstant.Format.numericMonthDayTemplate, timeZone: displayTimeZone)
 
             if calendar.isDate(dayStart, inSameDayAs: today) {
-                return StatsBinBarCell.Label(topText: "Today", bottomText: dateText)
+                return StatsBinBarCell.Label(topText: "Today", bottomText: "")
             }
 
             return StatsBinBarCell.Label(topText: weekdayText, bottomText: dateText)

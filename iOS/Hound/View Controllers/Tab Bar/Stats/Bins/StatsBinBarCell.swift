@@ -183,7 +183,10 @@ final class StatsBinBarCell: UICollectionViewCell {
 
         if total > 0 {
             var previousSegment: HoundView?
-            for segment in breakdown.segments {
+            let totalCount = CGFloat(total)
+            var consumedRatio: CGFloat = 0.0
+
+            for (index, segment) in breakdown.segments.enumerated() {
                 let segmentView: HoundView = {
                     let view = HoundView()
                     view.staticCornerRadius = nil
@@ -192,7 +195,23 @@ final class StatsBinBarCell: UICollectionViewCell {
                 segmentView.backgroundColor = segment.logActionType.statsColor
                 barFillView.addSubview(segmentView)
 
-                let ratio = CGFloat(segment.count) / CGFloat(total)
+                let rawRatio = CGFloat(segment.count) / totalCount
+                let remainingRatio = max(1.0 - consumedRatio, 0.0)
+                let isLastSegment = index == breakdown.segments.count - 1
+                let sanitizedRatio: CGFloat
+                if isLastSegment {
+                    sanitizedRatio = remainingRatio
+                }
+                else {
+                    sanitizedRatio = min(max(rawRatio, 0.0), remainingRatio)
+                }
+
+                guard sanitizedRatio > CGFloat.ulpOfOne else {
+                    continue
+                }
+
+                consumedRatio = min(consumedRatio + sanitizedRatio, 1.0)
+
                 segmentView.snp.makeConstraints { make in
                     make.leading.trailing.equalToSuperview()
                     if let previousSegment {
@@ -201,7 +220,7 @@ final class StatsBinBarCell: UICollectionViewCell {
                     else {
                         make.bottom.equalToSuperview()
                     }
-                    make.height.equalTo(barFillView.snp.height).multipliedBy(ratio)
+                    make.height.equalTo(barFillView.snp.height).multipliedBy(sanitizedRatio)
                 }
 
                 let emojiLabel = HoundLabel()
@@ -219,12 +238,6 @@ final class StatsBinBarCell: UICollectionViewCell {
                 segmentViews.append(segmentView)
                 segmentLabelPairs.append((label: emojiLabel, container: segmentView))
                 previousSegment = segmentView
-            }
-
-            if let topSegment = segmentViews.last {
-                topSegment.snp.makeConstraints { make in
-                    make.top.lessThanOrEqualToSuperview()
-                }
             }
         }
 
