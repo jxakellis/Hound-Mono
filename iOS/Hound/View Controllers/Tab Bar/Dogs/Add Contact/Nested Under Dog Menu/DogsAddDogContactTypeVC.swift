@@ -223,6 +223,7 @@ final class DogsAddDogContactTypeVC: HoundScrollViewController, UITableViewDataS
             self?.tableView(tableView, commit: .delete, forRowAt: indexPath)
             completion(true)
         }
+        // TODO ADD PENCIL
         deleteAction.image = UIImage(systemName: "trash")
         return UISwipeActionsConfiguration(actions: [deleteAction])
     }
