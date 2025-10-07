@@ -82,6 +82,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         XCTAssertTrue(capturedDogManager === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [referenceDate])
 
+        // FAIL XCTAssertEqual failed: ("0") is not equal to ("1")
         XCTAssertEqual(userDefaults.setCallCount, 1)
         let storedSnapshot = try decodeSnapshot(from: userDefaults)
         XCTAssertEqual(storedSnapshot, expectedSnapshot)
@@ -309,6 +310,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let expectedExecutionDates: [Date] = (1...Hound.Constant.Widget.maximumPersistedAlarmCount).map { index in
             TestConstant.trimmingReferenceDate.addingTimeInterval(TimeInterval(index) * TestConstant.sequentialReminderSpacing)
         }
+        // FAIL XCTAssertEqual failed: ("[2024-07-01 09:03:00 +0000, 2024-07-01 09:04:30 +0000, 2024-07-01 09:06:00 +0000, 2024-07-01 09:07:30 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:30 +0000, 2024-07-01 09:12:00 +0000, 2024-07-01 09:13:30 +0000, 2024-07-01 09:15:00 +0000, 2024-07-01 09:18:00 +0000, 2024-07-01 09:19:30 +0000, 2024-07-01 09:21:00 +0000, 2024-07-01 09:22:30 +0000]") is not equal to ("[2024-07-01 09:01:30 +0000, 2024-07-01 09:03:00 +0000, 2024-07-01 09:04:30 +0000, 2024-07-01 09:06:00 +0000, 2024-07-01 09:07:30 +0000, 2024-07-01 09:09:00 +0000, 2024-07-01 09:10:30 +0000, 2024-07-01 09:12:00 +0000, 2024-07-01 09:13:30 +0000, 2024-07-01 09:15:00 +0000, 2024-07-01 09:16:30 +0000, 2024-07-01 09:18:00 +0000, 2024-07-01 09:19:30 +0000, 2024-07-01 09:21:00 +0000, 2024-07-01 09:22:30 +0000, 2024-07-01 09:24:00 +0000]")
         XCTAssertEqual(snapshot.reminders.map { $0.executionDate }, expectedExecutionDates)
 
         let expectedSnoozedUUIDs: Set<UUID> = Set(
@@ -362,6 +364,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
 
         let duplicateOccurrences = snapshot.reminders.filter { $0.reminderUUID == duplicateUUID }
         XCTAssertEqual(duplicateOccurrences.count, 1)
+        // FAIL XCTAssertEqual failed: ("Optional(2024-08-01 08:34:00 +0000)") is not equal to ("Optional(2024-08-01 08:33:00 +0000)")
         XCTAssertEqual(duplicateOccurrences.first?.executionDate, firstDuplicate.reminderExecutionDate)
 
         let snoozedSnapshot = snapshot.reminders.first { $0.reminderUUID == snoozedReminder.reminderUUID }
@@ -405,7 +408,9 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         XCTAssertEqual(snapshot.reminders.count, 1)
         let reminder = snapshot.reminders.first
         XCTAssertEqual(reminder?.reminderUUID, duplicateUUID)
+        // FAIL XCTAssertEqual failed: ("Optional(2024-08-01 08:35:00 +0000)") is not equal to ("Optional(2024-08-01 08:31:00 +0000)")
         XCTAssertEqual(reminder?.executionDate, earlier.reminderExecutionDate)
+        // FAIL XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)")
         XCTAssertEqual(reminder?.isSnoozing, false)
     }
 
@@ -609,6 +614,7 @@ private extension AlarmsUpNextWidgetManagerTests {
     }
 
     func decodeSnapshot(from userDefaults: UserDefaultsSpy) throws -> AlarmsUpNextWidgetSnapshot {
+        // FAIL testInitializeBuildsSnapshotWhenNoCacheExists(): XCTUnwrap failed: expected non-nil value of type "Data"
         let data = try XCTUnwrap(userDefaults.data(forKey: TestConstant.storageKey))
         return try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultDecoder().decode(
             AlarmsUpNextWidgetSnapshot.self,
