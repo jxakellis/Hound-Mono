@@ -85,7 +85,7 @@ enum GenerationManager {
     /// Returns a random subset of userIds to represent likes. Each user has an equal
     /// chance of being included in the resulting set.
     private static func randomLikedUserIds(from userIds: [String]) -> Set<String> {
-        return Set(userIds.compactMap { Bool.random() ? $0 : nil })
+        return Set(userIds.compactMap { Bool.random() && $0 == UserInformation.userId ? $0 : nil })
     }
 
     /// For a given dogManager, generates numberOfLogs of logs total within the provided date range and distributes them randomly among its dogs. Once all of these logs have been added to the Hound server, invoked completionHandler
