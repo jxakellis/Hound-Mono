@@ -497,27 +497,21 @@ final class StatsManagerView: HoundView,
         isRangeContainerCollapsed = collapsed
 
         if collapsed {
+            rangeLabelHeightConstraint?.deactivate()
+            rangeDescriptionHeightConstraint?.deactivate()
+
             rangeContainerCollapsedHeightConstraint?.activate()
         }
         else {
             rangeContainerCollapsedHeightConstraint?.deactivate()
-        }
 
-        updateRangeContentConstraints(collapsed: collapsed)
-        updateRangeContentVisibility(collapsed: collapsed, isTransitioning: isTransitioning)
-
-        rangeContainer.isUserInteractionEnabled = collapsed == false
-    }
-
-    private func updateRangeContentConstraints(collapsed: Bool) {
-        if collapsed {
-            rangeLabelHeightConstraint?.deactivate()
-            rangeDescriptionHeightConstraint?.deactivate()
-        }
-        else {
             rangeLabelHeightConstraint?.activate()
             rangeDescriptionHeightConstraint?.activate()
         }
+
+        updateRangeContentVisibility(collapsed: collapsed, isTransitioning: isTransitioning)
+
+        rangeContainer.isUserInteractionEnabled = collapsed == false
     }
 
     private func updateRangeContentVisibility(collapsed: Bool, isTransitioning: Bool) {
