@@ -2,24 +2,13 @@
 
 ## DONE
 DOCU RELEASE FEATURES
-- timeline view (badge w/ num logs for each day)
-- lock screen widget
-- stats page
-- stats hint bubble
+- 
 
 NON-DOCU RELEASE FEATURES
-- fixed presentation bug where if queue multiple simultaneously, then it tried to present them all (aka multiple alarms at once, one 1 alert/vc appears)
-- LogTVC 3 actions for swipe right
-- hex colors for all log types
+- 
  
 INTERNAL FEATURES
-- date range for generation manager
-- change a bunch of views/pages to use Houndxxx components instead of default UI components
-- dev page to open "independent" vcs
-- logsfilter, logssort, logsfiltersortconfiguration, & dogmanager tests
-- log filter / sort independent component
-- more logs for screenshot manager
-
+-
 
 BUG FIXES
 - 
@@ -34,8 +23,25 @@ BUG FIXES
 
 ## QUEUE
 
-- websockets
-
+- referral program
+    - “Give a Month, Get a Month”: users share a code; when a friend signs up and completes 30 days, both receive a free month. See how Monarch Money does it  
+    - Build referral page that users can get a code to share with other users
+    - They can also track the progress of their rewards
+    - Only get reward if user actually buys subscription
+    
+- email service
+    - whenever a user submits feedback about the app, send me an email
+    - robust framework for stuff
+    - notifications should be able to be configured for push & email
+        - user can choose what they want
+        - would enable emails for a bunch of stuff
+            - someone joined your family
+            - someone left your family
+            - you got kick from family
+            - reminders
+            - logs
+            - etc...
+        
 
 ---------------
 
@@ -45,18 +51,13 @@ BUG FIXES
 
 # GROWTH & Engagement
 ## HIGH
-- REFERRAL PROGRAM
-    - “Give a Month, Get a Month”: users share a code; when a friend signs up and completes 30 days, both receive a free month. See how Monarch Money does it  
-    - Build referral page that users can get a code to share with other users
-    - They can also track the progress of their rewards
-    - Only get reward if user actually buys subscription
 
 ## MEDIUM
+- leaderboards
+    - users with most logs for the past week
+    - dogs with the most steps (from walks) for the past week
 
 ## LOW
-- COMMUNITY FEATURES
-  - Optional in-app feed to share pet moments; family chat or notes section.
-  - Include moderation tools and the ability to mute or report content.
     
     
 
@@ -65,7 +66,7 @@ BUG FIXES
 - 
     
 ## MEDIUM
-- MULTIPLE FAMILIES SIMULTANOUESLY
+- multiple simultaneous families
     - you should be able to invite users (e.g. dog walker or sitter) to your family temporarily and possible limit permissions or visibility
     - need a way to manage multiple families at once
         - create page for multiple navigation.
@@ -74,11 +75,32 @@ BUG FIXES
         - permissions would need to be revamped. lock a user's subscption to a single family, but still allow them to navigate to diff families
     - revamp family invitations
         - add inviting by: username, email, and invitation links
-- TRACK STEPS / GPS LOCATIONS FOR WALKS
+- track steps & gps for walks
     - this can give you a map and total number of steps for the walk
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
-- MULTIPLE TIMES OF DAY FOR SINGLE REMINDERS
+- multiple times of day for single reminder
     - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+- profile page
+    - main dog page
+        - have some at a glance read only info (age, pet type, breed...)
+        - then show 4 controls: reminders, automations, profile, and contacts
+    - bundle all of a dog's stuff under a profile page (icon, name, species, breed, birthday, gender, spayed/neutered, microchip, license, notes, has passed away (this would disable all reminders))
+- mark dog as passed away
+    - would cause all of the reminders to not send notifications or sound
+    - there is a toggle in the settings for "Hide Deceased Pets"
+        - this would hide the dog both from the pets page but also cause all of its other data (e.g. logs) to not be factored into logs/stats page
+        - basically like the dog doesn't exist
+- review unit types for meds
+    - e.g. maybe add other stuff like tablets
+    - review all units in general and add misisng stuff
+- add hybrid custom attributes to reminders
+    - we still allow for custom names
+    - however, we show a dropdown of options. at the top the user can select custom, which then allows them to select an option
+    - however, if they click something that isn't custom, then it'll basically select that in the dropdown and prefill the custom name with that type
+- image sync
+    - Sync icons and photos across devices
+    - family member icons, dog icons, log photos
+    - Show dog photo + name and family-member icon + name in each log cell; tap to view full-size images.
 
 ## LOW
 - YEAR IN REVIEW
@@ -89,9 +111,6 @@ BUG FIXES
     - You could also go indepth and allow editing of comment 
     - Allow comment delete but then show deleted comment in log
     - Show comments in a collapsible section below each log
-- TAGGING SYSTEM
-    - Custom tags like #training or #meds for better filtering
-    - Filter analytics and reminders by tag
 - LOCATION-BASED REMINDERS
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates
@@ -104,9 +123,7 @@ BUG FIXES
 - 
 
 ## MEDIUM
-- WIDGETS
-    - show recent logs
-    - show upcoming reminders
+-
     
 ## LOW
 - 
@@ -115,7 +132,7 @@ BUG FIXES
 
 # SYNC & DATA HANDLING
 ## HIGH
-- 
+- websockets
 
 ## MEDIUM
 - OFFLINE MODE MANAGER FOR EVERYTHING
@@ -131,17 +148,9 @@ BUG FIXES
     - ideally we should do that automatically, then, if it fails (aka != success && != no response), we revert the change
 - CODABLE
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
-- MEDIA SYNC
-    - Sync icons and photos across devices
-    - family member icons, dog icons, log photos
-    - Show dog photo + name and family-member icon + name in each log cell; tap to view full-size images.
-
 
 
 # Integrations & External Services
-- EMAIL SERVICE
-    - whenever a user submits feedback about the app, send me an email
-    - later we can do actual email that go to users about stuff but thats a whole thing
 - SWIFT METRICS
     - Integrate SwiftMetrics to track app usage and performance
     - Monitor daily/weekly active users, feature usage, and crash data
