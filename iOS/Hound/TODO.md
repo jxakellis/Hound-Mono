@@ -4,6 +4,8 @@
 DOCU RELEASE FEATURES
 - timeline view (badge w/ num logs for each day)
 - lock screen widget
+- stats page
+- stats hint bubble
 
 NON-DOCU RELEASE FEATURES
 - fixed presentation bug where if queue multiple simultaneously, then it tried to present them all (aka multiple alarms at once, one 1 alert/vc appears)
@@ -24,8 +26,7 @@ BUG FIXES
 
 ## TEST
     
-- stats page
-- stats hint bubble
+
 
 ## WIP
 

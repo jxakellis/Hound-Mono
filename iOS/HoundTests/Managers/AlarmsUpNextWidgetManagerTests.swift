@@ -51,6 +51,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         LocalConfiguration.globalDogManager = originalGlobalDogManager
         originalGlobalDogManager = nil
 #if canImport(WidgetKit)
+        // BUG THIS IS iOS 15.0 PLUS SO DO NOT CHECK ANYWHERE FOR AVAILABLE iOS 14.0
         if #available(iOS 14.0, *) {
             WidgetCenterReloadSpy.reset()
             WidgetCenterReloadSpy.uninstall()
@@ -84,6 +85,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        // BUG Argument type 'DogManager??' expected to be an instance of a class or class-constrained type
         XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [referenceDate])
 
@@ -142,6 +144,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        // BUG Argument type 'DogManager??' expected to be an instance of a class or class-constrained type
         XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [TestConstant.referenceDate])
 
@@ -711,6 +714,7 @@ private final class UserDefaultsSpy: UserDefaults {
     }
 }
 
+// BUG lass 'FailingThenSucceedingEncoder' must restate inherited '@unchecked Sendable' conformance
 private final class FailingThenSucceedingEncoder: JSONEncoder {
     private var remainingFailures: Int
 
@@ -733,6 +737,7 @@ private final class FailingThenSucceedingEncoder: JSONEncoder {
 @available(iOS 14.0, *)
 private enum WidgetCenterReloadSpy {
     private static var isInstalled = false
+    // BUG Argument of '#selector' refers to instance method 'reloadTimelines(ofKind:)' that is not exposed to Objective-C
     private static let originalSelector = #selector(WidgetCenter.reloadTimelines(ofKind:))
     private static let swizzledSelector = #selector(WidgetCenter.hound_swizzled_reloadTimelines(ofKind:))
 
