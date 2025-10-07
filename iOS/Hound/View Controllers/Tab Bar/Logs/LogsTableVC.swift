@@ -652,54 +652,6 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         }
     }
 
-    private func presentLogOptions(dogUUID: UUID, log: Log, indexPath: IndexPath) {
-        guard let cell = tableView.cellForRow(at: indexPath) as? LogTVC else { return }
-        guard let dog = dogManager.findDog(dogUUID: dogUUID) else { return }
-
-        // Fetch the most up-to-date version of the log since the passed-in `log`
-        // may be stale if likes were toggled without reloading the table.
-        let currentLog = dog.logManager.findLog(logUUID: log.logUUID) ?? log
-
-        let alert = HoundAlertController(
-            title: "\(currentLog.logActionType.convertToReadableName(customActionName: currentLog.logCustomActionName, includeMatchingEmoji: false)) for \(dog.dogName)",
-            message: "What would you like to do?"
-        )
-
-        let viewAction = HoundAlertController.Action(title: "View 👀", style: .default) { [weak self] _ in
-            self?.fetchAndEditLog(dogUUID: dogUUID, log: currentLog)
-        }
-        alert.addAction(viewAction)
-
-        if let userId = UserInformation.userId {
-            let isLiked = currentLog.likedByUserIds.contains(userId)
-            let likeTitle = isLiked ? "Unlike 💔" : "Like ❤️"
-            let likeAction = HoundAlertController.Action(title: likeTitle, style: .default) { [weak cell] _ in
-                cell?.toggleLike()
-            }
-            alert.addAction(likeAction)
-
-            let likedByAnotherUser = currentLog.likedByUserIds.contains { $0 != userId }
-            if likedByAnotherUser {
-                let likesCount = currentLog.likedByUserIds.count
-                let seeLikesTitle = "See Likes (\(likesCount))"
-                let seeLikesAction = HoundAlertController.Action(title: seeLikesTitle, style: .default) { [weak self] _ in
-                    self?.shouldShowLogLikes(log: currentLog)
-                }
-                alert.addAction(seeLikesAction)
-            }
-        }
-
-        let deleteAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            self?.deleteLog(dogUUID: dogUUID, log: currentLog, indexPath: indexPath)
-        }
-        alert.addAction(deleteAction)
-
-        let cancelAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-        alert.addAction(cancelAction)
-
-        PresentationManager.enqueueViewController(alert)
-    }
-
     // Allow swipe-to-delete
     override func tableView(_: UITableView, canEditRowAt _: IndexPath) -> Bool {
         return true
@@ -724,7 +676,7 @@ final class LogsTableVC: HoundTableViewController, LogTVCDelegate {
         guard indexPath.section < allLogsGroupedByDate.count,
               indexPath.row < allLogsGroupedByDate[indexPath.section].count else { return }
         let (dogUUID, log) = allLogsGroupedByDate[indexPath.section][indexPath.row]
-        presentLogOptions(dogUUID: dogUUID, log: log, indexPath: indexPath)
+        fetchAndEditLog(dogUUID: dogUUID, log: log)
     }
 
     private var isLoadingMoreLogs = false

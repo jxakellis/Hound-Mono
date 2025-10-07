@@ -227,56 +227,6 @@ final class DogsTableVC: HoundTableViewController {
         }
     }
 
-    private func willShowDogActionSheet(cell: DogTVC, indexPath _: IndexPath) {
-        guard let dog = cell.dog, let section = dogManager.dogs.firstIndex(where: { dog in
-            dog.dogUUID == dog.dogUUID
-        }) else { return }
-
-        let alertController = HoundAlertController(
-            title: dog.dogName,
-            message: "What would you like to do?"
-        )
-
-        let viewAlertAction = HoundAlertController.Action(
-            title: "View 👀",
-            style: .default
-        ) { _ in
-            self.delegate?.shouldOpenDogMenu(dogUUID: dog.dogUUID)
-        }
-
-        let removeAlertAction = HoundAlertController.Action(title: "Delete", style: .destructive) { [weak self] _ in
-            guard let self else { return }
-            let removeDogConfirmation = HoundConfirmationAlertController(
-                style: .delete,
-                title: "Delete \(dog.dogName)",
-                message: "Are you sure you want to delete \(dog.dogName)? All logs, reminders, and automations for this pet will also be deleted",
-                confirmHandler: { [weak self] in
-                    guard let self else { return }
-                    DogsRequest.delete(dogUUID: dog.dogUUID, errorAlert: .automaticallyAlertOnlyForFailure) { responseStatus, _ in
-                        guard responseStatus != .failureResponse else {
-                            return
-                        }
-                        self.dogManager.removeDog(dogUUID: dog.dogUUID)
-                        self.setDogManager(sender: Sender(source: self, lastLocation: self), dogManager: self.dogManager)
-                        self.tableView.deleteSections([section], with: .automatic)
-                    }
-                }
-            )
-
-            PresentationManager.enqueueViewController(removeDogConfirmation)
-        }
-
-        let cancelAlertAction = HoundAlertController.Action(title: "Cancel", style: .cancel, handler: nil)
-
-        alertController.addAction(viewAlertAction)
-
-        alertController.addAction(removeAlertAction)
-
-        alertController.addAction(cancelAlertAction)
-
-        PresentationManager.enqueueViewController(alertController)
-    }
-
     /// Called when a reminder is tapped by the user, display an action sheet of possible modifcations to the alarm/reminder.
     private func willShowReminderActionSheet(cell: DogsReminderTVC, indexPath: IndexPath) {
         guard let dogUUID = cell.dogUUID, let dog = dogManager.findDog(dogUUID: dogUUID) else { return }
@@ -626,8 +576,10 @@ final class DogsTableVC: HoundTableViewController {
 
         guard dogManager.dogs.isEmpty == false else { return }
 
-        if indexPath.row == 0, let dogsDogDisplayTableViewCell = tableView.cellForRow(at: indexPath) as? DogTVC {
-            willShowDogActionSheet(cell: dogsDogDisplayTableViewCell, indexPath: indexPath)
+        if indexPath.row == 0 {
+            guard dogManager.dogs.indices.contains(indexPath.section) else { return }
+            let dog = dogManager.dogs[indexPath.section]
+            delegate?.shouldOpenDogMenu(dogUUID: dog.dogUUID)
         }
         else if indexPath.row > 0, let dogsReminderDisplayTableViewCell = tableView.cellForRow(at: indexPath) as? DogsReminderTVC {
             willShowReminderActionSheet(cell: dogsReminderDisplayTableViewCell, indexPath: indexPath)
