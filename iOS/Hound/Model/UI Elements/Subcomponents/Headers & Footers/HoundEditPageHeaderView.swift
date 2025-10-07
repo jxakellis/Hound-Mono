@@ -126,6 +126,8 @@ final class HoundEditPageHeaderView: HoundView {
     private var subtitleBottomConstraint: Constraint?
     private var titleContainerLeadingToLeadingButtonConstraint: Constraint?
     private var titleContainerTrailingToTrailingButtonConstraint: Constraint?
+    private var accentTopToLeadingButtonConstraint: Constraint?
+    private var accentTopToTrailingButtonConstraint: Constraint?
 
     /// Controls if the leading button should be visible.
     var isLeadingButtonEnabled: Bool {
@@ -201,10 +203,23 @@ final class HoundEditPageHeaderView: HoundView {
         }
 
         accentContainerView.snp.makeConstraints { make in
-            make.top.equalTo(titleContainerView.snp.bottom).offset(Constant.Constraint.Spacing.contentIntraVert)
+            make.top
+                .equalTo(titleContainerView.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+                .priority(.high)
             make.leading.equalTo(self.snp.leading).offset(LocalConstant.Layout.headerHorizontalInset)
             make.trailing.equalTo(self.snp.trailing).inset(LocalConstant.Layout.headerHorizontalInset)
+            accentTopToLeadingButtonConstraint = make.top
+                .greaterThanOrEqualTo(leadingButton.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+                .constraint
+            accentTopToTrailingButtonConstraint = make.top
+                .greaterThanOrEqualTo(trailingButton.snp.bottom)
+                .offset(Constant.Constraint.Spacing.contentIntraVert)
+                .constraint
         }
+        accentTopToLeadingButtonConstraint?.deactivate()
+        accentTopToTrailingButtonConstraint?.deactivate()
 
         accentUnderlineView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
@@ -286,16 +301,20 @@ final class HoundEditPageHeaderView: HoundView {
     private func updateTitleContainerButtonConstraints() {
         if leadingButton.isHidden {
             titleContainerLeadingToLeadingButtonConstraint?.deactivate()
+            accentTopToLeadingButtonConstraint?.deactivate()
         }
         else {
             titleContainerLeadingToLeadingButtonConstraint?.activate()
+            accentTopToLeadingButtonConstraint?.activate()
         }
 
         if trailingButton.isHidden {
             titleContainerTrailingToTrailingButtonConstraint?.deactivate()
+            accentTopToTrailingButtonConstraint?.deactivate()
         }
         else {
             titleContainerTrailingToTrailingButtonConstraint?.activate()
+            accentTopToTrailingButtonConstraint?.activate()
         }
     }
 
