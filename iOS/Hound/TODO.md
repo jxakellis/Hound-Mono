@@ -80,6 +80,7 @@ BUG FIXES
     - this would them be turned into a leaderboard for the top steps total for dogs / top walk of the month
 - multiple times of day for single reminder
     - e.g. a reminder could be for MWF, then a user instead of a single time of day 7:00AM they could make as many times as they want
+
 - profile page
     - main dog page
         - have some at a glance read only info (age, pet type, breed...)
@@ -103,19 +104,17 @@ BUG FIXES
     - Show dog photo + name and family-member icon + name in each log cell; tap to view full-size images.
 
 ## LOW
-- YEAR IN REVIEW
+- year in review
     - be able to see cumulative counts for different logs/things for a given year
-- COMMENTING SYSTEM
+- comments on logs
     - Allow users to comment on logs
     - Comment has: text, user, timestamp
     - You could also go indepth and allow editing of comment 
     - Allow comment delete but then show deleted comment in log
     - Show comments in a collapsible section below each log
-- LOCATION-BASED REMINDERS
+- location-based reminders
   - Trigger reminders when arriving at or leaving locations like home, the dog park, or the vet clinic.
   - Include geofence management and battery‑friendly location updates
-- VACATION MODE FOR REMINDERS
-    - allow families to pause notifications for selected dogs and time ranges without deleting or editing their reminder logic; resume automatically once the break ends
 
 
 # UI & STYLING
@@ -135,9 +134,8 @@ BUG FIXES
 - websockets
 
 ## MEDIUM
-- OFFLINE MODE MANAGER FOR EVERYTHING
-    - have it also sync user config changes too so settings work
-- SIGN IN WITH APPLE SERVER NOTIFIATIONS
+- offline mode manager for user config
+- sign in with apple server notifications
     - can enable through develop apple portal and have backend receieve messages
     
 ## LOW
@@ -146,12 +144,12 @@ BUG FIXES
 - VISUAL CHANGES IMMEDIATELY FOR API CALLS
     - on almost all api calls we wait to update the UI (e.g. add/remove element) until call completes
     - ideally we should do that automatically, then, if it fails (aka != success && != no response), we revert the change
-- CODABLE
+- codable
     - investigate using codable for storing/retrieving local data as well as sending/receiving files from server
 
 
 # Integrations & External Services
-- SWIFT METRICS
+- swift metrics
     - Integrate SwiftMetrics to track app usage and performance
     - Monitor daily/weekly active users, feature usage, and crash data
     - Helpful for understanding user engagement and app health
