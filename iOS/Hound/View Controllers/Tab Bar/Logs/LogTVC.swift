@@ -484,6 +484,7 @@ final class LogTVC: HoundTableViewCell, UICollectionViewDataSource, UICollection
             self.likeButton.isSelected = isLikedByUser
             self.likeButton.badgeValue = self.log?.likedByUserIds.count
             self.likeButton.badgeVisible = isLikedBySomeoneElse
+            self.likeButton.badgeRatio = HoundBadgeLabel.LocalConstant.largeRatio
         }
 
         if duration > 0 {
