@@ -8,8 +8,6 @@
 
 import UIKit
 
-// TODO 4.5.0: add version and write notes
-
 enum AppVersion: Comparable {
     case v4_0_0
     case v4_0_1
@@ -19,6 +17,7 @@ enum AppVersion: Comparable {
     case v4_3_0
     case v4_4_0
     case v4_4_1
+    case v4_5_0
     case other(String)
 
     // MARK: - Init
@@ -35,6 +34,7 @@ enum AppVersion: Comparable {
         case "4.3.0": self = .v4_3_0
         case "4.4.0": self = .v4_4_0
         case "4.4.1": self = .v4_4_1
+        case "4.5.0": self = .v4_5_0
         default: self = .other(normalized)
         }
     }
@@ -51,6 +51,7 @@ enum AppVersion: Comparable {
         case .v4_3_0: return "4.3.0"
         case .v4_4_0: return "4.4.0"
         case .v4_4_1: return "4.4.1"
+        case .v4_5_0: return "4.5.0"
         case let .other(value): return value
         }
     }
@@ -58,7 +59,7 @@ enum AppVersion: Comparable {
     // MARK: - CaseIterable replacement
 
     static var allCases: [AppVersion] {
-        [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0, .v4_4_1].filter { $0 <= AppVersion.current }
+        [.v4_0_0, .v4_0_1, .v4_1_0, .v4_2_0, .v4_2_1, .v4_3_0, .v4_4_0, .v4_4_1, .v4_5_0].filter { $0 <= AppVersion.current }
     }
 
     // MARK: - Comparable
@@ -82,7 +83,7 @@ enum AppVersion: Comparable {
 
     // MARK: - Compatibility
 
-    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = min(.v4_4_1, AppVersion.current)
+    private static let bundledOldestCompatibleAppVersionWithAPI: AppVersion = min(.v4_5_0, AppVersion.current)
 
     /// Oldest version of the app that still works with the Hound api. Any version older than this should
     /// have its considered incompatible and must update. Unless overridden via `LocalConfiguration`, this
@@ -96,7 +97,7 @@ enum AppVersion: Comparable {
 
     /// Oldest version of the app that still works with local data storage. Any version older than this should
     /// have its considered incompatible and we must refresh from the server
-    static let oldestCompatibleDataVersion: AppVersion = min(.v4_4_1, AppVersion.current)
+    static let oldestCompatibleDataVersion: AppVersion = min(.v4_5_0, AppVersion.current)
 
     enum CompatibilityType {
         case api
@@ -249,6 +250,25 @@ enum AppVersion: Comparable {
             builder.addFeature(
                 title: "About Page",
                 description: "Want to learn more about Hound? Visit the About page"
+            )
+            return builder.buildAttributedString()
+        case .v4_5_0:
+            var builder = ReleaseNotesBuilder()
+            builder.addFeature(
+                title: "Stats Page",
+                description: "Track your pet's routines at a glance with a variety charts"
+            )
+            builder.addFeature(
+                title: "Lock Screen Widget",
+                description: "Keep tabs on what alarm is coming next with the Reminders widget on your Lock Screen"
+            )
+            builder.addFeature(
+                title: "Week / Month Day Badges",
+                description: "Spot busy days on the Logs page instantly—each day in the calendar now shows a badge with the number of logs it holds"
+            )
+            builder.addFeature(
+                title: "Bug Fixes",
+                description: "Resolved an issue where some reminder alarms wouldn't appear in-app"
             )
             return builder.buildAttributedString()
         case .other:

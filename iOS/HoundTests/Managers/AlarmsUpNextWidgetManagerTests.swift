@@ -458,9 +458,11 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
 
         let duplicateOccurrences = snapshot.reminders.filter { $0.reminderUUID == duplicateUUID }
         XCTAssertEqual(duplicateOccurrences.count, 1)
-        let duplicateSnapshot = try XCTUnwrap(duplicateOccurrences.first)
-        XCTAssertEqual(duplicateSnapshot.executionDate, firstDuplicate.reminderExecutionDate)
-        XCTAssertEqual(duplicateSnapshot.dogName, earlierDog.dogName)
+        XCTAssertNoThrow(try {
+            let duplicateSnapshot = try XCTUnwrap(duplicateOccurrences.first)
+            XCTAssertEqual(duplicateSnapshot.executionDate, firstDuplicate.reminderExecutionDate)
+            XCTAssertEqual(duplicateSnapshot.dogName, earlierDog.dogName)
+        }())
 
         let snoozedSnapshot = snapshot.reminders.first { $0.reminderUUID == snoozedReminder.reminderUUID }
         XCTAssertEqual(snoozedSnapshot?.isSnoozing, true)
@@ -503,11 +505,13 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
 
         XCTAssertEqual(snapshot.reminders.count, 1)
-        let reminder = try XCTUnwrap(snapshot.reminders.first)
-        XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
-        XCTAssertEqual(reminder.executionDate, earlier.reminderExecutionDate)
-        XCTAssertFalse(reminder.isSnoozing)
-        XCTAssertEqual(reminder.dogName, earlierDog.dogName)
+        XCTAssertNoThrow(try {
+            let reminder = try XCTUnwrap(snapshot.reminders.first)
+            XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
+            XCTAssertEqual(reminder.executionDate, earlier.reminderExecutionDate)
+            XCTAssertFalse(reminder.isSnoozing)
+            XCTAssertEqual(reminder.dogName, earlierDog.dogName)
+        }())
     }
 
     func testBuildSnapshotPreservesSnoozingWhenExecutionMatches() {
@@ -540,10 +544,12 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
 
         XCTAssertEqual(snapshot.reminders.count, 1)
-        let reminder = try XCTUnwrap(snapshot.reminders.first)
-        XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
-        XCTAssertEqual(reminder.executionDate, executionDate)
-        XCTAssertEqual(reminder.isSnoozing, true)
+        XCTAssertNoThrow({
+            let reminder = try XCTUnwrap(snapshot.reminders.first)
+            XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
+            XCTAssertEqual(reminder.executionDate, executionDate)
+            XCTAssertEqual(reminder.isSnoozing, true)
+        })
     }
 
     func testBuildSnapshotFiltersDisabledAndPastReminders() throws {
