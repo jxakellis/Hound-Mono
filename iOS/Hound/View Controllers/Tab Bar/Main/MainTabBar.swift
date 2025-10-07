@@ -31,7 +31,7 @@ final class MainTabBar: UITabBar {
         super.traitCollectionDidChange(previousTraitCollection)
 
         // UI has changed its appearance to dark/light mode
-        if #available(iOS 13.0, *), traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
             // same as addShape
             shapeLayer?.strokeColor = UIColor.systemGray4.cgColor
             shapeLayer?.fillColor = UIColor.systemBackground.cgColor

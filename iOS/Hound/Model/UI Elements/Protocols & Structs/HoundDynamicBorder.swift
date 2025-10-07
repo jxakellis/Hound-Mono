@@ -14,9 +14,7 @@ protocol HoundDynamicBorder: AnyObject {
 
 extension HoundDynamicBorder where Self: UIView {
     func updateDynamicBorderColor(using previousTraitCollection: UITraitCollection?) {
-        guard #available(iOS 13.0, *),
-              traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection),
-              let color = borderColor else { return }
+        guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection), let color = borderColor else { return }
         layer.borderColor = color.cgColor
     }
 }

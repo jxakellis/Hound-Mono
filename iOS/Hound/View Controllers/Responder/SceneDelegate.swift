@@ -108,7 +108,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 options[.annotation] = annotation
             }
             options[.openInPlace] = context.options.openInPlace
-            if #available(iOS 14.5, *), let eventAttribution = context.options.eventAttribution {
+            if let eventAttribution = context.options.eventAttribution {
                 options[.eventAttribution] = eventAttribution
             }
             _ = appDelegate.handle(url: context.url, options: options)

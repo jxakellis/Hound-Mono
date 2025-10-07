@@ -7,10 +7,8 @@
 //
 
 import Foundation
-#if canImport(WidgetKit)
 import ObjectiveC
 import WidgetKit
-#endif
 @testable import Hound
 import XCTest
 
@@ -50,13 +48,8 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         originalGlobalTypes = nil
         LocalConfiguration.globalDogManager = originalGlobalDogManager
         originalGlobalDogManager = nil
-#if canImport(WidgetKit)
-        // BUG THIS IS iOS 15.0 PLUS SO DO NOT CHECK ANYWHERE FOR AVAILABLE iOS 14.0
-        if #available(iOS 14.0, *) {
-            WidgetCenterReloadSpy.reset()
-            WidgetCenterReloadSpy.uninstall()
-        }
-#endif
+        WidgetCenterReloadSpy.reset()
+        WidgetCenterReloadSpy.uninstall()
         super.tearDown()
     }
 
@@ -85,8 +78,8 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
-        // BUG Argument type 'DogManager??' expected to be an instance of a class or class-constrained type
-        XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
+        let capturedDogManager = try XCTUnwrap(builder.capturedDogManagers.first ?? nil)
+        XCTAssertTrue(capturedDogManager === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [referenceDate])
 
         XCTAssertEqual(userDefaults.setCallCount, 1)
@@ -144,8 +137,8 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
-        // BUG Argument type 'DogManager??' expected to be an instance of a class or class-constrained type
-        XCTAssertTrue(builder.capturedDogManagers.first === dogManager)
+        let capturedDogManager = try XCTUnwrap(builder.capturedDogManagers.first ?? nil)
+        XCTAssertTrue(capturedDogManager === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [TestConstant.referenceDate])
 
         XCTAssertEqual(userDefaults.setCallCount, 1)
@@ -192,24 +185,20 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             snapshotBuilder: builder
         )
 
-#if canImport(WidgetKit)
         var reloadExpectation: XCTestExpectation?
-        if #available(iOS 14.0, *) {
-            WidgetCenterReloadSpy.reset()
-            if WidgetCenterReloadSpy.install() {
-                let expectation = expectation(description: "Reload invoked")
-                WidgetCenterReloadSpy.reset {
-                    expectation.fulfill()
-                }
-                reloadExpectation = expectation
+        WidgetCenterReloadSpy.reset()
+        if WidgetCenterReloadSpy.install() {
+            let expectation = expectation(description: "Reload invoked")
+            WidgetCenterReloadSpy.reset {
+                expectation.fulfill()
             }
+            reloadExpectation = expectation
         }
-#endif
+
 
         manager.synchronize(dogManager: nil)
 
-#if canImport(WidgetKit)
-        if #available(iOS 14.0, *), let reloadExpectation {
+        if let reloadExpectation {
             wait(for: [reloadExpectation], timeout: TestConstant.queueProcessingTimeout)
             XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 1)
             XCTAssertEqual(WidgetCenterReloadSpy.recordedKinds, [Constant.Widget.Kind.alarmsUpNext])
@@ -217,9 +206,6 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         else {
             waitForQueueProcessingFallback()
         }
-#else
-        waitForQueueProcessingFallback()
-#endif
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
         XCTAssertEqual(cachedSnapshot(from: manager), expectedSnapshot)
@@ -242,42 +228,34 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             snapshotBuilder: builder
         )
 
-#if canImport(WidgetKit)
         var firstReloadExpectation: XCTestExpectation?
         var secondReloadExpectation: XCTestExpectation?
-        if #available(iOS 14.0, *) {
-            WidgetCenterReloadSpy.reset()
-            if WidgetCenterReloadSpy.install() {
-                let first = expectation(description: "First reload invoked")
-                let second = expectation(description: "Second reload invoked")
-                var reloadInvocation = 0
-                WidgetCenterReloadSpy.reset {
-                    reloadInvocation += 1
-                    if reloadInvocation == 1 {
-                        first.fulfill()
-                    }
-                    else if reloadInvocation == 2 {
-                        second.fulfill()
-                    }
+        WidgetCenterReloadSpy.reset()
+        if WidgetCenterReloadSpy.install() {
+            let first = expectation(description: "First reload invoked")
+            let second = expectation(description: "Second reload invoked")
+            var reloadInvocation = 0
+            WidgetCenterReloadSpy.reset {
+                reloadInvocation += 1
+                if reloadInvocation == 1 {
+                    first.fulfill()
                 }
-                firstReloadExpectation = first
-                secondReloadExpectation = second
+                else if reloadInvocation == 2 {
+                    second.fulfill()
+                }
             }
+            firstReloadExpectation = first
+            secondReloadExpectation = second
         }
-#endif
 
         manager.synchronize(dogManager: nil)
 
-#if canImport(WidgetKit)
-        if #available(iOS 14.0, *), let firstReloadExpectation {
+        if let firstReloadExpectation {
             wait(for: [firstReloadExpectation], timeout: TestConstant.queueProcessingTimeout)
         }
         else {
             waitForQueueProcessingFallback()
         }
-#else
-        waitForQueueProcessingFallback()
-#endif
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
         XCTAssertNil(cachedSnapshot(from: manager))
@@ -285,8 +263,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
 
         manager.synchronize(dogManager: nil)
 
-#if canImport(WidgetKit)
-        if #available(iOS 14.0, *), let secondReloadExpectation {
+        if let secondReloadExpectation {
             wait(for: [secondReloadExpectation], timeout: TestConstant.queueProcessingTimeout)
             XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 2)
             XCTAssertEqual(
@@ -297,9 +274,6 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         else {
             waitForQueueProcessingFallback()
         }
-#else
-        waitForQueueProcessingFallback()
-#endif
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 2)
         XCTAssertEqual(userDefaults.setCallCount, 1)
@@ -714,7 +688,6 @@ private final class UserDefaultsSpy: UserDefaults {
     }
 }
 
-// BUG lass 'FailingThenSucceedingEncoder' must restate inherited '@unchecked Sendable' conformance
 private final class FailingThenSucceedingEncoder: JSONEncoder {
     private var remainingFailures: Int
 
@@ -733,12 +706,11 @@ private final class FailingThenSucceedingEncoder: JSONEncoder {
     }
 }
 
-#if canImport(WidgetKit)
-@available(iOS 14.0, *)
+extension FailingThenSucceedingEncoder: @unchecked Sendable {}
+
 private enum WidgetCenterReloadSpy {
     private static var isInstalled = false
-    // BUG Argument of '#selector' refers to instance method 'reloadTimelines(ofKind:)' that is not exposed to Objective-C
-    private static let originalSelector = #selector(WidgetCenter.reloadTimelines(ofKind:))
+    private static let originalSelector = NSSelectorFromString("reloadTimelinesOfKind:")
     private static let swizzledSelector = #selector(WidgetCenter.hound_swizzled_reloadTimelines(ofKind:))
 
     static var reloadCallCount = 0
@@ -776,7 +748,6 @@ private enum WidgetCenterReloadSpy {
     }
 }
 
-@available(iOS 14.0, *)
 private extension WidgetCenter {
     @objc func hound_swizzled_reloadTimelines(ofKind kind: String) {
         WidgetCenterReloadSpy.reloadCallCount += 1
@@ -785,4 +756,3 @@ private extension WidgetCenter {
         hound_swizzled_reloadTimelines(ofKind: kind)
     }
 }
-#endif

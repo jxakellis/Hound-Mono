@@ -95,7 +95,6 @@ final class AlarmsUpNextWidgetManager: HoundManagerProtocol {
     }
 
     private func reloadWidgetTimelines() {
-        guard #available(iOS 14.0, *) else { return }
         WidgetCenter.shared.reloadTimelines(ofKind: Constant.Widget.Kind.alarmsUpNext)
     }
 }
