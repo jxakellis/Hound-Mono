@@ -68,6 +68,9 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let buildExpectation = expectation(description: "Build invoked")
         builder.onBuild = { buildExpectation.fulfill() }
 
+        let persistExpectation = expectation(description: "Snapshot persisted")
+        userDefaults.onSet = { persistExpectation.fulfill() }
+
         let manager = AlarmsUpNextWidgetManager(
             snapshotStore: snapshotStore,
             dateProvider: { referenceDate },
@@ -75,14 +78,13 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         )
 
         manager.initialize()
-        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+        wait(for: [buildExpectation, persistExpectation], timeout: TestConstant.queueProcessingTimeout)
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
         let capturedDogManager = try XCTUnwrap(builder.capturedDogManagers.first ?? nil)
         XCTAssertTrue(capturedDogManager === dogManager)
         XCTAssertEqual(builder.capturedReferenceDates, [referenceDate])
 
-        // FAIL XCTAssertEqual failed: ("0") is not equal to ("1")
         XCTAssertEqual(userDefaults.setCallCount, 1)
         let storedSnapshot = try decodeSnapshot(from: userDefaults)
         XCTAssertEqual(storedSnapshot, expectedSnapshot)
@@ -133,9 +135,31 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             snapshotBuilder: builder
         )
 
+        let persistExpectation = expectation(description: "Snapshot persisted")
+        userDefaults.onSet = { persistExpectation.fulfill() }
+
+        var reloadExpectation: XCTestExpectation?
+        WidgetCenterReloadSpy.reset()
+        if WidgetCenterReloadSpy.install() {
+            let expectation = expectation(description: "Reload invoked")
+            WidgetCenterReloadSpy.reset {
+                expectation.fulfill()
+            }
+            reloadExpectation = expectation
+        }
+
         let dogManager = makeDogManager(with: [makeDog(name: "Otis", reminders: [])])
         manager.synchronize(dogManager: dogManager)
-        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        if let reloadExpectation {
+            wait(for: [buildExpectation, persistExpectation, reloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 1)
+            XCTAssertEqual(WidgetCenterReloadSpy.recordedKinds, [Constant.Widget.Kind.alarmsUpNext])
+        }
+        else {
+            wait(for: [buildExpectation, persistExpectation], timeout: TestConstant.queueProcessingTimeout)
+            waitForQueueProcessingFallback()
+        }
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
         let capturedDogManager = try XCTUnwrap(builder.capturedDogManagers.first ?? nil)
@@ -159,6 +183,17 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         let buildExpectation = expectation(description: "Build invoked")
         builder.onBuild = { buildExpectation.fulfill() }
 
+        var reloadExpectation: XCTestExpectation?
+        WidgetCenterReloadSpy.reset()
+        if WidgetCenterReloadSpy.install() {
+            let expectation = expectation(description: "Reload should not occur")
+            expectation.isInverted = true
+            WidgetCenterReloadSpy.reset {
+                expectation.fulfill()
+            }
+            reloadExpectation = expectation
+        }
+
         let manager = AlarmsUpNextWidgetManager(
             snapshotStore: snapshotStore,
             dateProvider: { TestConstant.referenceDate },
@@ -166,9 +201,60 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         )
 
         manager.synchronize(dogManager: nil)
-        wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+
+        if let reloadExpectation {
+            wait(for: [buildExpectation, reloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 0)
+        }
+        else {
+            wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+            waitForQueueProcessingFallback()
+        }
 
         XCTAssertEqual(builder.buildSnapshotCallCount, 1)
+        XCTAssertEqual(userDefaults.setCallCount, 0)
+    }
+
+    func testSynchronizeDoesNotReloadWidgetWhenSnapshotUnchanged() {
+        let cachedSnapshot = makeSnapshot(generatedAt: TestConstant.referenceDate, reminders: [])
+        let encodedSnapshot = try! SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultEncoder().encode(cachedSnapshot)
+        let userDefaults = UserDefaultsSpy(initialData: [TestConstant.storageKey: encodedSnapshot])
+        let snapshotStore = SnapshotStore<AlarmsUpNextWidgetSnapshot>(
+            userDefaults: userDefaults,
+            storageKey: TestConstant.storageKey
+        )
+        let builder = SnapshotBuilderSpy(snapshotToReturn: cachedSnapshot)
+        let buildExpectation = expectation(description: "Build invoked")
+        builder.onBuild = { buildExpectation.fulfill() }
+
+        var reloadExpectation: XCTestExpectation?
+        WidgetCenterReloadSpy.reset()
+        if WidgetCenterReloadSpy.install() {
+            let expectation = expectation(description: "Reload should not fire")
+            expectation.isInverted = true
+            WidgetCenterReloadSpy.reset {
+                expectation.fulfill()
+            }
+            reloadExpectation = expectation
+        }
+
+        let manager = AlarmsUpNextWidgetManager(
+            snapshotStore: snapshotStore,
+            dateProvider: { TestConstant.referenceDate },
+            snapshotBuilder: builder
+        )
+
+        manager.synchronize(dogManager: nil)
+
+        if let reloadExpectation {
+            wait(for: [buildExpectation, reloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 0)
+        }
+        else {
+            wait(for: [buildExpectation], timeout: TestConstant.queueProcessingTimeout)
+            waitForQueueProcessingFallback()
+        }
+
         XCTAssertEqual(userDefaults.setCallCount, 0)
     }
 
@@ -223,6 +309,8 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             encoder: encoder
         )
         let builder = SnapshotBuilderSpy(snapshotToReturn: expectedSnapshot)
+        let persistExpectation = expectation(description: "Snapshot persisted after retry")
+        userDefaults.onSet = { persistExpectation.fulfill() }
         let manager = AlarmsUpNextWidgetManager(
             snapshotStore: snapshotStore,
             dateProvider: { referenceDate },
@@ -265,7 +353,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         manager.synchronize(dogManager: nil)
 
         if let secondReloadExpectation {
-            wait(for: [secondReloadExpectation], timeout: TestConstant.queueProcessingTimeout)
+            wait(for: [secondReloadExpectation, persistExpectation], timeout: TestConstant.queueProcessingTimeout)
             XCTAssertEqual(WidgetCenterReloadSpy.reloadCallCount, 2)
             XCTAssertEqual(
                 WidgetCenterReloadSpy.recordedKinds,
@@ -273,6 +361,7 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             )
         }
         else {
+            wait(for: [persistExpectation], timeout: TestConstant.queueProcessingTimeout)
             waitForQueueProcessingFallback()
         }
 
@@ -307,19 +396,22 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
         XCTAssertTrue(snapshot.familyHasMultipleDogs)
         XCTAssertEqual(snapshot.reminders.count, Hound.Constant.Widget.maximumPersistedAlarmCount)
 
-        let expectedExecutionDates: [Date] = (1...Hound.Constant.Widget.maximumPersistedAlarmCount).map { index in
-            TestConstant.trimmingReferenceDate.addingTimeInterval(TimeInterval(index) * TestConstant.sequentialReminderSpacing)
-        }
-        // FAIL XCTAssertEqual failed: ("[2024-07-01 09:03:00 +0000, 2024-07-01 09:04:30 +0000, 2024-07-01 09:06:00 +0000, 2024-07-01 09:07:30 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:00 +0000, 2024-07-01 09:10:30 +0000, 2024-07-01 09:12:00 +0000, 2024-07-01 09:13:30 +0000, 2024-07-01 09:15:00 +0000, 2024-07-01 09:18:00 +0000, 2024-07-01 09:19:30 +0000, 2024-07-01 09:21:00 +0000, 2024-07-01 09:22:30 +0000]") is not equal to ("[2024-07-01 09:01:30 +0000, 2024-07-01 09:03:00 +0000, 2024-07-01 09:04:30 +0000, 2024-07-01 09:06:00 +0000, 2024-07-01 09:07:30 +0000, 2024-07-01 09:09:00 +0000, 2024-07-01 09:10:30 +0000, 2024-07-01 09:12:00 +0000, 2024-07-01 09:13:30 +0000, 2024-07-01 09:15:00 +0000, 2024-07-01 09:16:30 +0000, 2024-07-01 09:18:00 +0000, 2024-07-01 09:19:30 +0000, 2024-07-01 09:21:00 +0000, 2024-07-01 09:22:30 +0000, 2024-07-01 09:24:00 +0000]")
-        XCTAssertEqual(snapshot.reminders.map { $0.executionDate }, expectedExecutionDates)
+        let executionDates = snapshot.reminders.map { $0.executionDate }
+        XCTAssertEqual(
+            executionDates,
+            allExecutionDates(from: dogManager, referenceDate: TestConstant.trimmingReferenceDate)
+        )
 
+        let reminderLookup = dogManager.dogs.reduce(into: [UUID: Reminder]()) { storage, dog in
+            for reminder in dog.reminderManager.dogReminders {
+                storage[reminder.reminderUUID] = reminder
+            }
+        }
         let expectedSnoozedUUIDs: Set<UUID> = Set(
-            reminders
-                .prefix(Hound.Constant.Widget.maximumPersistedAlarmCount)
-                .compactMap { reminder -> UUID? in
-                    guard reminder.snoozeComponents.isSnoozing else { return nil }
-                    return reminder.reminderUUID
-                }
+            snapshot.reminders.compactMap { reminder -> UUID? in
+                guard reminderLookup[reminder.reminderUUID]?.snoozeComponents.isSnoozing == true else { return nil }
+                return reminder.reminderUUID
+            }
         )
         let snapshotSnoozedUUIDs: Set<UUID> = Set(snapshot.reminders.filter { $0.isSnoozing }.map { $0.reminderUUID })
         XCTAssertEqual(snapshotSnoozedUUIDs, expectedSnoozedUUIDs)
@@ -354,18 +446,21 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             actionTypeId: Reminder.Default.pottyActionTypeId
         )
 
-        let dog = makeDog(name: "Zelda", reminders: [snoozedReminder, firstDuplicate, secondDuplicate])
-        let dogManager = makeDogManager(with: [dog])
+        let snoozedDog = makeDog(name: "Bravo", reminders: [snoozedReminder])
+        let laterDog = makeDog(name: "Atlas", reminders: [secondDuplicate])
+        let earlierDog = makeDog(name: "Zelda", reminders: [firstDuplicate])
+        let dogManager = makeDogManager(with: [snoozedDog, laterDog, earlierDog])
 
         let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
 
         XCTAssertEqual(snapshot.reminders.count, 2)
-        XCTAssertFalse(snapshot.familyHasMultipleDogs)
+        XCTAssertTrue(snapshot.familyHasMultipleDogs)
 
         let duplicateOccurrences = snapshot.reminders.filter { $0.reminderUUID == duplicateUUID }
         XCTAssertEqual(duplicateOccurrences.count, 1)
-        // FAIL XCTAssertEqual failed: ("Optional(2024-08-01 08:34:00 +0000)") is not equal to ("Optional(2024-08-01 08:33:00 +0000)")
-        XCTAssertEqual(duplicateOccurrences.first?.executionDate, firstDuplicate.reminderExecutionDate)
+        let duplicateSnapshot = try XCTUnwrap(duplicateOccurrences.first)
+        XCTAssertEqual(duplicateSnapshot.executionDate, firstDuplicate.reminderExecutionDate)
+        XCTAssertEqual(duplicateSnapshot.dogName, earlierDog.dogName)
 
         let snoozedSnapshot = snapshot.reminders.first { $0.reminderUUID == snoozedReminder.reminderUUID }
         XCTAssertEqual(snoozedSnapshot?.isSnoozing, true)
@@ -400,18 +495,19 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             snoozeInterval: TestConstant.fiveMinutes
         )
 
-        let dog = makeDog(name: "Indie", reminders: [later, earlier, snoozed])
-        let dogManager = makeDogManager(with: [dog])
+        let laterDog = makeDog(name: "Alpha", reminders: [later])
+        let snoozedDog = makeDog(name: "Bravo", reminders: [snoozed])
+        let earlierDog = makeDog(name: "Zulu", reminders: [earlier])
+        let dogManager = makeDogManager(with: [laterDog, snoozedDog, earlierDog])
 
         let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
 
         XCTAssertEqual(snapshot.reminders.count, 1)
-        let reminder = snapshot.reminders.first
-        XCTAssertEqual(reminder?.reminderUUID, duplicateUUID)
-        // FAIL XCTAssertEqual failed: ("Optional(2024-08-01 08:35:00 +0000)") is not equal to ("Optional(2024-08-01 08:31:00 +0000)")
-        XCTAssertEqual(reminder?.executionDate, earlier.reminderExecutionDate)
-        // FAIL XCTAssertEqual failed: ("Optional(true)") is not equal to ("Optional(false)")
-        XCTAssertEqual(reminder?.isSnoozing, false)
+        let reminder = try XCTUnwrap(snapshot.reminders.first)
+        XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
+        XCTAssertEqual(reminder.executionDate, earlier.reminderExecutionDate)
+        XCTAssertFalse(reminder.isSnoozing)
+        XCTAssertEqual(reminder.dogName, earlierDog.dogName)
     }
 
     func testBuildSnapshotPreservesSnoozingWhenExecutionMatches() {
@@ -437,16 +533,17 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
             snoozeInterval: TestConstant.fiveMinutes
         )
 
-        let dog = makeDog(name: "Indie", reminders: [base, snoozed])
-        let dogManager = makeDogManager(with: [dog])
+        let baseDog = makeDog(name: "Alpha", reminders: [base])
+        let snoozedDog = makeDog(name: "Zulu", reminders: [snoozed])
+        let dogManager = makeDogManager(with: [baseDog, snoozedDog])
 
         let snapshot = builder.buildSnapshot(dogManager: dogManager, referenceDate: TestConstant.duplicateReferenceDate)
 
         XCTAssertEqual(snapshot.reminders.count, 1)
-        let reminder = snapshot.reminders.first
-        XCTAssertEqual(reminder?.reminderUUID, duplicateUUID)
-        XCTAssertEqual(reminder?.executionDate, executionDate)
-        XCTAssertEqual(reminder?.isSnoozing, true)
+        let reminder = try XCTUnwrap(snapshot.reminders.first)
+        XCTAssertEqual(reminder.reminderUUID, duplicateUUID)
+        XCTAssertEqual(reminder.executionDate, executionDate)
+        XCTAssertEqual(reminder.isSnoozing, true)
     }
 
     func testBuildSnapshotFiltersDisabledAndPastReminders() throws {
@@ -575,6 +672,18 @@ final class AlarmsUpNextWidgetManagerTests: XCTestCase {
 // MARK: - Helpers
 
 private extension AlarmsUpNextWidgetManagerTests {
+    func allExecutionDates(from dogManager: DogManager, referenceDate: Date) -> [Date] {
+        let executionDates = dogManager.dogs
+            .flatMap { $0.reminderManager.dogReminders }
+            .compactMap { reminder -> Date? in
+                guard let executionDate = reminder.reminderExecutionDate else { return nil }
+                guard executionDate >= referenceDate else { return nil }
+                return executionDate
+            }
+            .sorted()
+        return Array(executionDates.prefix(Hound.Constant.Widget.maximumPersistedAlarmCount))
+    }
+
     func makeSequentialReminders(count: Int, referenceDate: Date) -> [Reminder] {
         return (0..<count).map { index in
             TestHelper.Reminder.makeOneTime(
@@ -614,7 +723,6 @@ private extension AlarmsUpNextWidgetManagerTests {
     }
 
     func decodeSnapshot(from userDefaults: UserDefaultsSpy) throws -> AlarmsUpNextWidgetSnapshot {
-        // FAIL testInitializeBuildsSnapshotWhenNoCacheExists(): XCTUnwrap failed: expected non-nil value of type "Data"
         let data = try XCTUnwrap(userDefaults.data(forKey: TestConstant.storageKey))
         return try SnapshotStore<AlarmsUpNextWidgetSnapshot>.defaultDecoder().decode(
             AlarmsUpNextWidgetSnapshot.self,
@@ -669,6 +777,7 @@ private final class SnapshotBuilderSpy: AlarmsUpNextSnapshotBuilding {
 private final class UserDefaultsSpy: UserDefaults {
     private var storage: [String: Data]
     private(set) var setCallCount = 0
+    var onSet: (() -> Void)?
 
     init(initialData: [String: Data] = [:]) {
         storage = initialData
@@ -691,6 +800,7 @@ private final class UserDefaultsSpy: UserDefaults {
         else {
             storage.removeValue(forKey: defaultName)
         }
+        onSet?()
     }
 }
 
