@@ -121,8 +121,8 @@ enum GenerationManager {
             }
 
             let logCustomActionName = logActionType.allowsCustom
-                ? (Int.random(in: 0 ... 1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 32)) : nil)
-                : nil
+            ? (Int.random(in: 0 ... 1) == 0 ? generateRandomAlphanumericString(ofLength: Int.random(in: 0 ... 32)) : nil)
+            : nil
 
             let logStartDate: Date = {
                 guard startToEndInterval > 0 else { return boundedStartDate }
@@ -141,8 +141,8 @@ enum GenerationManager {
             }()
 
             let logNote = Int.random(in: 0 ... 1) == 0
-                ? nil
-                : generateRandomWords(min: 1, max: 8)
+            ? nil
+            : generateRandomWords(min: 1, max: 8)
 
             let logUnitType: LogUnitType? = Bool.random() ? logActionType.associatedLogUnitTypes.randomElement() : nil
             let logNumberOfUnits: Double? = logUnitType == nil ? nil : Double.random(in: 0.0 ... 1000.0)
@@ -842,123 +842,142 @@ enum GenerationManager {
 
         // -------- Previous seven days (deterministic; 2…8 days ago) --------
         // Day 2 (Two days ago) — walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(2, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.40,
+        addLog(to: bella, action: "pee", start: daysAgoAt(2, 6, 34))
+        addLog(to: bella, action: "feed", start: daysAgoAt(2, 6, 58), unitSymbol: foodUnitSymbol(), units: 1.40,
                note: "Added salmon oil topper",
                attributes: [ makeAttribute("foodType", optionInternal: "dry"),
                              makeAttribute("appetiteAmount", optionInternal: "ateAll") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(2, 7, 18))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(2, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.95,
+        addLog(to: bella, action: "pee", start: daysAgoAt(2, 7, 22))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(2, 7, 57), unitSymbol: foodUnitSymbol(), units: 0.95,
                attributes: [ makeAttribute("foodType", optionInternal: "wet") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(2, 8, 25),
+        addLog(to: charlie, action: "poo", start: daysAgoAt(2, 8, 18),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(2, 12, 15))
-        addLog(to: charlie, action: "both", start: daysAgoAt(2, 17, 10))
-        addLog(to: bella,   action: "feed", start: daysAgoAt(2, 18,  0), unitSymbol: foodUnitSymbol(), units: 1.20)
-        addLog(to: charlie, action: "walk", start: daysAgoAt(2, 17, 30), end: daysAgoAt(2, 18, 5),
+        addLog(to: bella, action: "treat", start: daysAgoAt(2, 9, 42), unitSymbol: "treat", units: 1,
+               note: "Shared a blueberry muffin crumb")
+        addLog(to: bella, action: "pee", start: daysAgoAt(2, 11, 56))
+        addLog(to: charlie, action: "water", start: daysAgoAt(2, 12, 28), unitSymbol: foodUnitSymbol(), units: 0.70,
+               note: "Small top off")
+        addLog(to: charlie, action: "both", start: daysAgoAt(2, 16, 58))
+        addLog(to: bella, action: "feed", start: daysAgoAt(2, 18, 3), unitSymbol: foodUnitSymbol(), units: 1.20)
+        addLog(to: charlie, action: "walk", start: daysAgoAt(2, 17, 28), end: daysAgoAt(2, 18, 4),
                unitSymbol: walkUnitSymbol(), units: 1.2, note: "Sunset neighborhood stroll")
-        addLog(to: charlie, action: "water",start: daysAgoAt(2, 12, 40), unitSymbol: foodUnitSymbol(), units: 0.75,
-               note: "Refilled bowl")
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(2, 21, 28))
+        addLog(to: bella, action: "pee", start: daysAgoAt(2, 21, 18))
 
         // Day 3 — no walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(3, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.35,
+        addLog(to: bella, action: "pee", start: daysAgoAt(3, 6, 47))
+        addLog(to: bella, action: "feed", start: daysAgoAt(3, 7, 3), unitSymbol: foodUnitSymbol(), units: 1.35,
                attributes: [ makeAttribute("foodType", optionInternal: "dry"),
                              makeAttribute("appetiteAmount", optionInternal: "ateMost") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(3, 7, 20))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(3, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.90,
+        addLog(to: bella, action: "pee", start: daysAgoAt(3, 7, 24))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(3, 7, 59), unitSymbol: foodUnitSymbol(), units: 0.90,
                attributes: [ makeAttribute("foodType", optionInternal: "dry") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(3, 8, 22),
+        addLog(to: charlie, action: "both", start: daysAgoAt(3, 8, 18),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(3, 12, 12))
-        addLog(to: charlie, action: "both", start: daysAgoAt(3, 17, 12))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(3, 18,  0), units: 0.92)
-        addLog(to: bella,   action: "treat",start: daysAgoAt(3, 15, 40), unitSymbol: "treat", units: 1, note: "Reward for nail trim")
-        addLog(to: charlie, action: "brush",start: daysAgoAt(3, 19, 45), note: "Quick brush")
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(3, 21, 32))
+        addLog(to: bella, action: "water", start: daysAgoAt(3, 10, 52), unitSymbol: foodUnitSymbol(), units: 0.60,
+               note: "Late morning refill")
+        addLog(to: bella, action: "pee", start: daysAgoAt(3, 11, 58))
+        addLog(to: charlie, action: "both", start: daysAgoAt(3, 17, 8))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(3, 18, 4), units: 0.92)
+        addLog(to: bella, action: "treat", start: daysAgoAt(3, 15, 37), unitSymbol: "treat", units: 1,
+               note: "Reward for nail trim")
+        addLog(to: charlie, action: "brush", start: daysAgoAt(3, 19, 45), note: "Quick brush")
+        addLog(to: bella, action: "pee", start: daysAgoAt(3, 21, 32))
 
         // Day 4 — walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(4, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.30,
+        addLog(to: bella, action: "pee", start: daysAgoAt(4, 6, 52))
+        addLog(to: bella, action: "feed", start: daysAgoAt(4, 7, 2), unitSymbol: foodUnitSymbol(), units: 1.30,
                attributes: [ makeAttribute("foodType", optionInternal: "dry"),
                              makeAttribute("appetiteAmount", optionInternal: "ateAll") ].compactMap { $0 })
-        addLog(to: bella,   action: "poo",  start: daysAgoAt(4, 7, 24),
+        addLog(to: bella, action: "poo", start: daysAgoAt(4, 7, 26),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: charlie, action: "feed", start: daysAgoAt(4, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.90,
+        addLog(to: charlie, action: "feed", start: daysAgoAt(4, 7, 59), unitSymbol: foodUnitSymbol(), units: 0.90,
                attributes: [ makeAttribute("foodType", optionInternal: "wet") ].compactMap { $0 })
-        addLog(to: charlie, action: "pee",  start: daysAgoAt(4, 8, 18))
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(4, 12, 18))
-        addLog(to: charlie, action: "both", start: daysAgoAt(4, 17,  6))
-        addLog(to: bella,   action: "feed", start: daysAgoAt(4, 18,  0), unitSymbol: foodUnitSymbol(), units: 1.20)
-        addLog(to: charlie, action: "walk", start: daysAgoAt(4, 17, 50), end: daysAgoAt(4, 18, 25),
+        addLog(to: charlie, action: "pee", start: daysAgoAt(4, 8, 12))
+        addLog(to: bella, action: "treat", start: daysAgoAt(4, 9, 25), unitSymbol: "treat", units: 1,
+               note: "Morning chew time")
+        addLog(to: bella, action: "pee", start: daysAgoAt(4, 12, 9))
+        addLog(to: charlie, action: "both", start: daysAgoAt(4, 16, 58))
+        addLog(to: bella, action: "feed", start: daysAgoAt(4, 18, 1), unitSymbol: foodUnitSymbol(), units: 1.20)
+        addLog(to: charlie, action: "walk", start: daysAgoAt(4, 17, 48), end: daysAgoAt(4, 18, 24),
                unitSymbol: walkUnitSymbol(), units: 1.0, note: "Looped around the park")
-        addLog(to: bella,   action: "water",start: daysAgoAt(4, 11, 45), unitSymbol: foodUnitSymbol(), units: 1.0,
+        addLog(to: bella, action: "water", start: daysAgoAt(4, 11, 52), unitSymbol: foodUnitSymbol(), units: 1.0,
                note: "Refreshed bowl")
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(4, 21, 26))
+        addLog(to: bella, action: "pee", start: daysAgoAt(4, 21, 24))
 
         // Day 5 — no walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(5, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.30,
+        addLog(to: bella, action: "pee", start: daysAgoAt(5, 6, 44))
+        addLog(to: bella, action: "feed", start: daysAgoAt(5, 7, 5), unitSymbol: foodUnitSymbol(), units: 1.30,
                attributes: [ makeAttribute("foodType", optionInternal: "dry"),
                              makeAttribute("appetiteAmount", optionInternal: "ateMost") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(5, 7, 14))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(5, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.90,
+        addLog(to: bella, action: "pee", start: daysAgoAt(5, 7, 19))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(5, 8, 4), unitSymbol: foodUnitSymbol(), units: 0.90,
                attributes: [ makeAttribute("foodType", optionInternal: "dry") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(5, 8, 27),
+        addLog(to: charlie, action: "both", start: daysAgoAt(5, 8, 21),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(5, 12, 10))
-        addLog(to: charlie, action: "both", start: daysAgoAt(5, 17, 14))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(5, 18,  0), units: 0.95)
-        addLog(to: bella,   action: "water",start: daysAgoAt(5, 12,  5), unitSymbol: foodUnitSymbol(), units: 0.80,
+        addLog(to: bella, action: "water", start: daysAgoAt(5, 10, 55), unitSymbol: foodUnitSymbol(), units: 0.60,
+               note: "After backyard fetch")
+        addLog(to: bella, action: "pee", start: daysAgoAt(5, 12, 2))
+        addLog(to: charlie, action: "both", start: daysAgoAt(5, 17, 6))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(5, 18, 2), units: 0.95)
+        addLog(to: bella, action: "water", start: daysAgoAt(5, 12, 6), unitSymbol: foodUnitSymbol(), units: 0.80,
                note: "Midday refill")
-        addLog(to: charlie, action: "treat",start: daysAgoAt(5, 19, 20), unitSymbol: "treat", units: 1)
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(5, 21, 34))
+        addLog(to: charlie, action: "treat", start: daysAgoAt(5, 19, 20), unitSymbol: "treat", units: 1)
+        addLog(to: bella, action: "pee", start: daysAgoAt(5, 21, 34))
 
         // Day 6 — walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(6, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.25,
+        addLog(to: bella, action: "pee", start: daysAgoAt(6, 6, 49))
+        addLog(to: bella, action: "feed", start: daysAgoAt(6, 6, 59), unitSymbol: foodUnitSymbol(), units: 1.25,
                attributes: [ makeAttribute("foodType", optionInternal: "dry") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(6, 7, 22))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(6, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.90,
+        addLog(to: bella, action: "pee", start: daysAgoAt(6, 7, 18))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(6, 7, 55), unitSymbol: foodUnitSymbol(), units: 0.90,
                attributes: [ makeAttribute("foodType", optionInternal: "wet") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(6, 8, 24),
+        addLog(to: charlie, action: "poo", start: daysAgoAt(6, 8, 17),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(6, 12, 20))
-        addLog(to: charlie, action: "both", start: daysAgoAt(6, 17,  8))
-        addLog(to: bella,   action: "feed", start: daysAgoAt(6, 18,  0), unitSymbol: foodUnitSymbol(), units: 1.20)
-        addLog(to: charlie, action: "walk", start: daysAgoAt(6, 18,  5), end: daysAgoAt(6, 18, 40),
+        addLog(to: charlie, action: "pee", start: daysAgoAt(6, 9, 36))
+        addLog(to: bella, action: "pee", start: daysAgoAt(6, 11, 58))
+        addLog(to: charlie, action: "both", start: daysAgoAt(6, 16, 52))
+        addLog(to: bella, action: "feed", start: daysAgoAt(6, 17, 58), unitSymbol: foodUnitSymbol(), units: 1.20)
+        addLog(to: charlie, action: "walk", start: daysAgoAt(6, 18, 2), end: daysAgoAt(6, 18, 37),
                unitSymbol: walkUnitSymbol(), units: 1.1, note: "Evening loop")
-        addLog(to: bella,   action: "brush",start: daysAgoAt(6, 15, 45), note: "Quick brush")
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(6, 21, 22))
+        addLog(to: bella, action: "brush", start: daysAgoAt(6, 15, 48), note: "Quick brush")
+        addLog(to: bella, action: "pee", start: daysAgoAt(6, 21, 22))
 
         // Day 7 — no walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(7, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.25,
+        addLog(to: bella, action: "pee", start: daysAgoAt(7, 6, 42))
+        addLog(to: bella, action: "feed", start: daysAgoAt(7, 7, 3), unitSymbol: foodUnitSymbol(), units: 1.25,
                attributes: [ makeAttribute("foodType", optionInternal: "dry"),
                              makeAttribute("appetiteAmount", optionInternal: "ateAll") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(7, 7, 12))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(7, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.90,
+        addLog(to: bella, action: "pee", start: daysAgoAt(7, 7, 16))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(7, 7, 56), unitSymbol: foodUnitSymbol(), units: 0.90,
                attributes: [ makeAttribute("foodType", optionInternal: "dry") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(7, 8, 28),
+        addLog(to: charlie, action: "poo", start: daysAgoAt(7, 8, 19),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(7, 12, 14))
-        addLog(to: charlie, action: "both", start: daysAgoAt(7, 17, 16))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(7, 18,  0), units: 0.95)
-        addLog(to: charlie, action: "water",start: daysAgoAt(7, 12, 10), unitSymbol: foodUnitSymbol(), units: 0.80)
-        addLog(to: bella,   action: "treat",start: daysAgoAt(7, 10, 30), unitSymbol: "treat", units: 1)
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(7, 21, 36))
+        addLog(to: bella, action: "treat", start: daysAgoAt(7, 10, 12), unitSymbol: "treat", units: 1)
+        addLog(to: charlie, action: "water", start: daysAgoAt(7, 11, 54), unitSymbol: foodUnitSymbol(), units: 0.82)
+        addLog(to: bella, action: "pee", start: daysAgoAt(7, 12, 6))
+        addLog(to: charlie, action: "both", start: daysAgoAt(7, 17, 2))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(7, 18, 5), units: 0.95)
+        addLog(to: bella, action: "pee", start: daysAgoAt(7, 21, 30))
 
         // Day 8 — walk
-        addLog(to: bella,   action: "feed", start: daysAgoAt(8, 7,  0), unitSymbol: foodUnitSymbol(), units: 1.25,
+        addLog(to: bella, action: "pee", start: daysAgoAt(8, 6, 48))
+        addLog(to: bella, action: "feed", start: daysAgoAt(8, 7, 1), unitSymbol: foodUnitSymbol(), units: 1.25,
                attributes: [ makeAttribute("foodType", optionInternal: "dry") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(8, 7, 24))
-        addLog(to: charlie, action: "feed", start: daysAgoAt(8, 8,  0), unitSymbol: foodUnitSymbol(), units: 0.88,
+        addLog(to: bella, action: "pee", start: daysAgoAt(8, 7, 26))
+        addLog(to: charlie, action: "feed", start: daysAgoAt(8, 7, 58), unitSymbol: foodUnitSymbol(), units: 0.88,
                attributes: [ makeAttribute("foodType", optionInternal: "wet") ].compactMap { $0 })
-        addLog(to: charlie, action: "poo",  start: daysAgoAt(8, 8, 20),
+        addLog(to: charlie, action: "poo", start: daysAgoAt(8, 8, 14),
                attributes: [ makeAttribute("stoolQuality", optionInternal: "normal") ].compactMap { $0 })
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(8, 12, 16))
-        addLog(to: charlie, action: "both", start: daysAgoAt(8, 17,  4))
-        addLog(to: bella,   action: "feed", start: daysAgoAt(8, 18,  0), unitSymbol: foodUnitSymbol(), units: 1.20)
-        addLog(to: charlie, action: "walk", start: daysAgoAt(8, 18, 10), end: daysAgoAt(8, 18, 50),
+        addLog(to: charlie, action: "treat", start: daysAgoAt(8, 9, 48), unitSymbol: "treat", units: 1,
+               note: "Weekend coffee shop stop")
+        addLog(to: bella, action: "pee", start: daysAgoAt(8, 12, 3))
+        addLog(to: charlie, action: "both", start: daysAgoAt(8, 16, 52))
+        addLog(to: bella, action: "feed", start: daysAgoAt(8, 17, 57), unitSymbol: foodUnitSymbol(), units: 1.20)
+        addLog(to: charlie, action: "walk", start: daysAgoAt(8, 18, 6), end: daysAgoAt(8, 18, 47),
                unitSymbol: walkUnitSymbol(), units: 1.4, note: "Long weekend walk")
-        addLog(to: bella,   action: "water",start: daysAgoAt(8, 11, 45), unitSymbol: foodUnitSymbol(), units: 1.50,
+        addLog(to: bella, action: "water", start: daysAgoAt(8, 11, 50), unitSymbol: foodUnitSymbol(), units: 1.50,
                note: "Refreshed bowl")
-        addLog(to: bella,   action: "pee",  start: daysAgoAt(8, 21, 24))
+        addLog(to: bella, action: "pee", start: daysAgoAt(8, 21, 20))
 
         // --- 5. Compose manager ---
         let manager = DogManager()
