@@ -41,6 +41,14 @@ BUG FIXES
             - reminders
             - logs
             - etc...
+
+- Find all cases of "// TODO ADD PENCIL"
+  - For these swipe right options, they should also be shown the same pencil option that is presented when a user swipes right on a LogTVC. This should open the -   page to edit the associated item. This should be equivalent to the same action that would be done if the user tapped/selected the item in the table view, except   were just giving another way to access that
+
+- there needs to be a share button for the contacts page. if you go to edit/open an existing contact, there should be a share button in the top left of the page. this will create a formatted text (similar to how we do that for sharing an individual log) which is shared with the export manager
+
+- In Hound, we sometimes reset dogManager / types storage (e.g. if upgrading to a new version of Hound that is incompatible with a previous version, we reset local storage). That means during the server sync flow, the dog manager needs be fetched, as otherwise the app will load with no data. However, if this fetch fails/gets no response, the app will still load. This isn't a problem if there is already a dog manager (e.g. we go into offline mode and use the last stored     dogManager) but this is a massive problem if we just reset and have no data (the app will open and the user will think they lost all their data)
+  - Evaluate all of this logic. Implement some intelligent safe guard to prevent this scenario. Dont put in a hacky solution to this individual problem, but     rather a holistic approach to deal with this scenario
         
 
 ---------------
