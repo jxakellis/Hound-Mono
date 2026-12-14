@@ -1,0 +1,24 @@
+Keyword,The search term being analyzed or bid on in the campaign.
+Status,"Indicates whether the keyword or ad group is active, paused, or removed."
+Ad Group Name,The name of the ad group that the keyword belongs to.
+Max CPT Bid,The maximum cost-per-tap bid you’re willing to pay for a tap on your ad.
+Avg CPA (Total),Average cost per acquisition across all attribution types (tap-through + view-through).
+Avg CPT,Average cost paid per tap on your ad.
+Impressions,Number of times your ad was shown to users.
+Taps,Number of times users tapped on your ad.
+Installs (Total),Total installs attributed to your ad (includes both tap-through and view-through).
+TTR,Tap-through rate — the percentage of impressions that resulted in a tap.
+CR (Total),Conversion rate — percentage of taps that resulted in an install or acquisition.
+Avg CPA (Tap-Through),Average cost per acquisition attributed only to tap-through conversions.
+Installs (Tap-Through),Number of installs that occurred after a user tapped the ad.
+CR (Tap-Through),Conversion rate based only on tap-through installs.
+Match Type,"Defines how the keyword matches user searches (exact, broad, or search match)"
+Ad Group ID,Unique identifier for the ad group.
+Keyword ID,Unique identifier for the keyword.
+New Downloads (Total),Total number of first-time app downloads attributed to your ad.
+Redownloads (Total),Number of downloads from users who had previously downloaded the app.
+Installs (View-Through),Installs that occurred after users viewed but did not tap the ad.
+New Downloads (View-Through),First-time downloads resulting from ad views without a tap.
+Redownloads (View-Through),Repeat downloads resulting from ad views without a tap.
+New Downloads (Tap-Through),First-time downloads resulting from ad taps.
+Redownloads (Tap-Through),Repeat downloads resulting from ad taps.
